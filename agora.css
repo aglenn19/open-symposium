@@ -97,3 +97,5 @@ a.ag-pill, a.ag-pill:visited{
 
 a.open{ color:inherit; text-decoration:none; } a.open::after{ content:''; position:absolute; inset:0; border-radius:14px; }      /* the whole card opens the conversation */
 @media (max-width: 760px){ .wall{ grid-template-columns:1fr 1fr; gap:1.4rem 0.8rem; } .tile .q{ font-size:1rem; } .who2{ font-size:0.84rem; } .writing p{ font-size:1.5rem; } }
+.to-top{ position:fixed; right:1rem; bottom:calc(1rem + env(safe-area-inset-bottom)); z-index:19; width:50px; height:50px; padding:0; display:grid; place-items:center; border-radius:50%; border:1px solid var(--thread-dim); background:#161a2e; color: var(--thread); cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,0.5); opacity:0; visibility:hidden; transform:translateY(10px); transition:opacity .25s ease, transform .25s ease, visibility .25s; }
+.to-top.on{ opacity:1; visibility:visible; transform:none; } .to-top:focus-visible{ outline:2px solid #ece8dc; outline-offset:2px; }

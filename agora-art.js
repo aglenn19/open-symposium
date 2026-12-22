@@ -66,3 +66,12 @@ function agoraWriting(box, phrases){
   const rows = 9, pickN = i => Array.from({ length:12 }, (_, k) => phrases[(i*5 + k*3) % phrases.length]).join('\u2003\u2003');
   for(let i = 0; i < rows; i++){ const p = document.createElement('p'); p.textContent = pickN(i) + '\u2003\u2003' + pickN(i); p.style.animationDuration = 190 + (i*37 % 90) + 's'; if(i % 2) p.style.animationDirection = 'reverse'; box.appendChild(p); }
 }
+
+// ---------- back to the top: a round button that shows up once you're well down a long page ----------
+(() => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'to-top'; b.setAttribute('aria-label', 'Back to the top'); b.title = 'Back to the top';
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+  b.onclick = () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const look = () => b.classList.toggle('on', window.scrollY > window.innerHeight * 1.2);
+  window.addEventListener('scroll', look, { passive: true }); document.body.appendChild(b); look();
+})();
