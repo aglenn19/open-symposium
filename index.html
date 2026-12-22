@@ -36,7 +36,7 @@
   }
 
   header{ text-align:center; margin-bottom: 1.2rem; }
-  @media (max-width: 600px){ header{ padding-top: 2.4rem; } }   /* room for the buttons in the top right */
+  .menu-btn{ display:none; } .top-menu{ display:contents; }
   .eyebrow{
     font-family:'Fraunces', serif;
     font-weight: 500;
@@ -61,6 +61,7 @@
     color: var(--text-dim);
     font-size:1.05rem;
     max-width: 34ch;
+    margin-left:auto; margin-right:auto;
   }
 
   .ask-form{
@@ -883,13 +884,26 @@
 
   /* ---------- phones ---------- */
   @media (max-width: 760px){
-    body{ padding: 1.6rem 0.7rem 3rem; }
-    h1{ font-size: 1.9rem; }
-    .subhead{ font-size: 0.95rem; }
+    body{ padding: 0.9rem 0.7rem 3rem; position:relative; }
+    header{ margin-bottom:0.2rem; } h1{ font-size:1.6rem; line-height:44px; }
+    .eyebrow, .subhead{ display:none; }                                   /* one clean row: the title and the menu */
+    .qotd-banner{ margin-top:0.5rem; font-size:0.9rem; border-radius:14px; }
+    body:has(.transcript-heading) .qotd-banner{ display:none !important; }   /* once people are talking, the table matters more */
+    .edit-table-link{ margin-top:0.7rem; } .ask-form{ margin-top:1rem; }
+    .menu-btn{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; position:absolute; top:0.9rem; right:0.7rem; z-index:31; width:44px; height:44px; padding:0; border-radius:10px; border:1px solid var(--panel-line); background:rgba(22,26,46,0.8); cursor:pointer; }
+    .menu-btn span{ width:18px; height:2px; border-radius:2px; background:var(--text); transition:transform .2s ease, opacity .2s ease; }
+    .menu-btn[aria-expanded="true"] span:nth-child(1){ transform:translateY(7px) rotate(45deg); } .menu-btn[aria-expanded="true"] span:nth-child(2){ opacity:0; } .menu-btn[aria-expanded="true"] span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
+    .menu-btn:focus-visible{ outline:2px solid #ece8dc; outline-offset:2px; }
+    .top-menu{ display:none; position:absolute; top:calc(0.9rem + 50px); right:0.7rem; z-index:30; width:14.5rem; padding:0.4rem; border-radius:14px; border:1px solid #434c78; background:#1c2140; box-shadow:0 14px 34px rgba(0,0,0,0.55); }
+    .top-menu.show{ display:block; }
+    .top-menu .set-nav, .top-menu .ag-nav{ position:static; display:flex; flex-direction:column; align-items:stretch; gap:0; }
+    .top-menu .set-nav{ margin-top:0.35rem; padding-top:0.35rem; border-top:1px solid var(--panel-line); } .top-menu{ flex-direction:column-reverse; } .top-menu.show{ display:flex; }
+    .top-menu .tool-btn, .top-menu .ag-nav a.ag-navlink, .top-menu .ag-account{ display:flex; align-items:center; justify-content:flex-start; height:46px; padding:0 0.8rem; gap:0.7rem; border:0; border-radius:8px; background:none; text-align:left; font:500 1rem 'Space Grotesk', sans-serif; color:var(--text); }
+    .top-menu .tool-btn{ font-size:0; } .top-menu .tool-btn::after{ font-size:1rem; color:var(--text); } .top-menu .ag-account.signed-in{ color:var(--thread); }
+    .top-menu .tool-btn:active, .top-menu .ag-navlink:active, .top-menu .ag-account:active{ background:rgba(227,178,60,0.16); }
     #canvas-wrap{ touch-action: pan-y; }            /* vertical swipes scroll the page, sideways swipes turn the table */
     .stage-hint{ font-size: 0.78rem; }
     .stage-bar{ justify-content: center; }
-    .set-nav{ position:static; justify-content:center; margin:2.1rem 0 -1.6rem; }
     .th-bar{ width:100%; gap:0; padding:0.2rem 0.1rem; } .th-bar .tool-btn{ flex:1 1 auto; min-width:0; padding:0 0.2rem; } .th-bar .tool-btn::after{ font-size:0.69rem; }
     .ask-form input, .ask-form button{ font-size: 1rem; padding: 0.8rem 1rem; }   /* 16px+ stops iPhone zooming in */
     .chime-in-row input{ font-size: 1rem; }
@@ -997,12 +1011,16 @@
 </head>
 <body>
 
+<!-- on phones these links live behind one menu button; on computers they sit in the two top corners -->
+<button type="button" id="menuBtn" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="topMenu"><span></span><span></span><span></span></button>
+<div class="top-menu" id="topMenu">
 <nav class="set-nav" aria-label="Your settings">
   <a href="#" id="historyLink" class="tool-btn" data-label="History" title="Past conversations" aria-label="Past conversations">History</a>
   <a href="#" id="leaningsLink" class="tool-btn" data-label="Leanings" title="Your leanings" aria-label="Your leanings">Leanings</a>
   <a href="#" id="apiKeyLink" class="tool-btn" data-label="Your AI" title="Connect your AI" aria-label="Connect your AI">API Key</a>
 </nav>
 <nav class="ag-nav" id="agNav"><a class="ag-navlink" href="thinkers.html">The Philosophers</a><a class="ag-navlink" href="agora.html">The Agora</a></nav>
+</div>
 
 <header>
   <span class="eyebrow">ΣΥΜΠΟΣΙΟΝ</span>
@@ -10989,6 +11007,16 @@ document.getElementById('soundToggle').addEventListener('click', (e) => {
   toggle.textContent = soundOn ? 'Sound: on' : 'Sound: off'; toggle.classList.toggle('on', soundOn); toggle.title = soundOn ? 'Table sounds: on' : 'Table sounds: off';
   if(theater) theater.buttons();
 });
+
+// phones: the menu button in the top corner
+(() => {
+  const b = document.getElementById('menuBtn'), m = document.getElementById('topMenu');
+  const show = on => { m.classList.toggle('show', on); b.setAttribute('aria-expanded', String(on)); };
+  b.addEventListener('click', () => show(!m.classList.contains('show')));
+  m.addEventListener('click', () => show(false));
+  document.addEventListener('pointerdown', e => { if(m.classList.contains('show') && !e.target.closest('#topMenu, #menuBtn')) show(false); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && m.classList.contains('show')){ show(false); b.focus(); } });
+})();
 
 // the Share button opens a short list
 (() => {
