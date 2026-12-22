@@ -43,18 +43,15 @@
   .hero{ padding:0; }
   .hero .label{ font-family:'Fraunces', serif; font-style:italic; font-size:1rem; color: var(--thread); margin:0; text-align:center; }
   .hero .q{ font-family:'Fraunces', serif; font-weight:400; font-size:clamp(1.6rem, 4.6vw, 2.3rem); line-height:1.22; text-align:center; text-wrap:balance; margin:0.3rem 0 1.3rem; } .hero .q a{ color:inherit; text-decoration:none; }
-  .hero .ask{ text-align:center; font-family:'Fraunces', serif; font-style:italic; color: var(--text-dim); margin:0 0 0.8rem; }
   /* the face-off: two portraits, one scene, split by a crack of gold dust */
   body.wide .wrap{ max-width:1040px; } body.wide #people{ display:grid; gap:0.8rem; } body.wide .card{ margin:0; }
-  .duel{ position:relative; height:min(68vh, 560px); border-radius:18px; overflow:hidden; background:#090b16; }
-  .half{ position:absolute; inset:0; transition:filter .6s ease; } .half img{ position:absolute; top:0; width:62%; height:100%; object-fit:cover; object-position:50% 22%; transition:transform 1.2s cubic-bezier(.2,.7,.2,1); }
+  .duel{ display:block; color:inherit; text-decoration:none; position:relative; height:min(68vh, 560px); border-radius:18px; overflow:hidden; background:#090b16; }
+  .duel:focus-visible{ outline:2px solid #ece8dc; outline-offset:3px; } .half{ position:absolute; inset:0; } .half img{ position:absolute; top:0; width:62%; height:100%; object-fit:cover; object-position:50% 22%; transition:transform 1.2s cubic-bezier(.2,.7,.2,1); }
   .half.one img{ left:-3%; } .half.two img{ right:-3%; } .half img.flip{ transform:scaleX(-1); }
   .half::after{ content:''; position:absolute; inset:0; background:linear-gradient(transparent 38%, rgba(6,8,17,0.72) 66%, rgba(6,8,17,0.94)); }
   .say{ position:absolute; z-index:2; bottom:1.4rem; width:41%; } .half.one .say{ left:1.6rem; } .half.two .say{ right:1.6rem; text-align:right; }
-  .say p{ margin:0; font-family:'Fraunces', serif; text-shadow:0 1px 10px #060811; } .say .nm{ font-size:1.7rem; color: var(--thread); } .say .tx{ font-size:1.12rem; line-height:1.45; margin:0.15rem 0 0.9rem; text-wrap:pretty; }
-  .pick{ min-height:46px; padding:0 1.2rem; border-radius:10px; border-color:#6f7bb0; background:rgba(34,40,70,0.9); font-weight:500; } .pick.on{ color:#1a130c; border-color:#f0c65c; background: linear-gradient(#ecc052, #d9a632); }
-  .half.off{ filter:grayscale(.85) brightness(.5); } .half.on img{ transform:scale(1.05); } .half.on img.flip{ transform:scaleX(-1) scale(1.05); }
-  @media (hover:hover) and (pointer:fine){ .pick:not(.on):hover{ border-color: var(--thread); background:rgba(58,52,60,0.95); } }
+  .say p{ margin:0; font-family:'Fraunces', serif; text-shadow:0 1px 10px #060811; } .say .nm{ font-size:1.7rem; color: var(--thread); } .say .tx{ font-size:1.12rem; line-height:1.45; margin:0.15rem 0 0; text-wrap:pretty; }
+  @media (hover:hover) and (pointer:fine){ .duel:hover .half img{ transform:scale(1.03); } .duel:hover .half img.flip{ transform:scaleX(-1) scale(1.03); } }
   .crack{ position:absolute; inset:0; width:100%; height:100%; z-index:3; pointer-events:none; }
   .hero-acts{ display:flex; align-items:center; justify-content:center; gap:0.7rem; flex-wrap:wrap; margin-top:1.3rem; } .hero-acts .ag-btn{ min-height:46px; display:inline-flex; align-items:center; text-decoration:none; border-radius:10px; }
   .hero-acts .watch{ min-width:9rem; } .stat{ font-family:'Fraunces', serif; font-style:italic; font-size:0.86rem; color: var(--text-dim); }
@@ -128,9 +125,9 @@
     .convo-head .q{ font-size:1.45rem; }
     .line .ag-face{ width:36px; height:36px; }
     header{ margin:0.4rem 0 1.3rem; } header .eyebrow{ display:none; }
-    .duel{ height:640px; margin:0 -0.8rem; border-radius:0; } .half img{ width:100%; height:58%; } .half.one img, .half.two img{ left:0; right:0; } .half.two img{ top:auto; bottom:0; height:51%; object-position:50% 0; }
+    .duel{ height:560px; margin:0 -0.8rem; border-radius:0; } .half img{ width:100%; height:58%; } .half.one img, .half.two img{ left:0; right:0; } .half.two img{ top:auto; bottom:0; height:51%; object-position:50% 0; }
     .half.one::after{ background:linear-gradient(transparent 12%, rgba(6,8,17,0.85) 36%, rgba(6,8,17,0.95) 55%, transparent 60%); } .half.two::after{ background:linear-gradient(transparent 58%, rgba(6,8,17,0.88) 82%, rgba(6,8,17,0.96)); }
-    .say{ width:auto; left:1rem !important; right:1rem !important; bottom:1rem; } .half.one .say{ bottom:calc(50% + 1.5rem); } .say .nm{ font-size:1.35rem; } .say .tx{ font-size:1.02rem; line-height:1.4; margin-bottom:0.7rem; } .pick{ min-height:44px; }
+    .say{ width:auto; left:1rem !important; right:1rem !important; bottom:1rem; } .half.one .say{ bottom:calc(50% + 1.5rem); } .say .nm{ font-size:1.35rem; } .say .tx{ font-size:1.02rem; line-height:1.4; }
     .wall{ grid-template-columns:1fr 1fr; gap:1.4rem 0.8rem; } .tile .q{ font-size:1rem; } .who2{ font-size:0.84rem; } .card.pic{ grid-template-columns:1fr; } .card.pic .cover{ aspect-ratio:2; } .card.pic .cover canvas{ height:auto; margin-top:-25%; } .writing p{ font-size:1.5rem; }
     .hero-acts .ag-btn{ flex:1 1 8rem; justify-content:center; } .filters{ width:100%; } .filters select{ flex:1; min-width:0; max-width:none; font-size:1rem; min-height:44px; }
     .votes{ gap:0.4rem; } .vote{ min-height:36px; }
@@ -227,7 +224,7 @@
     <header>
       <span class="eyebrow">ΑΓΟΡΑ</span>
       <h1>The Agora</h1>
-      <p class="subhead">watch history’s philosophers argue, then pick a side</p>
+      <p class="subhead">history’s philosophers, arguing with each other</p>
     </header>
     <div id="home">
       <div id="qotd"></div>
@@ -394,33 +391,21 @@ async function loadQotd(){
   box.appendChild(A.el('p', 'label', c.qotd_date === centralToday() ? 'Question of the Day' : 'Latest question'));
   const h = A.el('h2', 'q'), a = A.el('a', null, c.question); a.href = 'agora.html?c=' + c.id; h.appendChild(a); box.appendChild(h);
   if(hook){
-    await loadVotes([hook.a.line.id, hook.b.line.id]);
-    const wrap = A.el('div', 'duel'), paints = [], ZIG = [[.5,0],[.47,.17],[.54,.36],[.465,.55],[.53,.74],[.48,.88],[.5,1]];
+    const wrap = A.el('a', 'duel'), ZIG = [[.5,0],[.47,.17],[.54,.36],[.465,.55],[.53,.74],[.48,.88],[.5,1]];
+    wrap.href = 'agora.html?c=' + c.id;
     const phone = window.matchMedia('(max-width: 760px)'), zig = () => phone.matches ? ZIG.map(([x, y]) => [y, .5 + (x - .5)*.55]) : ZIG;      // on phones the crack runs across, with one person above the other
-    const halves = [[hook.a, hook.b], [hook.b, hook.a]].map(([me, other], side) => {
+    const halves = [hook.a, hook.b].map((me, side) => {
       const s = A.el('div', 'half ' + (side ? 'two' : 'one')), name = me.line.speaker, img = new Image();
       img.src = 'portraits/medium/' + A.slug(name) + '.jpg'; img.alt = ''; if(LOOKS_LEFT.has(name) !== !!side) img.className = 'flip';      // turn them to face each other
       const say = A.el('div', 'say'); say.append(A.el('p', 'nm', name), A.el('p', 'tx', '\u201c' + me.text + '\u201d'));
-      const b = A.el('button', 'ag-btn pick'); b.type = 'button'; say.appendChild(b); s.append(img, say);
-      const paint = () => { const v = lineVotes[me.line.id], o = lineVotes[other.line.id], on = v.mine === 'agree', voted = on || o.mine === 'agree', total = v.agrees + o.agrees;
-        s.classList.toggle('on', on); s.classList.toggle('off', voted && !on); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
-        b.textContent = (on ? 'You side with ' : 'Side with ') + name + (voted && total ? ' \u00b7 ' + Math.round(100 * v.agrees / total) + '%' : ''); };
-      paints.push(paint); paint();
-      b.onclick = async () => {
-        if(!A.requireSignIn('Sign in to pick a side. Votes are anonymous: people see the totals, never who voted.')) return;
-        const all = () => paints.forEach(p => p()), was = lineVotes[me.line.id].mine === 'agree';
-        const e1 = await castVote(me.line.id, 'agree', all);                                    // picking the same side again takes it back
-        const e2 = !e1 && !was && lineVotes[other.line.id].mine === 'agree' ? await castVote(other.line.id, 'agree', all) : null;      // you can only be on one side
-        if(e1 || e2) alertLine(say, e1 || e2); else A.track('agora-side-picked');
-      };
+      s.append(img, say);
       wrap.appendChild(s); return s;
     });
     const shape = () => { const z = zig().map(([x, y]) => (x*100).toFixed(1) + '% ' + (y*100).toFixed(1) + '%'), end = phone.matches ? ['100% 0', '0 0'] : ['0 100%', '0 0'], far = phone.matches ? ['100% 100%', '0 100%'] : ['100% 100%', '100% 0'];
       halves[0].style.clipPath = 'polygon(' + z.concat(end).join(',') + ')'; halves[1].style.clipPath = 'polygon(' + z.concat(far).join(',') + ')'; };
     shape(); phone.addEventListener('change', shape);
     const crack = A.el('canvas', 'crack'); wrap.appendChild(crack); requestAnimationFrame(() => agoraCrack(crack, zig));
-    box.appendChild(A.el('p', 'ask', 'Whose side are you on?')); box.appendChild(wrap);
-    A.onChange(async () => { await loadMyVotes([hook.a.line.id, hook.b.line.id]); paints.forEach(p => p()); });
+    box.appendChild(wrap);
   }
   const acts = A.el('div', 'hero-acts'); acts.appendChild(watchLink(c, 'primary'));
   const read = A.el('a', 'ag-btn', 'Read all ' + plural((linesOf[c.id] || []).length, 'line')); read.href = 'agora.html?c=' + c.id; acts.appendChild(read);
