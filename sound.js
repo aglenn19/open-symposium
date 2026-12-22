@@ -36,20 +36,23 @@ class TableSound {
     this.ctx = ctx; this.style = style || TABLE_SOUND; this.strings = {}; this.mood = 'open'; this.busy = 0; this.recent = []; this.shapes = []; this.chord = CHORDS.open[0]; this.next = {};
     this.master = ctx.createGain(); this.master.gain.value = 0;
     const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -14; lim.ratio.value = 6; this.master.connect(lim).connect(out || ctx.destination);
-    this.dry = ctx.createGain(); this.dry.connect(this.master);
-    const room = ctx.createConvolver(), wet = ctx.createGain(), soft = ctx.createBiquadFilter(); room.buffer = this.room(this.style === 'night' ? 2.2 : 5); wet.gain.value = this.style === 'night' ? .25 : .55; soft.type = 'lowpass'; soft.frequency.value = 2400;
-    this.dry.connect(room).connect(soft).connect(wet).connect(this.master);
+    const room = this.hall = ctx.createConvolver(), wet = ctx.createGain(), soft = ctx.createBiquadFilter(); room.buffer = this.room(this.style === 'night' ? 2.2 : 5); wet.gain.value = this.style === 'night' ? .25 : .55; soft.type = 'lowpass'; soft.frequency.value = 2400;
+    room.connect(soft).connect(wet).connect(this.master);
   }
   room(sec){                                                                                     // the echo of a stone room, soft and dark
     const r = this.ctx.sampleRate, n = Math.floor(r*sec), b = this.ctx.createBuffer(2, n, r);
     for(let c = 0; c < 2; c++){ const d = b.getChannelData(c); let v = 0; for(let i = 0; i < n; i++){ const k = i/n; v += (Math.random()*2 - 1 - v)*(.5 - .42*k); d[i] = v*Math.pow(1 - k, 3)*Math.min(1, i/(r*.012)); } }
     return b;
   }
+  // every time the music starts it gets a fresh channel, and stopping throws the old one away.
+  // Without this, chords from before would still be ringing underneath when it's turned back on
+  channel(){ this.drop(); this.dry = this.ctx.createGain(); this.dry.connect(this.master); this.dry.connect(this.hall); }
+  drop(){ const d = this.dry; if(!d) return; this.dry = null; const t = this.ctx.currentTime; d.gain.setTargetAtTime(0, t, .12); setTimeout(() => d.disconnect(), 900); }
   on(v){
+    if(v === !!this.playing) return; this.playing = v; if(v) this.channel(); else this.drop();
     const t = this.ctx.currentTime; this.master.gain.cancelScheduledValues(t); this.master.gain.setTargetAtTime(v ? (this.style === 'night' ? 2 : 1) : 0, t, v ? .6 : .2); clearInterval(this.clock);
     if(v){ this.next = {}; this.plan(t + 2); this.clock = setInterval(() => this.plan(this.ctx.currentTime + 2), 400); }
   }
-  duck(v){ this.dry.gain.setTargetAtTime(v ? .35 : 1, this.ctx.currentTime, .3); }
   seat(){}
 
   /* ---------- the composer: decides what happens next, a couple of seconds ahead ---------- */
@@ -116,6 +119,6 @@ class TableSound {
   ask(){ this.feel('open'); }
   speak({ mood }){ this.busy = 1.5; this.feel({ disagrees:'tense', calms:'calm', agrees:'warm' }[mood] || 'open'); }
   drift(){ this.busy = 1.5; }
-  clash(){ const t = this.ctx.currentTime; if(this.style === 'score') this.drum(t, .4); else if(this.style === 'night') for(let i = 0, a = 0; i < 9; i++) this.pop(t + (a += rnd(.01, .09))); }
+  clash(){ if(!this.dry) return; const t = this.ctx.currentTime; if(this.style === 'score') this.drum(t, .4); else if(this.style === 'night') for(let i = 0, a = 0; i < 9; i++) this.pop(t + (a += rnd(.01, .09))); }
   settle(){ this.busy = 0; this.feel('warm'); }
 }

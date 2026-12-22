@@ -825,7 +825,6 @@
   .tool-btn.on{ border-color: var(--thread-dim); background: rgba(227,178,60,0.12); }
   #historyLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%2012a9%209%200%201%200%203-6.7%27/%3E%3Cpath%20d%3D%27M3%204v5h5%27/%3E%3Cpath%20d%3D%27M12%207v5l3%202%27/%3E%3C/svg%3E"); }
   #soundToggle{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%209v6h4l5%204V5L8%209z%27/%3E%3Cpath%20d%3D%27M16.5%208.5a5%205%200%200%201%200%207%27/%3E%3Cpath%20d%3D%27M19%206a8.5%208.5%200%200%201%200%2012%27/%3E%3C/svg%3E"); }
-  #voiceToggle{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M2.5%2018.5L7.5%205.5l5%2013%27/%3E%3Cpath%20d%3D%27M4.4%2014h6.2%27/%3E%3Cpath%20d%3D%27M15.5%209a4.5%204.5%200%200%201%200%206%27/%3E%3Cpath%20d%3D%27M18.5%206.5a8.5%208.5%200%200%201%200%2011%27/%3E%3C/svg%3E"); }
   #leaningsLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203v18%27/%3E%3Cpath%20d%3D%27M7%2021h10%27/%3E%3Cpath%20d%3D%27M4%207h16%27/%3E%3Cpath%20d%3D%27M4%207l-3%207a3%203%200%200%200%206%200z%27/%3E%3Cpath%20d%3D%27M20%207l-3%207a3%203%200%200%200%206%200z%27/%3E%3C/svg%3E"); }
   #apiKeyLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%278%27%20cy%3D%2715%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M11%2012l9-9%27/%3E%3Cpath%20d%3D%27M17%206l3%203%27/%3E%3Cpath%20d%3D%27M15%208l2%202%27/%3E%3C/svg%3E"); }
 
@@ -1061,7 +1060,6 @@
       <div class="toolbar">
         <a href="#" id="theaterBtn" class="tool-btn" data-label="Full screen" title="Full screen" aria-label="Full screen" style="display:none;">Full screen</a>
         <a href="#" id="soundToggle" class="tool-btn" data-label="Music" title="Table sounds: off" aria-label="Table sounds">Sound: off</a>
-        <a href="#" id="voiceToggle" class="tool-btn" data-label="Read aloud" title="Read lines aloud: off" aria-label="Read lines aloud">Voice: off</a>
       </div>
     </div>
 
@@ -9972,7 +9970,7 @@ function resetTranscriptPanel(){
   { const sh = document.getElementById('shareConvoLink'); if(sh) sh.style.display = 'none'; }
   clearThreads();
   hideCutaway(); // cancel any in-flight typing from a prior question — stale fetch results get discarded when they arrive
-  reader.stop();
+
   fullTranscript = [];
   const btn = document.getElementById('askBtn');
   const stopBtn = document.getElementById('stopBtn');
@@ -10042,15 +10040,13 @@ const pace = {
         const m = Math.min(end, from + Math.floor(t / 1000 * LETTERS_PER_SECOND)); if(m !== n) show(n = m);
       }
       if(this.rush || gone()) return;
-      const k = ends.indexOf(end), voiced = reader.busy(k);
-      while(reader.busy(k) && !this.rush && !gone()) await sleep(60);                                  // reading aloud: the words wait for the voice
-      await this.wait(voiced ? (end < text.length ? 150 : 900) : end < text.length ? PIECE_PAUSE : LINE_PAUSE, gone);
+      await this.wait(end < text.length ? PIECE_PAUSE : LINE_PAUSE, gone);
     }
   },
   setSpeed(v){ this.speed = [1, 2, 3].includes(v) ? v : 1; try { localStorage.setItem(SPEED_KEY, this.speed); } catch(e){} },
-  hold(on){ this.paused = on; reader.hold(on); },
-  fresh(){ this.rush = false; this.paused = false; reader.stop(); if(theater) theater.buttons(); },     // a new round starts unpaused and unskipped
-  skip(){ this.rush = true; this.paused = false; reader.stop(); }
+  hold(on){ this.paused = on; },
+  fresh(){ this.rush = false; this.paused = false; if(theater) theater.buttons(); },     // a new round starts unpaused and unskipped
+  skip(){ this.rush = true; this.paused = false; }
 };
 try { pace.speed = [1, 2, 3].includes(+localStorage.getItem(SPEED_KEY)) ? +localStorage.getItem(SPEED_KEY) : 1; } catch(e){}
 
@@ -10081,7 +10077,6 @@ async function appendTurnsTyped(turns, gen){
     speakingBadge.innerHTML = '<span class="dot"></span>' + turn.name + ' is speaking';
     currentSpeaker = turn.name; markSpeakingBio();
     speakingBadge.style.display = 'inline-flex';
-    speakLine(turn.name, turn.line);
 
     const entry = document.createElement('div');
     entry.className = 't-entry';
@@ -10649,7 +10644,7 @@ function stopConversation(){
   stopThinking();
   if(currentAbort) currentAbort.abort();   // cancel the AI request in flight
   renderGen++; pace.fresh();
-  reader.stop();
+
 
   // finish whatever line was mid-type rather than leaving it stuck half-written
   const typingEl = document.querySelector('.t-line.typing');
@@ -10945,50 +10940,8 @@ function renderSuggestedPrompts(){
 }
 renderSuggestedPrompts();
 
-// ---------- sound: the table's notes, and reading aloud ----------
-// (soundOn = the table's notes; voiceOn = text-to-speech narration — kept
-// separate so someone can have the room-tone without every line being read aloud)
-let audioCtx = null, soundOn = false, voiceOn = false;
-
-// deterministic per-name pitch/rate so the same thinker sounds consistent
-// across turns, without needing to map real voices to 45 different people
-function nameHash(name){
-  let h = 0;
-  for(let i = 0; i < name.length; i++){ h = (h * 31 + name.charCodeAt(i)) | 0; }
-  return Math.abs(h);
-}
-
-// ---------- reading aloud, with the voice built into the visitor's phone or computer ----------
-// Phones only allow a voice if it first speaks at the moment you tap something, so turning it on says a few words right away.
-// Lines are read one piece at a time (the same pieces the captions use), so pausing works on every phone and long lines don't get cut off.
-const VOICE_RATE = 0.8;                  // how fast the voice reads at speed 1x (1 = the device's normal speed). Lower is slower
-const VOICE_SPEEDUP = { 1: 1, 2: 1.2, 3: 1.4 };   // the speed button. Kept gentle, because phones exaggerate anything above normal
-const BREATH = 280;                      // a short breath between pieces of a line, in thousandths of a second
-const reader = {
-  parts: [], i: 0, turn: 0, live: null, timer: 0, cancelled: 0,
-  able(){ return !!(window.speechSynthesis && window.SpeechSynthesisUtterance); },
-  say(name, text){
-    this.stop(); if(!voiceOn || pace.rush || !this.able()) return;
-    this.name = name; this.parts = typeof inParts === 'function' ? inParts(text).map(p => p.text) : [text]; if(!pace.paused) this.next();
-  },
-  next(){
-    const turn = ++this.turn; clearTimeout(this.timer); if(this.i >= this.parts.length) return;
-    const text = this.parts[this.i], h = nameHash(this.name), u = this.live = new SpeechSynthesisUtterance(text);      // kept in this.live so the browser doesn't throw it away mid-sentence
-    u.lang = 'en-US'; u.volume = 1;
-    u.pitch = 0.75 + (h % 100) / 100 * 0.9;                                                                          // each philosopher always gets the same pitch and pace
-    u.rate = (VOICE_RATE + (h % 37) / 37 * 0.08) * VOICE_SPEEDUP[pace.speed];                                         // a slight difference between philosophers
-    let started = false; const on = () => { if(turn !== this.turn) return; this.i++; clearTimeout(this.timer); if(this.i < this.parts.length) this.timer = setTimeout(() => { if(turn === this.turn) this.next(); }, BREATH / pace.speed); };
-    u.onstart = () => { started = true; }; u.onend = on;
-    u.onerror = e => { if(turn === this.turn && e && e.error === 'not-allowed'){ this.stop(); toolNote('Your phone blocked the voice. Tap Read aloud off and on again'); } else on(); };
-    setTimeout(() => { if(turn === this.turn) speechSynthesis.speak(u); }, Date.now() - this.cancelled < 150 ? 120 : 0);     // some phones drop a line that comes right after a stop
-    this.timer = setTimeout(() => { if(turn !== this.turn) return; if(started) on(); else { this.stop(); toolNote('No voice came out. This browser may not have one'); } }, 5000 + text.length * 190);   // never let a silent voice hold up the table
-  },
-  quiet(){ this.turn++; clearTimeout(this.timer); if(this.able()){ if(speechSynthesis.speaking || speechSynthesis.pending) this.cancelled = Date.now(); speechSynthesis.cancel(); } },
-  stop(){ this.quiet(); this.parts = []; this.i = 0; },
-  hold(on){ if(!this.parts.length) return; if(on) this.quiet(); else this.next(); },       // resuming starts the current piece again
-  busy(n){ return n < this.parts.length && this.i <= n; }                                  // is piece n still being read?
-};
-function speakLine(name, text){ reader.say(name, text); }
+// ---------- sound: the background music (made in sound.js) ----------
+let audioCtx = null, soundOn = false;
 
 // a short message over the table when an icon is tapped, since phones can't hover to see what an icon does
 let toolNoteTimer = 0;
@@ -11017,7 +10970,7 @@ document.getElementById('soundToggle').addEventListener('click', (e) => {
   if(!tableSound) return;
   soundOn = !soundOn; wantsSound();
   if(soundOn && audioCtx.state === 'suspended') audioCtx.resume();
-  tableSound.duck(voiceOn); tableSound.on(soundOn); toolNote(soundOn ? 'Table music is on' : 'Table music is off');
+  tableSound.on(soundOn); toolNote(soundOn ? 'Table music is on' : 'Table music is off');
   const toggle = document.getElementById('soundToggle');
   toggle.textContent = soundOn ? 'Sound: on' : 'Sound: off'; toggle.classList.toggle('on', soundOn); toggle.title = soundOn ? 'Table sounds: on' : 'Table sounds: off';
   if(theater) theater.buttons();
@@ -11033,20 +10986,6 @@ document.getElementById('soundToggle').addEventListener('click', (e) => {
   document.addEventListener('keydown', e => { if(e.key === 'Escape' && !m.hidden){ show(false); b.focus(); } });
   if(navigator.share && window.matchMedia('(pointer: coarse)').matches) document.getElementById('shareConvoLink').textContent = 'Send a link';
 })();
-
-document.getElementById('voiceToggle').addEventListener('click', (e) => {
-  e.preventDefault();
-  if(!reader.able()){ toolNote('This browser can\u2019t read aloud. Try Safari or Chrome'); return; }
-  voiceOn = !voiceOn; wantsSound();
-  const toggle = document.getElementById('voiceToggle');
-  toggle.textContent = voiceOn ? 'Voice: on' : 'Voice: off';
-  toggle.classList.toggle('on', voiceOn); toggle.title = voiceOn ? 'Read lines aloud: on' : 'Read lines aloud: off';
-  if(tableSound) tableSound.duck(voiceOn);
-  if(voiceOn){                                                       // said during the tap itself: this is what unlocks the voice on phones
-    const u = reader.live = new SpeechSynthesisUtterance('Reading aloud.'); u.lang = 'en-US'; speechSynthesis.cancel(); speechSynthesis.speak(u);
-    toolNote(theater && theater.live ? 'Reading aloud, starting with the next line' : 'Lines will be read aloud');
-  } else { reader.stop(); toolNote('Reading aloud is off'); }
-});
 
 document.getElementById('apiKeyLink').addEventListener('click', (e) => {
   e.preventDefault();

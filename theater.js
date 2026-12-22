@@ -112,7 +112,7 @@ const stage = {
     if(!this.ready || !fullTranscript.length || this.live) return; pace.fresh(); const turns = fullTranscript.slice(), v = lastVerdict; this.enter(); this.reveal();
     this.ask(currentQuestion || ''); const me = this.playing, gone = () => me !== this.playing || !this.open;
     this.acting = true; this.buttons(); await pace.wait(3600, gone);
-    for(const [i, t] of turns.entries()){ if(gone()) break; if(!this.entry(t.name)) continue; this.speak(t, true); this.mark(i); speakLine(t.name, t.line); await pace.wait(450, gone); await pace.talk(String(t.line), n => this.typed(n), gone); }
+    for(const [i, t] of turns.entries()){ if(gone()) break; if(!this.entry(t.name)) continue; this.speak(t, true); this.mark(i); await pace.wait(450, gone); await pace.talk(String(t.line), n => this.typed(n), gone); }
     if(me !== this.playing) return; this.acting = false; this.mark(-1); if(!this.open){ this.memory(turns); return; } this.live = false; this.finish(); this.verdict(v);
   },
 
@@ -131,7 +131,7 @@ const stage = {
       keep: btn('Keep talking', () => document.getElementById('continueLink').click(), 'main'),
       voice: btn('Add your voice', () => { this.shrink(); const i = document.getElementById('chimeInInput'); document.getElementById('chimeInRow').scrollIntoView({ block:'center' }); i.focus(); }),
       again: btn('Replay', () => this.play()) };
-    ['soundToggle', 'voiceToggle', 'theaterBtn'].forEach(id => bar.appendChild(document.getElementById(id)));      // music, read aloud and full screen live in the player bar too
+    ['soundToggle', 'theaterBtn'].forEach(id => bar.appendChild(document.getElementById(id)));      // music and full screen live in the player bar too
     ['pointermove', 'pointerdown'].forEach(k => wrapEl.addEventListener(k, () => this.wake())); this.wake();
     const f = this.el.follow = add('button', 'th-follow', 'Follow the action'); f.type = 'button'; f.hidden = true; f.addEventListener('click', () => this.follow());
     [bar, acts].forEach(x => ['pointerup','click','wheel'].forEach(k => x.addEventListener(k, e => e.stopPropagation())));
