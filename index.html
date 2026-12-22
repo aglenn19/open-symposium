@@ -800,7 +800,7 @@
   .tool-btn.on{ border-color: var(--thread-dim); background: rgba(227,178,60,0.12); }
   #historyLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%2012a9%209%200%201%200%203-6.7%27/%3E%3Cpath%20d%3D%27M3%204v5h5%27/%3E%3Cpath%20d%3D%27M12%207v5l3%202%27/%3E%3C/svg%3E"); }
   #soundToggle{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%209v6h4l5%204V5L8%209z%27/%3E%3Cpath%20d%3D%27M16.5%208.5a5%205%200%200%201%200%207%27/%3E%3Cpath%20d%3D%27M19%206a8.5%208.5%200%200%201%200%2012%27/%3E%3C/svg%3E"); }
-  #voiceToggle{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%279%27%20y%3D%273%27%20width%3D%276%27%20height%3D%2711%27%20rx%3D%273%27/%3E%3Cpath%20d%3D%27M5%2011a7%207%200%200%200%2014%200%27/%3E%3Cpath%20d%3D%27M12%2018v3%27/%3E%3C/svg%3E"); }
+  #voiceToggle{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M2.5%2018.5L7.5%205.5l5%2013%27/%3E%3Cpath%20d%3D%27M4.4%2014h6.2%27/%3E%3Cpath%20d%3D%27M15.5%209a4.5%204.5%200%200%201%200%206%27/%3E%3Cpath%20d%3D%27M18.5%206.5a8.5%208.5%200%200%201%200%2011%27/%3E%3C/svg%3E"); }
   #leaningsLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203v18%27/%3E%3Cpath%20d%3D%27M7%2021h10%27/%3E%3Cpath%20d%3D%27M4%207h16%27/%3E%3Cpath%20d%3D%27M4%207l-3%207a3%203%200%200%200%206%200z%27/%3E%3Cpath%20d%3D%27M20%207l-3%207a3%203%200%200%200%206%200z%27/%3E%3C/svg%3E"); }
   #apiKeyLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%278%27%20cy%3D%2715%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M11%2012l9-9%27/%3E%3Cpath%20d%3D%27M17%206l3%203%27/%3E%3Cpath%20d%3D%27M15%208l2%202%27/%3E%3C/svg%3E"); }
 
@@ -819,14 +819,17 @@
   #canvas-wrap.directed:not(.theater) .th-who{ font-size:1.08rem; }
   #canvas-wrap.directed:not(.theater) .th-who small{ font-size:0.86rem; }
   #canvas-wrap.directed:not(.theater) .th-said{ font-size:0.98rem; margin-top:0.1rem; }
-  #canvas-wrap.directed:not(.theater) .th-bar button:not(:first-child), #canvas-wrap.directed:not(.theater) .th-ui:not(.acting) .th-bar{ display:none; }
+  #canvas-wrap.directed:not(.theater) .th-bar button:not(.pb){ display:none; }     /* in the frame: only pause, speed and skip */
+  .th-bar .pb{ font-variant-numeric:tabular-nums; } .th-bar .speed{ min-width:3.4rem; } .th-bar .hold{ min-width:5.6rem; }
   #canvas-wrap.directed:not(.theater) .th-ui button{ min-height:36px; font-size:0.82rem; }
   #canvas-wrap.directed:not(.theater) .th-follow{ top:0.2rem; right:0.2rem; }
   @media (min-width: 901px){ #canvas-wrap:not(.theater) .in-panel .th-said{ display:none; } }
   /* stacked layout: the panel is further down the page, so the words go in a fixed-height strip under the table */
   @media (max-width: 900px){
-    #canvas-wrap.directed:not(.theater){ margin-bottom:9rem; scroll-margin-bottom:9.5rem; }
-    #canvas-wrap.directed:not(.theater) .th-ui{ inset:100% 0 auto; height:9rem; justify-content:flex-start; padding-top:0.2rem; }
+    #canvas-wrap.directed:not(.theater){ margin-bottom:11.5rem; scroll-margin-bottom:12rem; }
+    #canvas-wrap.directed:not(.theater) .th-ui{ inset:100% 0 auto; height:11.5rem; justify-content:flex-start; padding-top:0.2rem; }
+    #canvas-wrap.directed:not(.theater) .th-bar{ margin-top:auto; }                /* the buttons stay put while the words change */
+    #canvas-wrap.directed:not(.theater) .th-ui button{ min-height:42px; }
     #canvas-wrap.directed:not(.theater) .th-follow{ top:auto; bottom:calc(100% + 0.2rem); }
     #canvas-wrap.directed:not(.theater) ~ .stage-hint{ display:none; }
   }
@@ -1014,7 +1017,7 @@
       <div class="toolbar">
         <a href="#" id="theaterBtn" class="tool-btn" title="Full screen" aria-label="Full screen" style="display:none;">Full screen</a>
         <a href="#" id="historyLink" class="tool-btn" title="Past conversations" aria-label="Past conversations">History</a>
-        <a href="#" id="soundToggle" class="tool-btn" title="Ambient sound: off" aria-label="Ambient sound">Sound: off</a>
+        <a href="#" id="soundToggle" class="tool-btn" title="Table sounds: off" aria-label="Table sounds">Sound: off</a>
         <a href="#" id="voiceToggle" class="tool-btn" title="Read lines aloud: off" aria-label="Read lines aloud">Voice: off</a>
         <a href="#" id="leaningsLink" class="tool-btn" title="Your leanings" aria-label="Your leanings">Leanings</a>
         <a href="#" id="apiKeyLink" class="tool-btn" title="Connect your AI" aria-label="Connect your AI">API Key</a>
@@ -6713,6 +6716,7 @@
 <!-- the dust, the written night and the full-screen theater -->
 <script src="dust.js"></script>
 <script src="surround.js"></script>
+<script src="sound.js"></script>
 <script src="theater.js"></script>
 <script>
 // ---------- content: the full roster — user picks who's actually seated ----------
@@ -9441,7 +9445,7 @@ async function offerAskFromComment(ag, conv, commentId){
   };
 }
 async function askTableAboutComment(ag, conv, cm, nick){
-  track('ask-the-table');
+  track('ask-the-table'); pace.fresh();
   joinTable();
   const status = document.getElementById('askStatus');
   const myGen = renderGen;
@@ -9461,13 +9465,14 @@ async function askTableAboutComment(ag, conv, cm, nick){
   status.textContent = 'The table considers what ' + nick + ' said…';
   const names = seats.filter(s => !s.open && !s.tribute).map(s => s.name);
   let answers = [];
+  let q2 = Promise.resolve();            // the lines waiting to be typed out
   try{
     startThinking();
-    let q2 = Promise.resolve();
     answers = await askTableRound(currentQuestion, fullTranscript.slice(), names, t => { stopThinking(); q2 = q2.then(() => appendTurnsTyped([t], myGen)); }, { turns: 3 });
     if(myGen !== renderGen) return;
     await q2;
   } catch(err){
+    await q2;
     if(myGen === renderGen){ status.textContent = statusMessageFor(err); if(theater) theater.trouble(); }
     console.error(err);
     return;
@@ -9919,7 +9924,7 @@ function exportLineCard(name, line){
 }
 
 function resetTranscriptPanel(){
-  renderGen++;
+  renderGen++; pace.fresh();
   if(theater) theater.clear();
   if(biosOpen) setTimeout(() => renderBios(), 0);
   followTranscript = true; showJump(false);
@@ -9942,7 +9947,7 @@ function resetTranscriptPanel(){
 }
 
 function startNewTranscript(question){
-  renderGen++;
+  renderGen++; pace.fresh();
   lastVerdict = null; verdicts = []; takingUp = null;
   if(location.hash.startsWith('#c=')) history.replaceState(null, '', location.pathname + location.search);  // leaving a shared view
   if(location.search.includes('agora=')) history.replaceState(null, '', location.pathname);                  // leaving a reopened Agora conversation
@@ -9968,17 +9973,49 @@ function startNewTranscript(question){
   return renderGen;
 }
 
-// types a single line in, character by character, bailing cleanly if a newer
-// question has superseded this one (gen check) rather than fighting over the DOM
-async function typeLine(el, text, gen, speed){
-  for(let i=1;i<=text.length;i++){
-    if(gen !== renderGen) return;
-    el.textContent = text.slice(0, i);
-    pinWhileTyping();
-    if(theater) theater.typed(i);
-    await sleep(speed);
-  }
-  if(gen === renderGen) el.textContent = text;
+// ---------- the pace of the conversation: one clock for live talk and for replays ----------
+// speed 1 is a comfortable reading pace. Pause stops the clock. Rush means "skip to the end": nothing waits any more.
+const LETTERS_PER_SECOND = 21;          // about 220 words a minute; raise it to make speed 1 faster
+const PIECE_PAUSE = 900;                // extra time (thousandths of a second) to finish reading each piece of a long line
+const LINE_PAUSE = 1700;                // extra time after a line, before the next speaker
+const SPEED_KEY = 'symposium-speed';
+const pace = {
+  speed: 1, paused: false, rush: false,
+  // wait for ms of table time. gone() says when to give up because something newer has started
+  async wait(ms, gone){
+    let last = performance.now();
+    while(ms > 0 && !this.rush && !gone()){
+      await sleep(Math.min(33, Math.max(4, ms / this.speed)));
+      const now = performance.now(); if(!this.paused) ms -= Math.min(1200, now - last) * this.speed; last = now;
+    }
+  },
+  // let a line out at reading pace, stopping briefly after each piece. show(n) = n letters are out
+  async talk(text, show, gone){
+    const ends = typeof inParts === 'function' ? inParts(text).slice(1).map(p => p.at).concat(text.length) : [text.length];
+    let n = 0;
+    for(const end of ends){
+      const from = n; let t = 0, last = performance.now();
+      while(n < end && !this.rush && !gone()){
+        await sleep(30);
+        const now = performance.now(); if(!this.paused) t += Math.min(1200, now - last) * this.speed; last = now;
+        const m = Math.min(end, from + Math.floor(t / 1000 * LETTERS_PER_SECOND)); if(m !== n) show(n = m);
+      }
+      if(this.rush || gone()) return;
+      await this.wait(end < text.length ? PIECE_PAUSE : LINE_PAUSE, gone);
+    }
+  },
+  setSpeed(v){ this.speed = [1, 2, 3].includes(v) ? v : 1; try { localStorage.setItem(SPEED_KEY, this.speed); } catch(e){} },
+  hold(on){ this.paused = on; if(window.speechSynthesis){ if(on) speechSynthesis.pause(); else speechSynthesis.resume(); } },
+  fresh(){ this.rush = false; if(this.paused) this.hold(false); if(theater) theater.buttons(); },     // a new round starts unpaused and unskipped
+  skip(){ this.rush = true; if(this.paused) this.hold(false); if(window.speechSynthesis) speechSynthesis.cancel(); }
+};
+try { pace.speed = [1, 2, 3].includes(+localStorage.getItem(SPEED_KEY)) ? +localStorage.getItem(SPEED_KEY) : 1; } catch(e){}
+
+// types a single line in, bailing cleanly if a newer question has superseded this one (gen check)
+async function typeLine(el, text, gen){
+  const gone = () => gen !== renderGen;
+  await pace.talk(text, n => { el.textContent = text.slice(0, n); pinWhileTyping(); if(theater) theater.typed(n); }, gone);
+  if(!gone()){ el.textContent = text; pinWhileTyping(); await voiceDone(gone); }
 }
 
 // reveals a batch of turns one speaker at a time — a short pause before each
@@ -10001,7 +10038,6 @@ async function appendTurnsTyped(turns, gen){
     speakingBadge.innerHTML = '<span class="dot"></span>' + turn.name + ' is speaking';
     currentSpeaker = turn.name; markSpeakingBio();
     speakingBadge.style.display = 'inline-flex';
-    playChime();
     speakLine(turn.name, turn.line);
 
     const entry = document.createElement('div');
@@ -10036,9 +10072,9 @@ async function appendTurnsTyped(turns, gen){
     decorateEntry(entry); panel.appendChild(entry);
     followScroll(false);
 
-    await sleep(500);
+    await pace.wait(500, () => gen !== renderGen);
     if(gen !== renderGen){ speakingBadge.style.display = 'none'; hideCutaway(); return; }
-    await typeLine(lineEl, turn.line, gen, 24);
+    await typeLine(lineEl, turn.line, gen);
     lineEl.classList.remove('typing');
     { const tag = sourceTag(turn.name, turn.src); if(tag) lineEl.after(tag); }
     fullTranscript.push(turn);
@@ -10046,10 +10082,6 @@ async function appendTurnsTyped(turns, gen){
     if(speakerEntry && speakerEntry.index !== currentIndex){
       speakerEntry.pedestal.material.emissiveIntensity = 0;
     }
-    // give roughly reading-speed time before the next speaker starts, capped
-    // so a long line doesn't stall the conversation for too long
-    const readPause = Math.min(2400, Math.max(700, turn.line.length * 14));
-    await sleep(readPause);
   }
 
   if(gen === renderGen){ speakingBadge.style.display = 'none'; hideCutaway(); currentSpeaker = null; markSpeakingBio(); }
@@ -10508,6 +10540,7 @@ async function handleAskSubmit(){
       await addVerdict(myGen);
     }
   } catch(err){
+    await typeQueue;                     // let the lines that did arrive finish first
     if(myGen === renderGen){ status.textContent = statusMessageFor(err); if(theater) theater.trouble(); }
     console.error(err);
   } finally {
@@ -10572,7 +10605,7 @@ function stopConversation(){
   hideCutaway();
   stopThinking();
   if(currentAbort) currentAbort.abort();   // cancel the AI request in flight
-  renderGen++;
+  renderGen++; pace.fresh();
   if(window.speechSynthesis) window.speechSynthesis.cancel();
 
   // finish whatever line was mid-type rather than leaving it stuck half-written
@@ -10605,7 +10638,7 @@ document.getElementById('continueLink').addEventListener('click', async (e) => {
   if(!currentQuestion || !fullTranscript.length) return;
   if(needAIKey()) return;
   joinTable();
-  track('keep-talking');
+  track('keep-talking'); pace.fresh();
 
   const activeNames = seats.filter(s => !s.open && !s.tribute).map(s => s.name);
   const status = document.getElementById('askStatus');
@@ -10616,15 +10649,16 @@ document.getElementById('continueLink').addEventListener('click', async (e) => {
   status.textContent = "The table is picking the thread back up\u2026";
   document.getElementById('stopBtn').style.display = 'inline-block';
 
+  let q2 = Promise.resolve();            // the lines waiting to be typed out
   try{
     startThinking();
-    let q2 = Promise.resolve();
     await askTableRound(currentQuestion, fullTranscript.slice(), activeNames, t => { stopThinking(); q2 = q2.then(() => appendTurnsTyped([t], myGen)); });
     if(myGen !== renderGen) return; // a new question superseded this while we waited
     await q2;
     status.textContent = "Discussing: \u201c" + currentQuestion + "\u201d";
     if(myGen === renderGen) await addVerdict(myGen);
   } catch(err){
+    await q2;
     if(myGen === renderGen){
       status.textContent = statusMessageFor(err);
       if(theater) theater.trouble();
@@ -10644,6 +10678,7 @@ async function handleChimeIn(){
   if(!text || !currentQuestion || !fullTranscript.length) return;
   if(needAIKey()) return;
   joinTable();
+  pace.fresh();
   track('chime-in', { answeringOpenQuestion: !!takingUp });
 
   const myGen = renderGen;
@@ -10678,15 +10713,16 @@ async function handleChimeIn(){
   document.getElementById('stopBtn').style.display = 'inline-block';
   status.textContent = "The table considers what you said\u2026";
 
+  let q2 = Promise.resolve();            // the lines waiting to be typed out
   try{
     startThinking();
-    let q2 = Promise.resolve();
     await askTableRound(currentQuestion, fullTranscript.slice(), activeNames, t => { stopThinking(); q2 = q2.then(() => appendTurnsTyped([t], myGen)); });
     if(myGen !== renderGen) return;
     await q2;
     status.textContent = "Discussing: \u201c" + currentQuestion + "\u201d";
     if(myGen === renderGen) await addVerdict(myGen);
   } catch(err){
+    await q2;
     if(myGen === renderGen){ status.textContent = statusMessageFor(err); if(theater) theater.trouble(); }
     console.error(err);
   } finally {
@@ -10908,28 +10944,10 @@ function renderSuggestedPrompts(){
 }
 renderSuggestedPrompts();
 
-// ---------- ambient soundscape: procedural wind/night drone via Web Audio ----------
-// (soundOn = ambient drone + chime; voiceOn = text-to-speech narration — kept
+// ---------- sound: the table's notes, and reading aloud ----------
+// (soundOn = the table's notes; voiceOn = text-to-speech narration — kept
 // separate so someone can have the room-tone without every line being read aloud)
-let audioCtx = null, audioNodes = null, soundOn = false, voiceOn = false;
-
-// a short rising bell tone, played the instant a new speaker starts
-function playChime(){
-  if(!soundOn || !audioCtx) return;
-  const t = audioCtx.currentTime;
-  const osc = audioCtx.createOscillator();
-  const g = audioCtx.createGain();
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(660, t);
-  osc.frequency.exponentialRampToValueAtTime(880, t + 0.12);
-  g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(0.06, t + 0.02);
-  g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
-  osc.connect(g);
-  g.connect(audioCtx.destination);
-  osc.start(t);
-  osc.stop(t + 0.5);
-}
+let audioCtx = null, soundOn = false, voiceOn = false;
 
 // deterministic per-name pitch/rate so the same thinker sounds consistent
 // across turns, without needing to map real voices to 45 different people
@@ -10939,14 +10957,19 @@ function nameHash(name){
   return Math.abs(h);
 }
 
+let voiceUntil = 0;                      // while a line is being read aloud, the next speaker waits (but never longer than this)
+function voiceDone(gone){ return new Promise(async done => { while(voiceUntil && !gone() && !pace.rush && voiceOn && (pace.paused || Date.now() < voiceUntil)){ if(pace.paused) voiceUntil += 100; await sleep(100); } voiceUntil = 0; done(); }); }
 function speakLine(name, text){
-  if(!voiceOn || !window.speechSynthesis) return;
+  voiceUntil = 0;
+  if(!voiceOn || pace.rush || !window.speechSynthesis) return;
   try{
     window.speechSynthesis.cancel(); // one voice at a time — don't let turns overlap
     const utter = new SpeechSynthesisUtterance(text);
     const h = nameHash(name);
     utter.pitch = 0.75 + (h % 100) / 100 * 0.9;
-    utter.rate = 0.92 + (h % 37) / 37 * 0.3;
+    utter.rate = (0.92 + (h % 37) / 37 * 0.3) * (1 + (pace.speed - 1) * 0.35);   // faster with the speed button, but still understandable
+    utter.onend = utter.onerror = () => { voiceUntil = 0; };
+    voiceUntil = Date.now() + 4000 + text.length * 110;
     utter.volume = 0.85;
     window.speechSynthesis.speak(utter);
   } catch(err){
@@ -10954,59 +10977,24 @@ function speakLine(name, text){
   }
 }
 
+// the notes themselves are made in sound.js
+let tableSound = null;
 function initAmbientAudio(){
-  if(audioCtx) return;
+  if(audioCtx || typeof TableSound === 'undefined') return;
   audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-
-  const bufferSize = 2 * audioCtx.sampleRate;
-  const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-  const data = noiseBuffer.getChannelData(0);
-  for(let i=0;i<bufferSize;i++) data[i] = Math.random()*2 - 1;
-
-  const noise = audioCtx.createBufferSource();
-  noise.buffer = noiseBuffer;
-  noise.loop = true;
-
-  const filter = audioCtx.createBiquadFilter();
-  filter.type = 'lowpass';
-  filter.frequency.value = 400;
-  filter.Q.value = 0.7;
-
-  const gain = audioCtx.createGain();
-  gain.gain.value = 0;
-
-  const lfo = audioCtx.createOscillator();
-  lfo.frequency.value = 0.07;
-  const lfoGain = audioCtx.createGain();
-  lfoGain.gain.value = 180;
-  lfo.connect(lfoGain);
-  lfoGain.connect(filter.frequency);
-
-  noise.connect(filter);
-  filter.connect(gain);
-  gain.connect(audioCtx.destination);
-
-  noise.start();
-  lfo.start();
-
-  audioNodes = { noise, filter, gain, lfo };
+  tableSound = new TableSound(audioCtx);
 }
 
 document.getElementById('soundToggle').addEventListener('click', (e) => {
   e.preventDefault();
   initAmbientAudio();
+  if(!tableSound) return;
   soundOn = !soundOn;
+  if(soundOn && audioCtx.state === 'suspended') audioCtx.resume();
+  tableSound.duck(voiceOn); tableSound.on(soundOn);
   const toggle = document.getElementById('soundToggle');
-  if(soundOn){
-    if(audioCtx.state === 'suspended') audioCtx.resume();
-    audioNodes.gain.gain.linearRampToValueAtTime(0.05, audioCtx.currentTime + 1.2);
-    toggle.textContent = 'Sound: on';
-    toggle.classList.add('on'); toggle.title = 'Ambient sound: on';
-  } else {
-    audioNodes.gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.6);
-    toggle.textContent = 'Sound: off';
-    toggle.classList.remove('on'); toggle.title = 'Ambient sound: off';
-  }
+  toggle.textContent = soundOn ? 'Sound: on' : 'Sound: off'; toggle.classList.toggle('on', soundOn); toggle.title = soundOn ? 'Table sounds: on' : 'Table sounds: off';
+  if(theater) theater.buttons();
 });
 
 document.getElementById('voiceToggle').addEventListener('click', (e) => {
@@ -11016,6 +11004,7 @@ document.getElementById('voiceToggle').addEventListener('click', (e) => {
   toggle.textContent = voiceOn ? 'Voice: on' : 'Voice: off';
   toggle.classList.toggle('on', voiceOn); toggle.title = voiceOn ? 'Read lines aloud: on' : 'Read lines aloud: off';
   if(!voiceOn && window.speechSynthesis) window.speechSynthesis.cancel();
+  if(tableSound) tableSound.duck(voiceOn);
 });
 
 document.getElementById('apiKeyLink').addEventListener('click', (e) => {

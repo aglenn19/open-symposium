@@ -49,7 +49,7 @@ const stage = {
     this.angle = n => { const e = this.entry(n); return e ? Math.atan2(e.z, e.x) : null; };
     this.dust = new ConversationDust(scene, { count: LITE ? 40000 : 120000, tableY: tableTopY, angleOf:this.angle, gain: LITE ? .8 : .4, grain: LITE ? .026 : .021, haze: LITE ? 1500 : 4000, markGrains: LITE ? 1500 : 2600 });
     this.night = new WrittenNight(scene, { angleOf:this.angle, floorY:SEAT_FLOOR_Y, small:LITE });
-    this.dust.onClash = () => { this.shake = REDUCED_MOTION ? 0 : 1; this.boom(); };
+    this.dust.onClash = () => { this.shake = REDUCED_MOTION ? 0 : 1; const s = this.sfx(); if(s) s.clash(); };
     if(REDUCED_MOTION) this.dust.points.visible = this.dust.haze.visible = false;           // reduced motion: no flying dust, just the marks and the words
     scene.children.forEach(o => { if(o.material && o.material.uniforms && o.material.uniforms.glow) this.sky = o.material.uniforms.glow.value; });
     this.skyDay = this.sky && this.sky.clone(); this.skyNight = new THREE.Color(0x070a16);
@@ -70,19 +70,21 @@ const stage = {
   clean(t){ const to = t.to && this.entry(t.to) ? t.to : null; return { name:t.name, to, line:String(t.line), mood: to || t.mood === 'calms' ? guessMood(Object.assign({}, t, { to })) : 'opens' }; },
   ask(q){
     if(!this.ready) return; this.acting = false; this.letter(); this.playing++; this.dust.reset(); this.night.reset(); this.live = true; this.ended = false;
-    this.dust.ask(); this.night.speak({ mood:'ask' }); this.note('ask'); this.aim({ mood:'ask' });
+    this.dust.ask(); this.night.speak({ mood:'ask' }); { const s = this.sfx(); if(s){ s.seat(this.names); s.ask(); } } this.aim({ mood:'ask' });
     this.caption('A question for the table', '', q, 'var(--thread)', true); this.buttons();
   },
-  thinking(){ if(!this.ready) return; this.interrupt(); this.live = true; this.ended = false; if(!REDUCED_MOTION) this.enter(); this.buttons(); },
+  thinking(){ if(!this.ready) return; this.interrupt(); this.live = true; this.ended = false; this.enter(); this.buttons(); },
   interrupt(t){ if(this.acting){ this.acting = false; this.mark(-1); this.memory(fullTranscript.filter(x => x !== t)); } },      // something new happened during a replay: jump to its end first
   speak(t, replay){
     if(!this.ready || !this.entry(t.name)) return; if(!replay) this.interrupt(t); const s = this.line = this.clean(t); this.ended = false;
+    if(!replay && pace.rush){ this.dust._finish(); this.dust.remember(s); this.night.speak(s, true); this.line = null; return; }      // skipping to the end: just leave its mark
     this.parts = inParts(s.line); this.part = 0; this.lookAt = performance.now();
-    this.dust.say(s); this.night.speak(Object.assign({}, s, { line:this.parts[0].text })); this.note(s.mood); this.aim(s);
+    this.dust.say(s); this.night.speak(Object.assign({}, s, { line:this.parts[0].text })); { const f = this.sfx(); if(f){ f.seat(this.names); f.speak(s); } } this.aim(s);
     const you = x => typeof toLabel === 'function' ? toLabel(x) : x;
     this.caption(s.name === 'You' ? 'You' : s.name, s.mood === 'calms' ? 'calms the table' : !s.to ? 'to the table' : ({ disagrees:'disagrees with ', agrees:'agrees with ' }[s.mood] || 'answers ') + you(s.to), this.parts[0].text, DUST_COLORS[s.name], s.name === 'You', true);
   },
   typed(n){
+    if(!this.line) return;
     const now = performance.now(), P = this.parts || []; this.talkUntil = now + 160;
     if(P[this.part+1] && n > P[this.part+1].at){                                                // on to the next part of a long line
       this.part++; this.say(P[this.part].text); this.night.phrase(this.line, P[this.part].text);
@@ -92,7 +94,7 @@ const stage = {
   },
   finish(){
     if(!this.ready || this.ended || !this.dust.count && !this.dust.ev) return; this.ended = true; this.live = false; this.line = null;
-    this.dust.settle(); this.night.settle(); this.note('settle'); this.aim({ mood:'settle' });
+    this.dust.settle(); this.night.settle(); { const s = this.sfx(); if(s) s.settle(fullTranscript.map(t => t.name)); } this.aim({ mood:'settle' });
     this.caption('The table remembers', '', 'This is the whole conversation in one picture.', 'var(--thread)', true); this.buttons();
   },
   verdict(v){ if(!this.ready || !this.ended || !v) return; const cut = typeof shortVerdict === 'function' ? shortVerdict : x => x; this.caption(v.split ? 'Where they split' : 'Where they met', '', cut(v.split || v.agreed || ''), 'var(--thread)', true); },
@@ -107,10 +109,10 @@ const stage = {
 
   // act out the conversation that's in the transcript, at reading speed, without calling the AI
   async play(){
-    if(!this.ready || !fullTranscript.length || this.live) return; const turns = fullTranscript.slice(), v = lastVerdict; this.enter(); this.reveal();
-    this.ask(currentQuestion || ''); const me = this.playing, gone = () => me !== this.playing || !this.open, wait = async ms => { const end = performance.now() + ms; while(performance.now() < end && !gone()) await sleep(40); };
-    this.acting = true; this.buttons(); await wait(4300);
-    for(const [i, t] of turns.entries()){ if(gone()) break; if(!this.entry(t.name)) continue; this.speak(t, true); this.mark(i); await wait(450); const t0 = performance.now(), len = String(t.line).length; let n = 0; while(n < len && !gone()){ n = Math.min(len, Math.floor((performance.now()-t0)/1000*30)); this.typed(n); await sleep(33); } await wait(Math.min(3000, 1500 + len*9)); }
+    if(!this.ready || !fullTranscript.length || this.live) return; pace.fresh(); const turns = fullTranscript.slice(), v = lastVerdict; this.enter(); this.reveal();
+    this.ask(currentQuestion || ''); const me = this.playing, gone = () => me !== this.playing || !this.open;
+    this.acting = true; this.buttons(); await pace.wait(3600, gone);
+    for(const [i, t] of turns.entries()){ if(gone()) break; if(!this.entry(t.name)) continue; this.speak(t, true); this.mark(i); speakLine(t.name, t.line); await pace.wait(450, gone); await pace.talk(String(t.line), n => this.typed(n), gone); await voiceDone(gone); }
     if(me !== this.playing) return; this.acting = false; this.mark(-1); if(!this.open){ this.memory(turns); return; } this.live = false; this.finish(); this.verdict(v);
   },
 
@@ -121,7 +123,10 @@ const stage = {
     const line = add('div', 'th-line'), who = add('p', 'th-who', '', line), said = add('p', 'th-said', '', line), bar = add('div', 'th-bar');
     const btn = (text, fn, cls) => { const b = add('button', cls, text, bar); b.type = 'button'; b.addEventListener('click', e => { e.stopPropagation(); fn(); }); return b; };
     this.el = { line, who, said, bar,
-      stop: btn('Stop', () => this.acting ? this.skip() : document.getElementById('stopBtn').click()),
+      hold: btn('Pause', () => { pace.hold(!pace.paused); this.buttons(); }, 'pb hold'),
+      speed: btn('1x', () => { pace.setSpeed(pace.speed % 3 + 1); this.buttons(); }, 'pb speed'),
+      skip: btn('Skip to the end', () => { if(this.acting) this.skip(); else { pace.skip(); this.caption('Skipping to the end', '', 'The rest will appear as soon as it is written.', 'var(--thread)', true); this.line = null; } this.buttons(); }, 'pb'),
+      stop: btn('Stop', () => document.getElementById('stopBtn').click()),
       keep: btn('Keep talking', () => document.getElementById('continueLink').click(), 'main'),
       voice: btn('Add your voice', () => { this.shrink(); const i = document.getElementById('chimeInInput'); document.getElementById('chimeInRow').scrollIntoView({ block:'center' }); i.focus(); }),
       again: btn('Watch again', () => this.play()),
@@ -166,11 +171,11 @@ const stage = {
     const all = [...document.querySelectorAll('#transcript .t-entry')], e = all[i], p = document.getElementById('transcript'); all.forEach(x => x.classList.toggle('highlight', x === e));
     if(e) p.scrollTo({ top: Math.max(0, p.scrollTop + e.getBoundingClientRect().top - p.getBoundingClientRect().top - 24), behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
   },
-  skip(){ const turns = fullTranscript.slice(), v = lastVerdict; this.acting = false; this.mark(-1); this.memory(turns); this.verdict(v); },
+  skip(){ const turns = fullTranscript.slice(), v = lastVerdict; this.acting = false; pace.fresh(); if(window.speechSynthesis) speechSynthesis.cancel(); this.mark(-1); this.memory(turns); this.verdict(v); },
   buttons(){
     if(!this.el) return; const e = this.el, vis = id => { const x = document.getElementById(id); return x && x.style.display !== 'none'; }, done = !this.live && this.ended;
-    e.stop.hidden = !this.live; e.stop.textContent = this.acting ? 'Skip to the end' : 'Stop'; e.keep.hidden = !(done && vis('continueLink')); e.voice.hidden = !(done && vis('chimeInRow')); e.again.hidden = !(done && fullTranscript.length > 1);
-    e.sound.textContent = typeof soundOn !== 'undefined' && soundOn ? 'Sound on' : 'Sound off'; this.box.classList.toggle('acting', !!this.acting);
+    const on = this.live && !pace.rush; e.hold.hidden = e.speed.hidden = e.skip.hidden = !on; e.hold.textContent = pace.paused ? 'Resume' : 'Pause'; e.hold.classList.toggle('main', pace.paused); e.speed.textContent = pace.speed + 'x'; e.speed.setAttribute('aria-label', 'Speed: ' + pace.speed + 'x'); e.stop.hidden = !this.live || this.acting; e.keep.hidden = !(done && vis('continueLink')); e.voice.hidden = !(done && vis('chimeInRow')); e.again.hidden = !(done && fullTranscript.length > 1);
+    e.sound.textContent = typeof soundOn !== 'undefined' && soundOn ? 'Sound on' : 'Sound off'; 
     const p = document.getElementById('playLink'); if(p) p.style.display = done && fullTranscript.filter(t => this.entry(t.name)).length > 1 ? 'inline-block' : 'none';
   },
   caption(name, tag, text, color, now, inPanel){                                                  // inPanel: the words are already showing in the conversation panel
@@ -194,8 +199,9 @@ const stage = {
     if(REDUCED_MOTION && m !== 'settle') Object.assign(S, { a:Math.PI/2, r:11.5, h:7, x:0, y:0.8, z:0 });
   },
   fit(){ return camera.aspect < 1.15 ? Math.min(1.75, Math.pow(1.15/camera.aspect, .8)) : 1; },
-  camera(dt){
-    if(this.free && !this.big && this.live && !this.grab && performance.now() - this.touched > 8000) this.follow();       // in the frame, go back to following a few seconds after the last drag
+  camera(real){
+    const dt = pace.paused && this.live ? 0 : real*(1 + (this.live ? pace.speed - 1 : 0)*.35);
+    if(this.free && !this.big && this.live && !this.grab && !pace.paused && performance.now() - this.touched > 8000) this.follow();       // in the frame, go back to following a few seconds after the last drag
     if(this.free){ controls.enabled = true; controls.update(); return; }
     const c = this.cam, S = this.shot, d = this.dust; if(d.heat > .4 && !REDUCED_MOTION) S.a += dt*.32*d.heat; else if(!this.ended && !this.line && !REDUCED_MOTION) S.a += dt*.06;     // circle the fire; drift while waiting
     const w = 2/(REDUCED_MOTION ? .01 : this.ended ? 1.55 : 1.15), q = w*dt, damp = 1/(1 + q + .48*q*q + .235*q*q*q);
@@ -209,26 +215,22 @@ const stage = {
   frame(dt){
     if(!this.ready) return; const d = this.dust, k = s => 1-Math.exp(-dt*s), busy = d.mode !== 'idle';
     const want = performance.now() < (this.talkUntil || 0) ? 1 : .12; d.talking += (want - d.talking)*k(4);
-    d.update(dt); this.night.update(dt, d.heat);
+    const act = pace.paused && this.live ? 0 : dt*(1 + (this.live ? pace.speed - 1 : 0)*.4);          // pause freezes the dust in the air; higher speeds hurry it along
+    d.update(act); this.night.update(act, d.heat); this.drift(act);
     this.dim += ((busy ? 1 : 0) - this.dim)*k(1.2); if(window.__keyRef) window.__keyRef.intensity = .85 - .27*this.dim; if(this.sky) this.sky.copy(this.skyDay).lerp(this.skyNight, this.dim);
-    if(this.open && thinkingOn && !this.line){ const s = document.getElementById('askStatus').textContent; if(s && s !== this.status && d.count){ this.status = s; this.caption('The table is thinking', '', s, 'var(--thread)', true, true); } }
+    if(this.open && thinkingOn && !this.line && !pace.rush){ const s = document.getElementById('askStatus').textContent; if(s && s !== this.status && d.count){ this.status = s; this.caption('The table is thinking', '', s, 'var(--thread)', true, true); } }
     // while it's directing: put the place cards away and only name the people in the exchange
     const names = this.ended ? new Set(d.marks.flatMap(m => [m.name, m.to])) : new Set(this.line ? [this.line.name, this.line.to] : []);
     for(const e of seatObjects){ const n = e.isOpen ? 'You' : seats[e.index] && seats[e.index].name, show = !this.open || this.free || names.has(n) || !this.line && !this.ended; if(e.iconSprite) e.iconSprite.material.opacity += ((this.open ? 0 : busy ? .35 : 1) - e.iconSprite.material.opacity)*k(3); if(e.labelSprite) e.labelSprite.material.opacity += ((show ? 1 : 0) - e.labelSprite.material.opacity)*k(3); }
-    this.mix();
     if(this.open){ if(dt > 1/26) this.slow++; if(++this.frames === 90){ if(this.slow > 40){ if(this.scale > .65){ this.scale *= .8; onResize(); } else d.thin(); } this.frames = this.slow = 0; } }   // struggling device: lower the sharpness, then the amount of dust
   },
   // how sharp to draw: full on a small table view, capped when full screen so the graphics card isn't asked for more than it can fill
   pixels(w, h){ return Math.min(window.devicePixelRatio || 1, 2, Math.max(.75, Math.sqrt((LITE ? 1.6e6 : 3.7e6)/(w*h))))*this.scale; },
 
-  /* ---------- sound: only when the visitor has turned ambient sound on ---------- */
-  on(){ return typeof soundOn !== 'undefined' && soundOn && audioCtx; },
-  mix(){
-    if(!this.on()){ if(this.hiss){ this.hiss.gain.setTargetAtTime(0, audioCtx.currentTime, .1); this.rumble.gain.setTargetAtTime(0, audioCtx.currentTime, .1); } return; }
-    if(!this.hiss){ const mk = (type, f, q) => { const b = audioCtx.createBiquadFilter(), v = audioCtx.createGain(); b.type = type; b.frequency.value = f; b.Q.value = q; v.gain.value = 0; audioNodes.noise.connect(b).connect(v).connect(audioCtx.destination); return v; }; this.hiss = mk('bandpass', 5200, .7); this.rumble = mk('lowpass', 170, .8); }
-    const d = this.dust, t = audioCtx.currentTime, a = d.mode !== 'idle' ? 1 : 0; this.hiss.gain.setTargetAtTime(a*(.006 + d.talking*.02 + d.kick*.09 + d.heat*.03), t, .08); this.rumble.gain.setTargetAtTime(a*d.heat*.35, t, .3);
-  },
-  tone(f, at, vol, len){ const o = audioCtx.createOscillator(), v = audioCtx.createGain(), t = audioCtx.currentTime + at; o.frequency.value = f; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(vol, t+.02); v.gain.exponentialRampToValueAtTime(.0001, t+len); o.connect(v).connect(audioCtx.destination); o.start(t); o.stop(t+len); },
-  note(m){ if(!this.on()) return; const T = { ask:[[220,0,.07,4]], calms:[[293.7,.3,.06,4],[440,.9,.04,4]], agrees:[[261.6,.5,.04,3.5],[329.6,.8,.04,3.5],[392,1.1,.04,3.5],[523.3,1.4,.04,3.5]], settle:[[196,0,.05,6],[293.7,.5,.05,6],[392,1,.05,6]] }[m]; if(T) T.forEach(x => this.tone(...x)); },
-  boom(){ if(!this.on()) return; const o = audioCtx.createOscillator(), v = audioCtx.createGain(), t = audioCtx.currentTime; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(36, t+.5); v.gain.setValueAtTime(.4, t); v.gain.exponentialRampToValueAtTime(.0001, t+.9); o.connect(v).connect(audioCtx.destination); o.start(t); o.stop(t+1); }
+  /* ---------- sound (sound.js): only when the visitor has turned it on ---------- */
+  sfx(){ return typeof soundOn !== 'undefined' && soundOn && tableSound ? tableSound : null; },
+  drift(dt){                                                                                    // a few quiet notes while someone talks, with silence between them
+    const s = this.sfx(); if(!s || !this.line || performance.now() > (this.talkUntil || 0)) return;
+    if((this.nextNote = (this.nextNote || 0) - dt) < 0){ this.nextNote = .7 + Math.random()*1.9; s.drift(this.line.name); }
+  }
 };
