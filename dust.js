@@ -44,6 +44,10 @@ function dealColors(names){
 }
 const MARK_SLOTS = 24;                      // how many lines the table can remember at once
 const SHAPES = { ask:4, opens:7, replies:7, disagrees:7, calms:7, agrees:7, fire:5 };   // how many different looks each mood has
+// every conversation has its own picture, like a snowflake. The question, the order and the words decide each line's look,
+// so the table, the replays and the covers in the Agora always draw the same one
+function dustRandom(text){ let h = 2166136261; for(const ch of String(text)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => { h += 0x6D2B79F5; let t = Math.imul(h ^ h >>> 15, 1 | h); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function dustLook(question, i, line){ const r = dustRandom(String(question || '').trim().slice(0, 200) + '|' + i + '|' + line.name + '|' + (line.name === 'You' ? '' : String(line.line).slice(0, 40))); r(); return [Math.floor(r()*SHAPES[line.mood]), r(), r(), r()]; }
 const MODE = { idle:0, ask:1, opens:2, replies:3, disagrees:4, calms:5, agrees:6, settle:7 };
 
 /* ---------- the program the graphics card runs for every grain ---------- */
@@ -250,12 +254,13 @@ class ConversationDust {
   reset(){ this.marks = []; this.count = this.clashes = this.streak = 0; this.ev = null; this.tb.fill(1e9); this.tg.attributes.born.needsUpdate = true; if(this.mode !== 'idle') this._push('idle'); }
   ask(){ this._finish(); this.ev = { mood:'ask' }; this._push('ask'); this.U.X.value[0].set(this._deal('ask'), this.random(), this.random(), this.random()); }
   say(line){ this._finish(); this.ev = this._shape(line); this._push(this.ev.mood, this.ev); }
-  again(){ if(!this.ev || !this.ev.x) return; this.ev.x = [this._deal(this.ev.mood), this.random(), this.random(), this.random()]; this._push(this.ev.mood, this.ev); }   // same line, fresh look: used when someone talks for a while
+  again(){ if(!this.ev || !this.ev.x) return; this.ev.x0 = this.ev.x0 || this.ev.x; this.ev.x = [this._deal(this.ev.mood), this.random(), this.random(), this.random()]; this._push(this.ev.mood, this.ev); }   // same line, fresh look: used when someone talks for a while
   settle(){ this._finish(); this.streak = 0; this._final(); this._push('settle'); }
   remember(line){ this._mark(line.mood === 'ask' ? { mood:'ask' } : this._shape(line), true); }   // add a line's mark without acting it out
   thin(){ if(this.N < 20000) return; this.N = Math.floor(this.N*0.6); this.points.geometry.setDrawRange(0, this.N); this.U.gain.value *= 1.4; }   // for slow devices
 
-  _finish(){ if(this.ev) this._mark(this.ev); this.ev = null; }
+  _finish(){ if(this.ev && this.ev.x0) this.ev.x = this.ev.x0;                                  // it may have changed shape mid-line; the picture keeps the one that belongs to it
+    if(this.ev) this._mark(this.ev); this.ev = null; }
   _push(mode, ev){                                                                               // move every shape back one place, put the new one first
     const U = this.U; for(const k of ['A','B','CA','CB','M','S','X']){ const v = U[k].value; v[2].copy(v[1]); v[1].copy(v[0]); }
     for(const k of ['mode','age']){ const v = U[k].value; v[2] = v[1]; v[1] = v[0]; }
@@ -271,7 +276,7 @@ class ConversationDust {
   _shape(line){
     const ev = Object.assign({}, line); if(!ev.to && ev.mood !== 'calms') ev.mood = 'opens';
     this.streak = ev.mood === 'disagrees' ? this.streak + 1 : 0; ev.hot = this.streak >= 3; if(this.streak === 3) this.U.fireV.value = this._deal('fire');
-    ev.x = [line.look === undefined ? this._deal(ev.mood) : line.look, this.random(), this.random(), this.random()];
+    ev.x = line.x || [line.look === undefined ? this._deal(ev.mood) : line.look, this.random(), this.random(), this.random()];
     const a = this.angleOf(ev.name), b = ev.to ? this.angleOf(ev.to) : a, r = 3.45, rgb = n => { const c = this.c.set(DUST_COLORS[n] || '#fff6e6'); return [c.r, c.g, c.b]; };
     ev.a = a; ev.A = [Math.cos(a)*r, Math.sin(a)*r]; ev.B = [Math.cos(b)*r, Math.sin(b)*r]; ev.ca = rgb(ev.name); ev.cb = rgb(ev.to || ev.name);
     let dx = -(ev.B[1]-ev.A[1]), dz = ev.B[0]-ev.A[0]; const L = Math.hypot(dx,dz) || 1; dx /= L; dz /= L;

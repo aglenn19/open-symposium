@@ -855,6 +855,7 @@
   .th-acts{ display:none; } #canvas-wrap.theater .th-acts{ display:flex; flex-wrap:wrap; justify-content:center; gap:0.45rem; pointer-events:auto; }
   .th-bar .hold{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27black%27%20stroke=%27black%27%20stroke-width=%271.6%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M7%205h3v14H7zM14%205h3v14h-3z%27/%3E%3C/svg%3E"); } .th-bar .hold.main{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27black%27%20stroke=%27black%27%20stroke-width=%271.6%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M7%204.5v15l12-7.5z%27/%3E%3C/svg%3E"); }
   .th-bar .speed{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27black%27%20stroke=%27black%27%20stroke-width=%271.6%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M3%205.5v13l8.5-6.5zM12.5%205.5v13L21%2012z%27/%3E%3C/svg%3E"); }
+  .th-bar .save{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M12%203v11M7.5%2010L12%2014.5%2016.5%2010%27/%3E%3Cpath%20d=%27M4%2016v4h16v-4%27/%3E%3C/svg%3E"); }
   .th-bar .skip{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27black%27%20stroke=%27black%27%20stroke-width=%271.6%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M5%205v14l11-7zM18%205h1.5v14H18z%27/%3E%3C/svg%3E"); }
   .th-ui .th-follow{ min-height:36px; }
   #canvas-wrap.directed:not(.theater) .th-follow{ top:0.2rem; right:0.2rem; }
@@ -6775,6 +6776,7 @@
 <script src="surround.js"></script>
 <script src="sound.js"></script>
 <script src="theater.js"></script>
+<script src="agora-art.js"></script>
 <script>
 // ---------- content: the full roster — user picks who's actually seated ----------
 const ALL_SEATS = [
@@ -9142,7 +9144,6 @@ async function addVerdict(gen){
   verdicts.push({ at, v }); lastVerdict = v;
   track('checkpoint-reached', { number: verdicts.length });
   renderVerdictInto(card, v, verdicts.length);
-  if(theater) theater.verdict(v);
   markLatestVerdict();
   followScroll(false);
 }
@@ -9958,6 +9959,25 @@ function wrapCanvasText(ctx, text, maxWidth){
 
 // renders a single transcript line as a styled downloadable image, matching
 // the table's own look — for pulling a good line out and sharing it elsewhere
+// the conversation's own picture, with the question under it, as an image to keep or send
+async function savePicture(){
+  const W = 1080, H = 1350, k = document.createElement('canvas'), g = k.getContext('2d'), art = document.createElement('canvas'); k.width = W; k.height = H;
+  const names = seats.filter(s => !s.open && !s.tribute).map(s => s.name);
+  agoraCover(art, fullTranscript.map(t => ({ speaker:t.name, to_speaker:t.to, body:t.line, mood:t.mood })), names, currentQuestion, 1080, true);
+  g.fillStyle = '#0a0d1b'; g.fillRect(0, 0, W, H); g.drawImage(art, 0, 0, W, W);
+  await Promise.all(['500 52px Fraunces', 'italic 500 30px Fraunces'].map(f => document.fonts.load(f).catch(() => {})));
+  const wrapped = (text, font, max) => { g.font = font; const out = ['']; text.split(' ').forEach(w => { const t = (out[out.length-1] + ' ' + w).trim(); if(g.measureText(t).width > max && out[out.length-1]) out.push(w); else out[out.length-1] = t; }); return out; };
+  g.textAlign = 'center'; g.fillStyle = '#ece8dc'; let size = 52, q; do { q = wrapped(currentQuestion || 'A conversation', '500 ' + size + 'px Fraunces, serif', W - 140); size -= 4; } while(q.length > 2 && size > 28);
+  q.slice(0, 3).forEach((l, i) => g.fillText(l, W/2, W + 76 + i*(size + 14)));
+  g.fillStyle = '#a9b0c9'; const who = wrapped(names.join(' \u00b7 '), 'italic 500 28px Fraunces, serif', W - 160); g.fillText(who[0] + (who.length > 1 ? ' \u2026' : ''), W/2, H - 92);
+  g.fillStyle = '#e3b23c'; g.font = 'italic 500 28px Fraunces, serif'; g.fillText('The Symposium \u00b7 ' + location.host, W/2, H - 44);
+  k.toBlob(async b => {
+    track('picture-saved'); const file = new File([b], 'symposium-picture.png', { type:'image/png' });
+    if(window.matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files:[file] })){ try { await navigator.share({ files:[file] }); return; } catch(e){ if(e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toolNote('Picture saved');
+  }, 'image/png');
+}
+
 function exportLineCard(name, line){
   const W = 1200, H = 630;
   const canvas = document.createElement('canvas');

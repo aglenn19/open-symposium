@@ -12,7 +12,6 @@
      stage.speak(turn)        someone starts a line   { name, to, mood, line }
      stage.typed(n)           n letters of that line are showing
      stage.finish()           the round is over: show the final picture
-     stage.verdict(v)         the "where the table stands" summary arrived
      stage.memory(turns)      a saved conversation was opened: draw its picture
      stage.trouble()          the AI failed
      stage.play()             act a finished conversation out again (no AI needed)
@@ -68,15 +67,16 @@ const stage = {
 
   /* ---------- what happens at the table ---------- */
   clean(t){ const to = t.to && this.entry(t.to) ? t.to : null; return { name:t.name, to, line:String(t.line), mood: to || t.mood === 'calms' ? guessMood(Object.assign({}, t, { to })) : 'opens' }; },
+  own(s){ s.x = dustLook(currentQuestion, this.lineNo++, s); return s; },                        // the look that belongs to this line in this conversation (see dustLook)
   ask(q){
-    if(!this.ready) return; this.acting = false; this.letter(); this.playing++; this.dust.reset(); this.night.reset(); this.live = true; this.ended = false;
+    if(!this.ready) return; this.acting = false; this.letter(); this.playing++; this.dust.reset(); this.night.reset(); this.live = true; this.ended = false; this.lineNo = 0;
     this.dust.ask(); this.night.speak({ mood:'ask' }); { const s = this.sfx(); if(s){ s.seat(this.names); s.ask(); } } this.aim({ mood:'ask' });
     this.caption('A question for the table', '', q, 'var(--thread)', true); this.buttons();
   },
   thinking(){ if(!this.ready) return; this.interrupt(); this.live = true; this.ended = false; this.enter(); this.buttons(); },
   interrupt(t){ if(this.acting){ this.acting = false; this.mark(-1); this.memory(fullTranscript.filter(x => x !== t)); } },      // something new happened during a replay: jump to its end first
   speak(t, replay){
-    if(!this.ready || !this.entry(t.name)) return; if(!replay) this.interrupt(t); const s = this.line = this.clean(t); this.ended = false;
+    if(!this.ready || !this.entry(t.name)) return; if(!replay) this.interrupt(t); const s = this.line = this.own(this.clean(t)); this.ended = false;
     if(!replay && pace.rush){ this.dust._finish(); this.dust.remember(s); this.night.speak(s, true); this.line = null; return; }      // skipping to the end: just leave its mark
     this.parts = inParts(s.line); this.part = 0; this.lookAt = performance.now();
     this.dust.say(s); this.night.speak(Object.assign({}, s, { line:this.parts[0].text })); { const f = this.sfx(); if(f){ f.seat(this.names); f.speak(s); } } this.aim(s);
@@ -95,13 +95,12 @@ const stage = {
   finish(){
     if(!this.ready || this.ended || !this.dust.count && !this.dust.ev) return; this.ended = true; this.live = false; this.line = null;
     this.dust.settle(); this.night.settle(); { const s = this.sfx(); if(s) s.settle(fullTranscript.map(t => t.name)); } this.aim({ mood:'settle' });
-    this.caption('The table remembers', '', 'This is the whole conversation in one picture.', 'var(--thread)', true); this.buttons();
+    this.caption('This conversation, from above', '', 'Like a snowflake, no other one draws this picture.', 'var(--thread)', true); this.buttons();
   },
-  verdict(v){ if(!this.ready || !this.ended || !v) return; const cut = typeof shortVerdict === 'function' ? shortVerdict : x => x; this.caption(v.split ? 'Where they split' : 'Where they met', '', cut(v.split || v.agreed || ''), 'var(--thread)', true); },
   memory(turns){
-    if(!this.ready) return; this.letter(); this.playing++; this.acting = false; this.dust.reset(); this.night.reset(); this.live = false; this.ended = true; this.dust.remember({ mood:'ask' });
-    turns.forEach(t => { if(this.entry(t.name)){ const s = this.clean(t); this.dust.remember(s); this.night.speak(s, true); } });
-    this.dust.settle(); this.night.settle(); this.aim({ mood:'settle' }); this.caption('The table remembers', '', 'This is the whole conversation in one picture.', 'var(--thread)', true); this.buttons();
+    if(!this.ready) return; this.letter(); this.playing++; this.acting = false; this.dust.reset(); this.night.reset(); this.live = false; this.ended = true; this.lineNo = 0; this.dust.remember({ mood:'ask' });
+    turns.forEach(t => { if(this.entry(t.name)){ const s = this.own(this.clean(t)); this.dust.remember(s); this.night.speak(s, true); } });
+    this.dust.settle(); this.night.settle(); this.aim({ mood:'settle' }); this.caption('This conversation, from above', '', 'Like a snowflake, no other one draws this picture.', 'var(--thread)', true); this.buttons();
   },
   clear(){ if(!this.ready) return; this.playing++; this.live = false; this.ended = false; this.line = null; this.dust.reset(); this.night.reset(); this.leave(); this.buttons(); },
 
@@ -109,11 +108,11 @@ const stage = {
 
   // act out the conversation that's in the transcript, at reading speed, without calling the AI
   async play(){
-    if(!this.ready || !fullTranscript.length || this.live) return; pace.fresh(); const turns = fullTranscript.slice(), v = lastVerdict; this.enter(); this.reveal();
+    if(!this.ready || !fullTranscript.length || this.live) return; pace.fresh(); const turns = fullTranscript.slice(); this.enter(); this.reveal();
     this.ask(currentQuestion || ''); const me = this.playing, gone = () => me !== this.playing || !this.open;
     this.acting = true; this.buttons(); await pace.wait(3600, gone);
     for(const [i, t] of turns.entries()){ if(gone()) break; if(!this.entry(t.name)) continue; this.speak(t, true); this.mark(i); await pace.wait(450, gone); await pace.talk(String(t.line), n => this.typed(n), gone); }
-    if(me !== this.playing) return; this.acting = false; this.mark(-1); if(!this.open){ this.memory(turns); return; } this.live = false; this.finish(); this.verdict(v);
+    if(me !== this.playing) return; this.acting = false; this.mark(-1); if(!this.open){ this.memory(turns); return; } this.live = false; this.finish();
   },
 
   /* ---------- the captions, the buttons and full screen ---------- */
@@ -131,6 +130,7 @@ const stage = {
       keep: btn('Keep talking', () => document.getElementById('continueLink').click(), 'main'),
       voice: btn('Add your voice', () => { this.shrink(); const i = document.getElementById('chimeInInput'); document.getElementById('chimeInRow').scrollIntoView({ block:'center' }); i.focus(); }),
       again: btn('Replay', () => this.play()) };
+    this.el.save = btn('', () => savePicture(), 'tool-btn save', bar); this.el.save.dataset.label = 'Save picture'; this.el.save.title = 'Save this conversation\u2019s picture'; this.el.save.setAttribute('aria-label', this.el.save.title);
     ['soundToggle', 'theaterBtn'].forEach(id => bar.appendChild(document.getElementById(id)));      // music and full screen live in the player bar too
     ['pointermove', 'pointerdown'].forEach(k => wrapEl.addEventListener(k, () => this.wake())); this.wake();
     const f = this.el.follow = add('button', 'th-follow', 'Follow the action'); f.type = 'button'; f.hidden = true; f.addEventListener('click', () => this.follow());
@@ -172,11 +172,12 @@ const stage = {
     const all = [...document.querySelectorAll('#transcript .t-entry')], e = all[i], p = document.getElementById('transcript'); all.forEach(x => x.classList.toggle('highlight', x === e));
     if(e) p.scrollTo({ top: Math.max(0, p.scrollTop + e.getBoundingClientRect().top - p.getBoundingClientRect().top - 24), behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
   },
-  skip(){ const turns = fullTranscript.slice(), v = lastVerdict; this.acting = false; pace.fresh();  this.mark(-1); this.memory(turns); this.verdict(v); },
+  skip(){ const turns = fullTranscript.slice(); this.acting = false; pace.fresh();  this.mark(-1); this.memory(turns); },
   wake(){ this.awake = performance.now(); },
   buttons(){
     if(!this.el) return; const e = this.el, vis = id => { const x = document.getElementById(id); return x && x.style.display !== 'none'; }, done = !this.live && this.ended;
     const on = this.live && !pace.rush; e.hold.hidden = e.speed.hidden = e.skip.hidden = !on; e.hold.title = pace.paused ? 'Resume' : 'Pause'; e.hold.setAttribute('aria-label', e.hold.title); e.skip.title = 'Skip to the end'; e.skip.setAttribute('aria-label', e.skip.title); e.speed.title = 'Speed'; e.hold.classList.toggle('main', pace.paused); e.hold.dataset.label = pace.paused ? 'Play' : 'Pause'; e.speed.dataset.label = pace.speed + 'x speed'; e.skip.dataset.label = 'Skip'; e.hold.classList.toggle('on', pace.paused); e.speed.setAttribute('aria-label', 'Speed: ' + pace.speed + 'x'); e.stop.hidden = !this.live || this.acting; e.keep.hidden = !(done && vis('continueLink')); e.voice.hidden = !(done && vis('chimeInRow')); e.again.hidden = !(done && fullTranscript.length > 1);
+    e.save.hidden = !(done && fullTranscript.length > 1 && typeof agoraCover === 'function');
     if(e.full){ e.full.dataset.label = this.big ? 'Exit' : 'Full screen'; e.full.title = this.big ? 'Exit full screen' : 'Full screen'; e.full.setAttribute('aria-label', e.full.title); }
     const p = document.getElementById('playLink'); if(p) p.style.display = done && fullTranscript.filter(t => this.entry(t.name)).length > 1 ? 'inline-block' : 'none';
   },

@@ -363,7 +363,7 @@ function card(c, label, votes){
   meta.appendChild(by); body.appendChild(meta); return box;
 }
 // a conversation's own dust picture, the one the table draws at the end
-function cover(c){ const w = A.el('div', 'cover'), k = A.el('canvas'); w.appendChild(k); setTimeout(() => agoraCover(k, linesOf[c.id] || [], c.seated || []), 0); return w; }
+function cover(c){ const w = A.el('div', 'cover'), k = A.el('canvas'); w.appendChild(k); setTimeout(() => agoraCover(k, linesOf[c.id] || [], A.PHILOSOPHERS.filter(n => (c.seated || []).includes(n)), c.question), 0); return w; }
 // one past Question of the Day: its picture, the question, and who clashed
 function pastTile(c, votes){
   const box = A.el('article', 'tile'), hook = hookOf(c), d = c.qotd_date ? new Date(c.qotd_date + 'T12:00:00') : new Date(c.created_at);
