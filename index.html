@@ -777,9 +777,9 @@
 
   /* ---------- tidy controls: conversation actions + icon toolbar ---------- */
   /* one family of raised buttons: gold for the main next step, dark for the rest */
-  .convo-actions{ display:flex; flex-wrap:wrap; justify-content:center; gap:0.55rem; width:100%; max-width:620px; margin-top:0.8rem; }
+  .convo-actions{ display:flex; flex-wrap:wrap; justify-content:center; gap:0.5rem; width:100%; max-width:620px; margin-top:0.8rem; }
   .convo-btn{
-    display:inline-flex; align-items:center; justify-content:center; gap:0.5rem; min-height:44px; padding:0.5rem 1rem; border-radius:10px; white-space:nowrap; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; gap:0.5rem; min-height:44px; padding:0.5rem 0.8rem; border-radius:10px; white-space:nowrap; cursor:pointer;
     font-family:'Fraunces', serif; font-style:italic; font-weight:500; font-size:0.95rem; text-decoration:none;
     color: var(--text); border:1px solid #434c78; background: linear-gradient(#2b3257, #222846); box-shadow: 0 3px 0 #131730, 0 6px 14px rgba(0,0,0,0.3);
     transition: background .15s ease, border-color .15s ease, transform .1s ease, box-shadow .1s ease;
@@ -794,7 +794,18 @@
   #shareConvoLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M12%2015V3.5M7.5%208L12%203.5%2016.5%208%27/%3E%3Cpath%20d=%27M5%2012v8h14v-8%27/%3E%3C/svg%3E"); }
   #publishLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2712%27%20cy=%2712%27%20r=%279%27/%3E%3Cpath%20d=%27M3%2012h18M12%203c3%203%203%2015%200%2018M12%203c-3%203-3%2015%200%2018%27/%3E%3C/svg%3E"); }
   #copyLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20x=%279%27%20y=%279%27%20width=%2711%27%20height=%2711%27%20rx=%272%27/%3E%3Cpath%20d=%27M5%2015H4V4h11v1%27/%3E%3C/svg%3E"); }
-  .stage-bar{ width:100%; max-width:620px; display:flex; justify-content:flex-end; margin-top:0.9rem; }
+  .stage-bar{ width:100%; max-width:620px; display:flex; flex-direction:column; align-items:flex-end; gap:0.35rem; margin-top:0.7rem; }
+  /* the two buttons that fold a group away (see foldable() in the script) */
+  .fold{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M6%2015l6-6%206%206'/%3E%3C/svg%3E"); }
+  .fold::before{ transition:transform .2s ease; } .folded .fold::before{ transform:rotate(180deg); }
+  #toolsToggle{ display:inline-flex; align-items:center; gap:0.4rem; min-height:36px; padding:0 0.8rem; border-radius:10px; border:1px solid var(--panel-line); background:rgba(22,26,46,0.6); color:var(--text); font:500 0.85rem 'Space Grotesk', sans-serif; cursor:pointer; }
+  #toolsToggle::before{ content:''; width:14px; height:14px; background:currentColor; -webkit-mask:var(--icon) center / contain no-repeat; mask:var(--icon) center / contain no-repeat; }
+  #toolsToggle:focus-visible{ outline:2px solid #ece8dc; outline-offset:2px; }
+  .stage-bar.folded:has(.tool-btn.on) #toolsToggle{ color:var(--thread); border-color:var(--thread-dim); }      /* folded, but music or reading aloud is on */
+  .stage-bar.folded .toolbar{ display:none; }
+  #actionsToggle{ display:none; } .convo-actions:has(#shareConvoLink[style*="inline-block"]) #actionsToggle{ display:inline-flex; }
+  @media (min-width: 761px){ .convo-actions .convo-btn{ font-size:0.92rem; gap:0.4rem; padding:0.5rem 0.72rem; } .convo-actions #actionsToggle{ order:1; } .convo-actions:not(.folded) #actionsToggle{ font-size:0; gap:0; } }   /* computers: just the arrow, so everything fits on one row */
+  .convo-actions.folded .convo-btn:not(#continueLink):not(#actionsToggle){ display:none !important; }
   .toolbar{ display:flex; gap:0.25rem; padding:0.3rem; border-radius:14px; border:1px solid var(--panel-line); background: rgba(22,26,46,0.6); }
   .tool-btn{
     min-width:62px; height:48px; padding:0 0.35rem; border-radius:10px; display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:0.28rem;
@@ -874,14 +885,14 @@
     .subhead{ font-size: 0.95rem; }
     #canvas-wrap{ touch-action: pan-y; }            /* vertical swipes scroll the page, sideways swipes turn the table */
     .stage-hint{ font-size: 0.78rem; }
-    .stage-bar{ justify-content: center; }
+    .stage-bar{ align-items:center; } #toolsToggle{ min-height:42px; }
     .toolbar{ width:100%; gap:0; padding:0.25rem 0.15rem; } .tool-btn{ flex:1 1 auto; min-width:0; height:52px; padding:0 0.15rem; }
     .ask-form input, .ask-form button{ font-size: 1rem; padding: 0.8rem 1rem; }   /* 16px+ stops iPhone zooming in */
     .chime-in-row input{ font-size: 1rem; }
     .suggested-prompts{ flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.3rem; -webkit-overflow-scrolling: touch; }
     .suggested-chip{ flex-shrink: 0; }
-    .convo-actions .convo-btn{ flex:1 1 40%; }              /* phones: the main button on its own row, the rest in pairs */
-    .convo-actions #continueLink{ flex-basis:100%; }
+    .convo-actions .convo-btn{ flex:1 1 40%; }              /* phones: the main button and the fold button on the first row, the rest in pairs */
+    .convo-actions #continueLink{ flex:1 1 55%; } .convo-actions #actionsToggle{ flex:0 0 auto; }
     .t-vote{ padding: 0.4rem 0.85rem; font-size: 0.82rem; }
     .t-face{ width: 38px; height: 38px; }
     .transcript{ max-height: 70vh; padding: 1rem 1rem; }
@@ -1025,6 +1036,7 @@
     <!-- conversation actions: only appear once there's a conversation -->
     <div class="convo-actions">
       <a href="#" id="continueLink" class="convo-btn primary" style="display:none;">Keep talking</a>
+      <button type="button" id="actionsToggle" class="fold convo-btn"></button>
       <a href="#" id="playLink" class="convo-btn" style="display:none;" title="Watch it play out again at the table">Replay</a>
       <a href="#" id="shareConvoLink" class="convo-btn" style="display:none;" title="Get a link to this conversation">Share</a>
       <a href="#" id="publishLink" class="convo-btn" style="display:none;" title="Put this conversation in the Agora, where anyone can read it">Publish</a>
@@ -1033,7 +1045,8 @@
     </div>
     <!-- settings toolbar: small icon buttons above the table (hover for labels) -->
     <div class="stage-bar">
-      <div class="toolbar">
+      <button type="button" id="toolsToggle" class="fold"></button>
+      <div class="toolbar" id="toolbar">
         <a href="#" id="theaterBtn" class="tool-btn" data-label="Full screen" title="Full screen" aria-label="Full screen" style="display:none;">Full screen</a>
         <a href="#" id="historyLink" class="tool-btn" data-label="History" title="Past conversations" aria-label="Past conversations">History</a>
         <a href="#" id="soundToggle" class="tool-btn" data-label="Music" title="Table sounds: off" aria-label="Table sounds">Sound: off</a>
@@ -11042,6 +11055,15 @@ document.getElementById('soundToggle').addEventListener('click', (e) => {
   toggle.textContent = soundOn ? 'Sound: on' : 'Sound: off'; toggle.classList.toggle('on', soundOn); toggle.title = soundOn ? 'Table sounds: on' : 'Table sounds: off';
   if(theater) theater.buttons();
 });
+
+// fold a group of buttons away, and remember it for next time. names = what the button says while open, then while folded
+function foldable(buttonId, box, key, names){
+  const b = document.getElementById(buttonId); let folded = false; try { folded = localStorage.getItem(key) === 'folded'; } catch(e){}
+  const show = () => { box.classList.toggle('folded', folded); b.textContent = names[folded ? 1 : 0]; b.title = folded ? 'Show these buttons' : 'Hide these buttons'; b.setAttribute('aria-expanded', String(!folded)); };
+  b.addEventListener('click', () => { folded = !folded; try { localStorage.setItem(key, folded ? 'folded' : 'open'); } catch(e){} show(); }); show();
+}
+foldable('toolsToggle', document.querySelector('.stage-bar'), 'symposium-tools', ['Hide tools', 'Tools']);
+foldable('actionsToggle', document.querySelector('.convo-actions'), 'symposium-actions', ['Less', 'More']);
 
 document.getElementById('voiceToggle').addEventListener('click', (e) => {
   e.preventDefault();
