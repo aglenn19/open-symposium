@@ -120,29 +120,30 @@ const stage = {
   panel(){
     const add = (tag, cls, text, parent) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text) e.textContent = text; (parent || this.box).appendChild(e); return e; };
     const wrapEl = document.getElementById('canvas-wrap'); this.box = document.createElement('div'); this.box.className = 'th-ui'; wrapEl.appendChild(this.box); wrapEl.tabIndex = -1; wrapEl.style.outline = 'none';
-    const line = add('div', 'th-line'), who = add('p', 'th-who', '', line), said = add('p', 'th-said', '', line), bar = add('div', 'th-bar');
-    const btn = (text, fn, cls) => { const b = add('button', cls, text, bar); b.type = 'button'; b.addEventListener('click', e => { e.stopPropagation(); fn(); }); return b; };
-    this.el = { line, who, said, bar,
-      hold: btn('', () => { pace.hold(!pace.paused); this.buttons(); }, 'pb hold'),
-      speed: btn('1x', () => { pace.setSpeed(pace.speed % 3 + 1); this.buttons(); }, 'pb speed'),
-      skip: btn('', () => { if(this.acting) this.skip(); else { pace.skip(); this.caption('Skipping to the end', '', 'The rest will appear as soon as it is written.', 'var(--thread)', true); this.line = null; } this.buttons(); }, 'pb skip'),
+    const line = add('div', 'th-line'), who = add('p', 'th-who', '', line), said = add('p', 'th-said', '', line), acts = add('div', 'th-acts'), bar = add('div', 'th-bar');
+    const btn = (text, fn, cls, parent) => { const b = add('button', cls, text, parent || acts); b.type = 'button'; b.addEventListener('click', e => { e.stopPropagation(); fn(); }); return b; };
+    this.el = { line, who, said, bar, acts, full: document.getElementById('theaterBtn'),
+      hold: btn('', () => { pace.hold(!pace.paused); this.buttons(); }, 'tool-btn pb hold', bar),
+      speed: btn('', () => { pace.setSpeed(pace.speed % 3 + 1); this.buttons(); }, 'tool-btn pb speed', bar),
+      skip: btn('', () => { if(this.acting) this.skip(); else { pace.skip(); this.caption('Skipping to the end', '', 'The rest will appear as soon as it is written.', 'var(--thread)', true); this.line = null; } this.buttons(); }, 'tool-btn pb skip', bar),
+      // these only show in full screen, where the page's own buttons are covered
       stop: btn('Stop', () => document.getElementById('stopBtn').click()),
       keep: btn('Keep talking', () => document.getElementById('continueLink').click(), 'main'),
       voice: btn('Add your voice', () => { this.shrink(); const i = document.getElementById('chimeInInput'); document.getElementById('chimeInRow').scrollIntoView({ block:'center' }); i.focus(); }),
-      again: btn('Watch again', () => this.play()),
-      sound: btn('Sound off', () => { document.getElementById('soundToggle').click(); this.buttons(); }),
-      read: btn('Exit full screen', () => this.shrink()) };
+      again: btn('Replay', () => this.play()) };
+    ['soundToggle', 'voiceToggle', 'theaterBtn'].forEach(id => bar.appendChild(document.getElementById(id)));      // music, read aloud and full screen live in the player bar too
+    ['pointermove', 'pointerdown'].forEach(k => wrapEl.addEventListener(k, () => this.wake())); this.wake();
     const f = this.el.follow = add('button', 'th-follow', 'Follow the action'); f.type = 'button'; f.hidden = true; f.addEventListener('click', () => this.follow());
-    ['pointerdown','pointerup','click','wheel'].forEach(k => bar.addEventListener(k, e => e.stopPropagation()));
+    [bar, acts].forEach(x => ['pointerup','click','wheel'].forEach(k => x.addEventListener(k, e => e.stopPropagation())));
     document.addEventListener('keydown', e => { if(e.key === 'Escape') this.shrink(); });
-    const t = document.getElementById('theaterBtn'); if(t){ t.style.display = ''; t.addEventListener('click', e => { e.preventDefault(); this.expand(); }); }
+    const t = document.getElementById('theaterBtn'); if(t){ t.style.display = ''; t.addEventListener('click', e => { e.preventDefault(); this.big ? this.shrink() : this.expand(); }); }
     const p = document.getElementById('playLink'); if(p) p.addEventListener('click', e => { e.preventDefault(); this.play(); });
     new ResizeObserver(() => onResize()).observe(wrapEl); this.buttons();
   },
   // the show runs inside the table's own frame, next to the conversation. Full screen only happens when someone presses that button.
   //   open = the theater is directing the camera      big = it also fills the screen
   enter(){
-    if(!this.ready || this.open) return; this.open = true; this.free = false; this.el.follow.hidden = true; introDone = true; controls.autoRotate = false;
+    if(!this.ready || this.open) return; this.wake(); this.open = true; this.free = false; this.el.follow.hidden = true; introDone = true; controls.autoRotate = false;
     this.sync(); this.shot.a = this.near(this.shot.a, this.cam.a); document.documentElement.classList.add('stage-on'); document.getElementById('canvas-wrap').classList.add('directed'); this.buttons();
     this.reveal();
   },
@@ -172,10 +173,11 @@ const stage = {
     if(e) p.scrollTo({ top: Math.max(0, p.scrollTop + e.getBoundingClientRect().top - p.getBoundingClientRect().top - 24), behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
   },
   skip(){ const turns = fullTranscript.slice(), v = lastVerdict; this.acting = false; pace.fresh();  this.mark(-1); this.memory(turns); this.verdict(v); },
+  wake(){ this.awake = performance.now(); },
   buttons(){
     if(!this.el) return; const e = this.el, vis = id => { const x = document.getElementById(id); return x && x.style.display !== 'none'; }, done = !this.live && this.ended;
-    const on = this.live && !pace.rush; e.hold.hidden = e.speed.hidden = e.skip.hidden = !on; e.hold.title = pace.paused ? 'Resume' : 'Pause'; e.hold.setAttribute('aria-label', e.hold.title); e.skip.title = 'Skip to the end'; e.skip.setAttribute('aria-label', e.skip.title); e.speed.title = 'Speed'; e.hold.classList.toggle('main', pace.paused); e.speed.textContent = pace.speed + 'x'; e.speed.setAttribute('aria-label', 'Speed: ' + pace.speed + 'x'); e.stop.hidden = !this.live || this.acting; e.keep.hidden = !(done && vis('continueLink')); e.voice.hidden = !(done && vis('chimeInRow')); e.again.hidden = !(done && fullTranscript.length > 1);
-    e.sound.textContent = typeof soundOn !== 'undefined' && soundOn ? 'Sound on' : 'Sound off'; 
+    const on = this.live && !pace.rush; e.hold.hidden = e.speed.hidden = e.skip.hidden = !on; e.hold.title = pace.paused ? 'Resume' : 'Pause'; e.hold.setAttribute('aria-label', e.hold.title); e.skip.title = 'Skip to the end'; e.skip.setAttribute('aria-label', e.skip.title); e.speed.title = 'Speed'; e.hold.classList.toggle('main', pace.paused); e.hold.dataset.label = pace.paused ? 'Play' : 'Pause'; e.speed.dataset.label = pace.speed + 'x speed'; e.skip.dataset.label = 'Skip'; e.hold.classList.toggle('on', pace.paused); e.speed.setAttribute('aria-label', 'Speed: ' + pace.speed + 'x'); e.stop.hidden = !this.live || this.acting; e.keep.hidden = !(done && vis('continueLink')); e.voice.hidden = !(done && vis('chimeInRow')); e.again.hidden = !(done && fullTranscript.length > 1);
+    if(e.full){ e.full.dataset.label = this.big ? 'Exit' : 'Full screen'; e.full.title = this.big ? 'Exit full screen' : 'Full screen'; e.full.setAttribute('aria-label', e.full.title); }
     const p = document.getElementById('playLink'); if(p) p.style.display = done && fullTranscript.filter(t => this.entry(t.name)).length > 1 ? 'inline-block' : 'none';
   },
   caption(name, tag, text, color, now, inPanel){                                                  // inPanel: the words are already showing in the conversation panel
@@ -213,7 +215,7 @@ const stage = {
 
   /* ---------- every frame ---------- */
   frame(dt){
-    if(!this.ready) return; const d = this.dust, k = s => 1-Math.exp(-dt*s), busy = d.mode !== 'idle';
+    if(!this.ready) return; { const zz = this.live && !pace.paused && performance.now() - this.awake > 3500; if(zz !== this.zz) this.box.parentNode.classList.toggle('asleep', this.zz = zz); } const d = this.dust, k = s => 1-Math.exp(-dt*s), busy = d.mode !== 'idle';
     const want = performance.now() < (this.talkUntil || 0) ? 1 : .12; d.talking += (want - d.talking)*k(4);
     const act = pace.paused && this.live ? 0 : dt*(1 + (this.live ? pace.speed - 1 : 0)*.4);          // pause freezes the dust in the air; higher speeds hurry it along
     d.update(act); this.night.update(act, d.heat); this.drift(act);

@@ -788,12 +788,25 @@
   .convo-btn:active{ transform: translateY(3px); box-shadow: 0 0 0 transparent; }
   .convo-btn:focus-visible{ outline:2px solid #ece8dc; outline-offset:2px; }
   .convo-actions .convo-btn[style*="inline-block"]{ display:inline-flex !important; }     /* the script shows and hides these with inline-block */
-  .convo-actions .convo-btn::before, .th-bar .pb::before{ content:''; flex:none; width:18px; height:18px; background:currentColor; -webkit-mask:var(--icon) center / contain no-repeat; mask:var(--icon) center / contain no-repeat; }
+  .share-wrap{ position:relative; display:none; } .convo-actions:has(#shareConvoLink[style*="inline-block"]) .share-wrap, .convo-actions:has(#copyLink[style*="inline-block"]) .share-wrap{ display:block; }
+  .share-menu{ position:absolute; top:calc(100% + 0.5rem); right:0; z-index:12; min-width:15rem; padding:0.35rem; border-radius:12px; border:1px solid #434c78; background:#222846; box-shadow:0 12px 30px rgba(0,0,0,0.5); }
+  .share-menu[hidden]{ display:none; }
+  .share-item{ display:flex; align-items:center; gap:0.7rem; min-height:44px; padding:0 0.8rem; border-radius:8px; color:var(--text); text-decoration:none; font-family:'Fraunces', serif; font-style:italic; font-size:0.98rem; white-space:nowrap; }
+  .share-item[style*="inline-block"]{ display:flex !important; }
+  .share-item:hover, .share-item:focus-visible{ background:rgba(227,178,60,0.16); outline:none; }
+  #shareMenuBtn::after{ content:''; width:7px; height:7px; margin:-3px 0 0 0.1rem; border-right:2px solid; border-bottom:2px solid; transform:rotate(45deg); }
+  .share-item::before, .convo-actions .convo-btn::before{ content:''; flex:none; width:18px; height:18px; background:currentColor; -webkit-mask:var(--icon) center / contain no-repeat; mask:var(--icon) center / contain no-repeat; }
   #continueLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M4%205h16v11H11l-4%204v-4H4z%27/%3E%3Cpath%20d=%27M8.5%2010.5h.01M12%2010.5h.01M15.5%2010.5h.01%27/%3E%3C/svg%3E"); }
   #playLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27black%27%20stroke=%27black%27%20stroke-width=%271.6%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M7%204.5v15l12-7.5z%27/%3E%3C/svg%3E"); }
-  #shareConvoLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M12%2015V3.5M7.5%208L12%203.5%2016.5%208%27/%3E%3Cpath%20d=%27M5%2012v8h14v-8%27/%3E%3C/svg%3E"); }
+  #shareMenuBtn, #shareConvoLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M12%2015V3.5M7.5%208L12%203.5%2016.5%208%27/%3E%3Cpath%20d=%27M5%2012v8h14v-8%27/%3E%3C/svg%3E"); }
   #publishLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2712%27%20cy=%2712%27%20r=%279%27/%3E%3Cpath%20d=%27M3%2012h18M12%203c3%203%203%2015%200%2018M12%203c-3%203-3%2015%200%2018%27/%3E%3C/svg%3E"); }
   #copyLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20x=%279%27%20y=%279%27%20width=%2711%27%20height=%2711%27%20rx=%272%27/%3E%3Cpath%20d=%27M5%2015H4V4h11v1%27/%3E%3C/svg%3E"); }
+  /* History, Leanings and Your AI: a quiet row at the top of the page */
+  .set-nav{ position:absolute; top:0.9rem; left:1rem; z-index:20; display:flex; gap:0.35rem; }
+  .set-nav .tool-btn{ flex-direction:row; min-width:0; height:36px; gap:0.45rem; padding:0 0.75rem; border-radius:999px; }
+  .set-nav .tool-btn::after{ font-size:0.86rem; }
+  .tool-btn:focus-visible{ outline:2px solid #ece8dc; outline-offset:1px; }
+  .history-entry{ display:block; width:100%; text-align:left; background:none; border-top:0; border-right:0; border-bottom:0; color:inherit; cursor:pointer; }
   .stage-bar{ width:100%; max-width:620px; display:flex; justify-content:flex-end; margin-top:0.9rem; }
   .toolbar{ display:flex; gap:0.25rem; padding:0.3rem; border-radius:14px; border:1px solid var(--panel-line); background: rgba(22,26,46,0.6); }
   .tool-btn{
@@ -817,13 +830,13 @@
   #apiKeyLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%278%27%20cy%3D%2715%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M11%2012l9-9%27/%3E%3Cpath%20d%3D%27M17%206l3%203%27/%3E%3Cpath%20d%3D%27M15%208l2%202%27/%3E%3C/svg%3E"); }
 
   /* ---------- the theater: the show at the table, in its frame or full screen (see theater.js) ---------- */
-  .th-ui{ display:none; }
   .theater-on, .theater-on body{ overflow:hidden; }
   #canvas-wrap.theater{ position:fixed; inset:0; width:100vw; height:100vh; height:100dvh; max-width:none; aspect-ratio:auto; margin:0; z-index:40; background:#080a14; touch-action:none; }
   #canvas-wrap.theater canvas{ mask-image:none; -webkit-mask-image:none; }
   /* in the frame: a small caption over the bottom edge. The words themselves are in the conversation panel beside it */
   .stage-on #nowSpeaking{ display:none !important; }
-  #canvas-wrap.directed .th-ui{ display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:0.5rem; position:absolute; inset:0; z-index:4; padding:0 0.5rem 0.3rem; pointer-events:none; }
+  .th-ui{ display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:0.45rem; position:absolute; inset:0; z-index:4; padding:0 0.4rem 0.2rem; pointer-events:none; }
+  #canvas-wrap:not(.directed):not(.theater) .th-line{ display:none; }
   #canvas-wrap.directed:not(.theater) canvas{            /* close-up shots reach the edges, so all four sides fade out */
     mask-image: linear-gradient(to right, transparent, black 13%, black 87%, transparent), linear-gradient(transparent, black 12%, black 84%, transparent); mask-composite: intersect;
     -webkit-mask-image: linear-gradient(to right, transparent, black 13%, black 87%, transparent), linear-gradient(transparent, black 12%, black 84%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect;
@@ -831,25 +844,28 @@
   #canvas-wrap.directed:not(.theater) .th-who{ font-size:1.08rem; }
   #canvas-wrap.directed:not(.theater) .th-who small{ font-size:0.86rem; }
   #canvas-wrap.directed:not(.theater) .th-said{ font-size:0.98rem; margin-top:0.1rem; }
-  #canvas-wrap.directed:not(.theater) .th-bar button:not(.pb){ display:none; }     /* in the frame: only pause, speed and skip */
-  .th-ui .th-bar .pb{ display:inline-flex; align-items:center; justify-content:center; gap:0.4rem; min-width:52px; min-height:44px; padding:0 0.9rem; font-size:0.95rem; font-weight:600; font-variant-numeric:tabular-nums; border-color:#434c78; }
-  .th-ui .th-bar .pb[hidden]{ display:none; }
+  /* the player bar. It slips away while you watch and comes back when you move the mouse, tap the table, or pause */
+  .th-bar{ display:flex; justify-content:center; gap:0.15rem; padding:0.2rem 0.3rem; border-radius:14px; border:1px solid var(--panel-line); background:rgba(13,17,34,0.86); pointer-events:auto; transition:opacity .35s ease; }
+  .th-bar .tool-btn{ min-width:58px; background:none; cursor:pointer; } .th-bar .tool-btn[hidden]{ display:none; }
+  .th-bar .tool-btn::before{ background:var(--text); width:18px; height:18px; } .th-bar .tool-btn::after{ color:#a9b0c9; }
+  .th-bar .tool-btn.on, .th-bar .tool-btn.on:hover{ background:rgba(227,178,60,0.14); } .th-bar .tool-btn.on::before{ background:var(--thread); } .th-bar .tool-btn.on::after{ color:var(--thread); }
+  .th-line, .th-acts{ transition:transform .35s ease; }
+  #canvas-wrap.asleep .th-bar:not(:has(:focus-visible)){ opacity:0; pointer-events:none; }
+  @media (min-width: 901px){ #canvas-wrap.asleep .th-line{ transform:translateY(3.2rem); } }
+  .th-acts{ display:none; } #canvas-wrap.theater .th-acts{ display:flex; flex-wrap:wrap; justify-content:center; gap:0.45rem; pointer-events:auto; }
   .th-bar .hold{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27black%27%20stroke=%27black%27%20stroke-width=%271.6%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M7%205h3v14H7zM14%205h3v14h-3z%27/%3E%3C/svg%3E"); } .th-bar .hold.main{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27black%27%20stroke=%27black%27%20stroke-width=%271.6%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M7%204.5v15l12-7.5z%27/%3E%3C/svg%3E"); }
   .th-bar .speed{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27black%27%20stroke=%27black%27%20stroke-width=%271.6%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M3%205.5v13l8.5-6.5zM12.5%205.5v13L21%2012z%27/%3E%3C/svg%3E"); }
   .th-bar .skip{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27black%27%20stroke=%27black%27%20stroke-width=%271.6%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M5%205v14l11-7zM18%205h1.5v14H18z%27/%3E%3C/svg%3E"); }
-  #canvas-wrap.directed:not(.theater) .th-ui button{ min-height:36px; font-size:0.82rem; }
+  .th-ui .th-follow{ min-height:36px; }
   #canvas-wrap.directed:not(.theater) .th-follow{ top:0.2rem; right:0.2rem; }
   @media (min-width: 901px){ #canvas-wrap:not(.theater) .in-panel .th-said{ display:none; } }
   /* stacked layout: the panel is further down the page, so the words go in a fixed-height strip under the table */
   @media (max-width: 900px){
-    #canvas-wrap.directed:not(.theater){ margin-bottom:11.5rem; scroll-margin-bottom:12rem; }
-    #canvas-wrap.directed:not(.theater) .th-ui{ inset:100% 0 auto; height:11.5rem; justify-content:flex-start; padding-top:0.2rem; }
-    #canvas-wrap.directed:not(.theater) .th-bar{ margin-top:auto; }                /* the buttons stay put while the words change */
-    #canvas-wrap.directed:not(.theater) .th-ui button{ min-height:42px; }
-    #canvas-wrap.directed:not(.theater) .th-follow{ top:auto; bottom:calc(100% + 0.2rem); }
+    #canvas-wrap.directed:not(.theater){ margin-bottom:8.6rem; scroll-margin-bottom:9rem; }
+    #canvas-wrap.directed:not(.theater) .th-line{ position:absolute; top:100%; left:0; right:0; width:auto; padding-top:0.3rem; }
     #canvas-wrap.directed:not(.theater) ~ .stage-hint{ display:none; }
   }
-  #canvas-wrap.theater .th-ui{ display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:0.9rem; position:absolute; inset:0; z-index:4; padding:0 0.6rem calc(1rem + env(safe-area-inset-bottom, 0px)); pointer-events:none; }
+  #canvas-wrap.theater .th-ui{ gap:0.9rem; padding:0 0.6rem calc(1rem + env(safe-area-inset-bottom, 0px)); }
   #toolNote{ position:absolute; top:0.6rem; left:50%; transform:translateX(-50%); z-index:7; margin:0; width:max-content; max-width:92%; text-align:center; padding:0.5rem 1rem; border-radius:999px; font-family:'Space Grotesk', sans-serif; font-size:0.9rem; color:var(--text); background:rgba(22,26,46,0.95); border:1px solid var(--thread-dim); opacity:0; pointer-events:none; transition:opacity .3s; }
   #toolNote.show{ opacity:1; }
   .th-line{ width:min(720px, 100%); text-align:center; font-family:'Fraunces', serif; text-shadow:0 0 14px #070914, 0 0 5px #070914, 0 1px 2px #070914; }
@@ -858,13 +874,12 @@
   .th-said{ margin:0.25rem 0 0; font-size:clamp(1.08rem, 2.4vw, 1.4rem); line-height:1.42; color:#ece8dc; text-wrap:balance; }
   .th-line.long .th-said{ font-size:clamp(0.98rem, 1.9vw, 1.15rem); }
   .th-said span{ opacity:0; transition:opacity .45s ease-out; } .th-said .on{ opacity:1; }
-  .th-bar{ display:flex; flex-wrap:wrap; justify-content:center; gap:0.45rem; pointer-events:auto; }
-  .th-ui button{ font-family:'Space Grotesk', sans-serif; font-size:0.92rem; min-height:44px; padding:0 1rem; border-radius:999px; color:var(--text); background:rgba(22,26,46,0.88); border:1px solid var(--panel-line); cursor:pointer; }
-  .th-ui button.main{ background:var(--thread); border-color:var(--thread); color:#1a130c; font-weight:600; }
+  .th-ui .th-acts button, .th-ui .th-follow{ font-family:'Space Grotesk', sans-serif; font-size:0.92rem; min-height:44px; padding:0 1rem; border-radius:999px; color:var(--text); background:rgba(22,26,46,0.88); border:1px solid var(--panel-line); cursor:pointer; }
+  .th-ui .th-acts button.main{ background:var(--thread); border-color:var(--thread); color:#1a130c; font-weight:600; }
   .th-ui button:focus-visible{ outline:2px solid var(--thread); outline-offset:2px; }
   .th-ui [hidden]{ display:none; }
   .th-follow{ pointer-events:auto; position:absolute; top:calc(0.9rem + env(safe-area-inset-top, 0px)); right:1rem; }
-  @media (max-width: 760px){ .th-bar{ gap:0.35rem; } .th-ui button{ padding:0 0.8rem; font-size:0.86rem; } }
+  @media (max-width: 760px){ .th-acts{ gap:0.35rem; } .th-ui .th-acts button{ padding:0 0.8rem; font-size:0.86rem; } }
   #theaterBtn{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%209V4h5%27/%3E%3Cpath%20d%3D%27M20%209V4h-5%27/%3E%3Cpath%20d%3D%27M4%2015v5h5%27/%3E%3Cpath%20d%3D%27M20%2015v5h-5%27/%3E%3C/svg%3E"); }
 
   /* ---------- phones ---------- */
@@ -875,13 +890,13 @@
     #canvas-wrap{ touch-action: pan-y; }            /* vertical swipes scroll the page, sideways swipes turn the table */
     .stage-hint{ font-size: 0.78rem; }
     .stage-bar{ justify-content: center; }
-    .toolbar{ width:100%; gap:0; padding:0.25rem 0.15rem; } .tool-btn{ flex:1 1 auto; min-width:0; height:52px; padding:0 0.15rem; }
+    .set-nav{ position:static; justify-content:center; margin:2.1rem 0 -1.6rem; }
+    .th-bar{ width:100%; gap:0; padding:0.2rem 0.1rem; } .th-bar .tool-btn{ flex:1 1 auto; min-width:0; padding:0 0.2rem; } .th-bar .tool-btn::after{ font-size:0.69rem; }
     .ask-form input, .ask-form button{ font-size: 1rem; padding: 0.8rem 1rem; }   /* 16px+ stops iPhone zooming in */
     .chime-in-row input{ font-size: 1rem; }
     .suggested-prompts{ flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.3rem; -webkit-overflow-scrolling: touch; }
     .suggested-chip{ flex-shrink: 0; }
-    .convo-actions .convo-btn{ flex:1 1 40%; }              /* phones: the main button on its own row, the rest in pairs */
-    .convo-actions #continueLink{ flex-basis:100%; }
+    .convo-actions{ flex-wrap:nowrap; gap:0.4rem; } .convo-actions .convo-btn{ padding:0.5rem 0.7rem; gap:0.4rem; } .convo-actions #continueLink{ flex:1 1 auto; }
     .t-vote{ padding: 0.4rem 0.85rem; font-size: 0.82rem; }
     .t-face{ width: 38px; height: 38px; }
     .transcript{ max-height: 70vh; padding: 1rem 1rem; }
@@ -983,6 +998,11 @@
 </head>
 <body>
 
+<nav class="set-nav" aria-label="Your settings">
+  <a href="#" id="historyLink" class="tool-btn" data-label="History" title="Past conversations" aria-label="Past conversations">History</a>
+  <a href="#" id="leaningsLink" class="tool-btn" data-label="Leanings" title="Your leanings" aria-label="Your leanings">Leanings</a>
+  <a href="#" id="apiKeyLink" class="tool-btn" data-label="Your AI" title="Connect your AI" aria-label="Connect your AI">API Key</a>
+</nav>
 <nav class="ag-nav" id="agNav"><a class="ag-navlink" href="thinkers.html">The Philosophers</a><a class="ag-navlink" href="agora.html">The Agora</a></nav>
 
 <header>
@@ -1026,20 +1046,22 @@
     <div class="convo-actions">
       <a href="#" id="continueLink" class="convo-btn primary" style="display:none;">Keep talking</a>
       <a href="#" id="playLink" class="convo-btn" style="display:none;" title="Watch it play out again at the table">Replay</a>
-      <a href="#" id="shareConvoLink" class="convo-btn" style="display:none;" title="Get a link to this conversation">Share</a>
-      <a href="#" id="publishLink" class="convo-btn" style="display:none;" title="Put this conversation in the Agora, where anyone can read it">Publish</a>
-      <a href="#" id="copyLink" class="convo-btn" style="display:none;" title="Copy the whole conversation as text">Copy text</a>
+      <div class="share-wrap">
+        <button type="button" id="shareMenuBtn" class="convo-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="shareMenu">Share</button>
+        <div id="shareMenu" class="share-menu" role="menu" hidden>
+          <a href="#" id="shareConvoLink" class="share-item" style="display:none;" role="menuitem">Copy a link</a>
+          <a href="#" id="copyLink" class="share-item" style="display:none;" role="menuitem">Copy the text</a>
+          <a href="#" id="publishLink" class="share-item" style="display:none;" role="menuitem">Publish to the Agora</a>
+        </div>
+      </div>
       <a href="#" id="resetLink" class="convo-btn" style="display:none;">Back to their bios</a>
     </div>
-    <!-- settings toolbar: small icon buttons above the table (hover for labels) -->
-    <div class="stage-bar">
+    <!-- theater.js moves these into the player bar on the table. They only show here if the table can't load -->
+    <div class="stage-bar" id="stageBar" style="display:none;">
       <div class="toolbar">
         <a href="#" id="theaterBtn" class="tool-btn" data-label="Full screen" title="Full screen" aria-label="Full screen" style="display:none;">Full screen</a>
-        <a href="#" id="historyLink" class="tool-btn" data-label="History" title="Past conversations" aria-label="Past conversations">History</a>
         <a href="#" id="soundToggle" class="tool-btn" data-label="Music" title="Table sounds: off" aria-label="Table sounds">Sound: off</a>
         <a href="#" id="voiceToggle" class="tool-btn" data-label="Read aloud" title="Read lines aloud: off" aria-label="Read lines aloud">Voice: off</a>
-        <a href="#" id="leaningsLink" class="tool-btn" data-label="Leanings" title="Your leanings" aria-label="Your leanings">Leanings</a>
-        <a href="#" id="apiKeyLink" class="tool-btn" data-label="Your AI" title="Connect your AI" aria-label="Connect your AI">API Key</a>
       </div>
     </div>
 
@@ -8190,6 +8212,7 @@ function initScene(){
 
   tableTopY = tableThickness/2;
   if(theater){ try { theater.build(); } catch(e){ console.error('theater off', e); theater.ready = false; } }
+  if(!theater || !theater.ready) document.getElementById('stageBar').style.display = '';
   raycaster = new THREE.Raycaster();
   mouse = new THREE.Vector2();
   rebuildSeats();
@@ -9238,9 +9261,8 @@ async function shareConversation(){
   if(touch && navigator.share){
     try { await navigator.share({ title: 'The Symposium', text: 'The table on: “' + currentQuestion + '”', url }); return; } catch(e){ if(e.name === 'AbortError') return; }
   }
-  try { await navigator.clipboard.writeText(url); btn.textContent = 'Link copied'; }
-  catch(e){ history.replaceState(null, '', url); btn.textContent = 'Link is in the address bar'; }
-  setTimeout(() => { btn.textContent = 'Share'; }, 2200);
+  try { await navigator.clipboard.writeText(url); toolNote('Link copied'); }
+  catch(e){ history.replaceState(null, '', url); toolNote('The link is in your address bar'); }
 }
 // opening a shared link: seat the same table and replay the conversation, threads and verdict
 async function loadSharedFromHash(){
@@ -9322,8 +9344,8 @@ function updatePublishButton(){
   const b = document.getElementById('publishLink'); if(!b) return;
   if(viewingShared || !fullTranscript.some(t => t.name !== 'You')){ b.style.display = 'none'; return; }
   b.style.display = 'inline-block';
-  if(published && published.lines === fullTranscript.length){ b.textContent = 'View in Agora'; b.href = 'agora.html?c=' + published.id; }
-  else { b.textContent = published ? 'Publish update' : 'Publish'; b.href = '#'; }
+  if(published && published.lines === fullTranscript.length){ b.textContent = 'View it in the Agora'; b.href = 'agora.html?c=' + published.id; }
+  else { b.textContent = published ? 'Publish the update' : 'Publish to the Agora'; b.href = '#'; }
 }
 
 // the confirmation box before anything goes public
@@ -9380,7 +9402,7 @@ async function publishConversation(){
         agreed: x.v.agreed || null, split: x.v.split || null, shifted: x.v.shifted || null, open_question: x.v.open || null })));
       if(k.error) console.error('checkpoints not saved', k.error);   // the conversation itself is up; summaries are a bonus
     }
-    published = { id, lines: snapshot.length };
+    published = { id, lines: snapshot.length }; saveConversationToHistory();
     track('published', { lines: snapshot.length, seated: seated.length, update: isUpdate });
     status.textContent = 'Published. It’s in the Agora now.';
   } catch(err){
@@ -9966,7 +9988,7 @@ function resetTranscriptPanel(){
 }
 
 function startNewTranscript(question){
-  renderGen++; pace.fresh();
+  renderGen++; pace.fresh(); historyId = null;
   lastVerdict = null; verdicts = []; takingUp = null;
   if(location.hash.startsWith('#c=')) history.replaceState(null, '', location.pathname + location.search);  // leaving a shared view
   if(location.search.includes('agora=')) history.replaceState(null, '', location.pathname);                  // leaving a reopened Agora conversation
@@ -10764,60 +10786,29 @@ document.getElementById('copyLink').addEventListener('click', async (e) => {
   if(!fullTranscript.length) return;
   const text = "The table on: \u201c" + (currentQuestion || '') + "\u201d\n\n" +
     fullTranscript.map(t => `${t.name}: ${t.line}`).join('\n\n');
-  const copyLink = document.getElementById('copyLink');
   try{
     await navigator.clipboard.writeText(text);
-    const original = copyLink.textContent;
-    copyLink.textContent = 'Copied';
-    setTimeout(() => { copyLink.textContent = original; }, 1500);
+    toolNote('Conversation copied');
   } catch(err){
     console.error(err);
   }
 });
 
-// ---------- persistent history, via the artifact's storage API ----------
-async function saveConversationToHistory(){
-  if(!window.storage || !currentQuestion || !fullTranscript.length) return;
-  const key = 'conversation:' + Date.now();
-  const payload = JSON.stringify({
-    question: currentQuestion,
-    turns: fullTranscript,
-    seated: seats.filter(s => !s.open && !s.tribute).map(s => s.name),
-    savedAt: Date.now()
-  });
-
-  for(let attempt = 1; attempt <= 2; attempt++){
-    try{
-      await window.storage.set(key, payload, false);
-      return; // saved successfully
-    } catch(err){
-      if(attempt === 2){
-        console.error('history save failed after retry', err);
-      } else {
-        await sleep(600); // brief pause before retrying a likely-transient storage error
-      }
-    }
-  }
+// ---------- history: your past conversations, kept only in this browser ----------
+const HISTORY_KEY = 'symposium-history', HISTORY_MAX = 30;      // the newest 30 are kept
+let historyId = null;                                          // which saved conversation is on the table, so continuing it updates it instead of saving a copy
+function loadHistoryList(){ try { const l = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch(e){ return []; } }
+function saveConversationToHistory(){
+  if(!currentQuestion || !fullTranscript.length) return;
+  historyId = historyId || Date.now();
+  const item = { id: historyId, at: Date.now(), q: currentQuestion, s: seats.filter(s => !s.open && !s.tribute).map(s => s.name),
+    t: fullTranscript.map(t => [t.name, t.to || '', t.line, t.re || '', t.src || '', t.mood || '']), ds: verdicts.map(x => [x.at, x.v]), p: published };
+  const list = [item].concat(loadHistoryList().filter(x => x.id !== historyId)).slice(0, HISTORY_MAX);
+  while(list.length){ try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); return; } catch(e){ list.pop(); } }      // browser storage full: let the oldest go
 }
-
-async function loadHistoryList(){
-  if(!window.storage) return [];
-  try{
-    const list = await window.storage.list('conversation:', false);
-    if(!list || !list.keys) return [];
-    const keys = list.keys.slice().sort().reverse().slice(0, 12);
-    const items = [];
-    for(const k of keys){
-      try{
-        const res = await window.storage.get(k, false);
-        if(res && res.value) items.push({ key: k, data: JSON.parse(res.value) });
-      } catch(e){ /* skip unreadable entries */ }
-    }
-    return items;
-  } catch(err){
-    console.error('history load failed', err);
-    return [];
-  }
+function openFromHistory(item){
+  replayConversation(item, 'Welcome back to \u201c' + item.q + '\u201d. Replay it, keep it going, or add your own voice.');
+  historyId = item.id; viewingShared = false; published = item.p || null; updatePublishButton();
 }
 
 function showStoredConversation(data){
@@ -10879,40 +10870,29 @@ document.getElementById('leaningsLink').addEventListener('click', (e) => {
   document.getElementById('historyPanel').classList.remove('show');
   document.getElementById('apiKeyPanel').classList.remove('show');
   if(open){ panel.classList.remove('show'); return; }
-  renderLeanings(); panel.classList.add('show');
+  renderLeanings(); panel.classList.add('show'); panel.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'center' });
 });
 ['historyLink', 'apiKeyLink'].forEach(id => document.getElementById(id).addEventListener('click', () => {
   document.getElementById('leaningsPanel').classList.remove('show');
 }));
 
-document.getElementById('historyLink').addEventListener('click', async (e) => {
+document.getElementById('historyLink').addEventListener('click', (e) => {
   e.preventDefault();
   const panel = document.getElementById('historyPanel');
-  const isOpen = panel.classList.contains('show');
-  if(isOpen){ panel.classList.remove('show'); return; }
-
-  panel.classList.add('show');
-  panel.innerHTML = '<p class="history-empty">Looking through what\u2019s been said\u2026</p>';
-  const items = await loadHistoryList();
-  if(!items.length){
-    panel.innerHTML = '<p class="history-empty">Nothing saved yet \u2014 ask the table something first</p>';
-    return;
-  }
-  panel.innerHTML = '';
+  if(panel.classList.contains('show')){ panel.classList.remove('show'); return; }
+  const items = loadHistoryList();
+  panel.innerHTML = items.length ? '' : '<p class="history-empty">Nothing saved yet. Your conversations will show up here, in this browser only.</p>';
   items.forEach(item => {
-    const el = document.createElement('div');
+    const el = document.createElement('button'); el.type = 'button';
     el.className = 'history-entry';
-    const q = document.createElement('p');
-    q.className = 'h-q';
-    q.textContent = item.data.question;
-    const d = document.createElement('p');
-    d.className = 'h-date';
-    d.textContent = new Date(item.data.savedAt).toLocaleString();
-    el.appendChild(q);
-    el.appendChild(d);
-    el.addEventListener('click', () => showStoredConversation(item.data));
+    const q = document.createElement('p'); q.className = 'h-q'; q.textContent = item.q;
+    const d = document.createElement('p'); d.className = 'h-date';
+    d.textContent = new Date(item.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) + ' \u00b7 ' + item.t.length + ' lines';
+    el.append(q, d);
+    el.addEventListener('click', () => openFromHistory(item));
     panel.appendChild(el);
   });
+  panel.classList.add('show'); panel.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'center' });
 });
 
 // ---------- suggested prompts ----------
@@ -11042,6 +11022,17 @@ document.getElementById('soundToggle').addEventListener('click', (e) => {
   toggle.textContent = soundOn ? 'Sound: on' : 'Sound: off'; toggle.classList.toggle('on', soundOn); toggle.title = soundOn ? 'Table sounds: on' : 'Table sounds: off';
   if(theater) theater.buttons();
 });
+
+// the Share button opens a short list
+(() => {
+  const b = document.getElementById('shareMenuBtn'), m = document.getElementById('shareMenu');
+  const show = on => { m.hidden = !on; b.setAttribute('aria-expanded', String(on)); };
+  b.addEventListener('click', () => show(m.hidden));
+  m.addEventListener('click', () => show(false));                       // picking something closes it
+  document.addEventListener('pointerdown', e => { if(!m.hidden && !e.target.closest('.share-wrap')) show(false); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && !m.hidden){ show(false); b.focus(); } });
+  if(navigator.share && window.matchMedia('(pointer: coarse)').matches) document.getElementById('shareConvoLink').textContent = 'Send a link';
+})();
 
 document.getElementById('voiceToggle').addEventListener('click', (e) => {
   e.preventDefault();
