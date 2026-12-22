@@ -139,6 +139,7 @@ const stage = {
     const t = document.getElementById('theaterBtn'); if(t){ t.style.display = ''; t.addEventListener('click', e => { e.preventDefault(); this.big ? this.shrink() : this.expand(); }); }
     const p = document.getElementById('playLink'); if(p) p.addEventListener('click', e => { e.preventDefault(); this.play(); });
     new ResizeObserver(() => onResize()).observe(wrapEl); this.buttons();
+    if(typeof invited !== 'undefined' && invited && selectedNames.includes(invited)) toolNote(invited + ' has a seat at your table');
   },
   // the show runs inside the table's own frame, next to the conversation. Full screen only happens when someone presses that button.
   //   open = the theater is directing the camera      big = it also fills the screen

@@ -69,3 +69,31 @@ a.ag-pill, a.ag-pill:visited{
   border:1px solid var(--panel-line); background: rgba(9,11,22,0.6); color: var(--text); resize:vertical; }
 .ag-form textarea:focus{ outline:none; border-color: var(--thread-dim); }
 .ag-quote{ margin:0 0 0.9rem; padding-left:0.8rem; border-left:2px solid var(--thread); font-family:'Fraunces', serif; font-style:italic; color: var(--text-dim); max-height:9rem; overflow:auto; }
+
+/* ---------- shared by the Agora and the Philosophers pages ---------- */
+[hidden]{ display:none !important; }
+.sec-head{ display:flex; align-items:center; justify-content:space-between; gap:0.6rem 1rem; flex-wrap:wrap; margin:2.6rem 0 0.9rem; }
+.sec-head h2{ font-family:'Fraunces', serif; font-weight:400; font-size:1.45rem; margin:0; }
+.sec-link{ font-family:'Fraunces', serif; font-style:italic; color: var(--thread); text-underline-offset:3px; }
+
+/* the Watch button, everywhere */
+.ag-btn.watch{ display:inline-flex; align-items:center; justify-content:center; gap:0.55rem; min-height:44px; padding:0 1.1rem; border-radius:10px; text-decoration:none; color: var(--thread); border-color: var(--thread-dim); background: rgba(227,178,60,0.08); }
+.ag-btn.watch::before{ content:''; border-left:11px solid currentColor; border-top:7px solid transparent; border-bottom:7px solid transparent; }
+.ag-btn.watch.primary{ color:#1a130c; border-color:#f0c65c; background: linear-gradient(#ecc052, #d9a632); box-shadow:0 3px 0 #8a6a22; }
+.ag-btn.watch.round{ width:46px; min-height:46px; padding:0 0 0 3px; border-radius:50%; flex-shrink:0; position:relative; z-index:2; }
+.ag-btn:focus-visible, .vote:focus-visible, .dots-btn:focus-visible, a.open:focus-visible{ outline:2px solid #ece8dc; outline-offset:2px; }
+
+
+/* past questions: a wall of dust pictures */
+.wall{ display:grid; grid-template-columns:repeat(auto-fill, minmax(15rem, 1fr)); gap:1.7rem 1.1rem; } .wall .empty, .wall .note{ grid-column:1/-1; }
+.cover{ position:relative; aspect-ratio:1; border-radius:14px; overflow:hidden; background:#10142a; } .cover canvas{ width:100%; height:100%; display:block; transition:transform 1.6s cubic-bezier(.2,.7,.2,1); }
+.tile{ position:relative; } .tile .ag-btn.watch.round{ position:absolute; right:0.7rem; bottom:0.7rem; background:rgba(13,17,34,0.85); }
+.tile .q{ font-family:'Fraunces', serif; font-weight:400; font-size:1.12rem; line-height:1.3; margin:0.7rem 0 0.2rem; text-wrap:balance; } .who2{ font-family:'Fraunces', serif; font-style:italic; font-size:0.9rem; color:#a9b0c9; margin:0; }
+
+/* the philosophers' words, drifting behind the page */
+.writing{ position:fixed; inset:0; z-index:-1; overflow:hidden; display:flex; flex-direction:column; justify-content:space-around; pointer-events:none; } body{ position:relative; z-index:0; }
+.writing p{ margin:0; width:max-content; white-space:nowrap; font-family:Georgia, 'Times New Roman', 'Fraunces', serif; font-style:italic; font-size:2.1rem; color: var(--thread); opacity:0.055; animation:drift 240s linear infinite; }
+@keyframes drift{ to{ transform:translateX(-50%); } } @media (prefers-reduced-motion: reduce){ .writing p{ animation:none; } .cover canvas, .half img{ transition:none; } }
+
+a.open{ color:inherit; text-decoration:none; } a.open::after{ content:''; position:absolute; inset:0; border-radius:14px; }      /* the whole card opens the conversation */
+@media (max-width: 760px){ .wall{ grid-template-columns:1fr 1fr; gap:1.4rem 0.8rem; } .tile .q{ font-size:1rem; } .who2{ font-size:0.84rem; } .writing p{ font-size:1.5rem; } }

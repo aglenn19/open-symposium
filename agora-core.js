@@ -204,6 +204,33 @@
     setTimeout(() => { if(!document.querySelector('.ag-modal-back')) openPickNickname(); else setTimeout(openPickNickname, 1500); }, 400);
   });
   A.openSignIn = openSignIn;
+
+  // ---------- suggest a correction ----------
+  // about a philosopher's notes (line = null) or about one line they were given (line = { id, body })
+  A.openCorrection = (name, line) => {
+    if(!A.requireSignIn('Sign in to suggest a correction, so an accepted one can carry your name.')) return;
+    modal((box, close) => {
+      box.appendChild(el('p', 'ag-modal-title', line ? 'Does this misrepresent ' + name + '?' : 'Correct the notes on ' + name));
+      if(line) box.appendChild(el('blockquote', 'ag-quote', line.body));
+      box.appendChild(el('p', 'ag-modal-lead', 'A person reads every one. If it\u2019s accepted, it appears on ' + name + '\u2019s page with your nickname.'));
+      const form = el('form', 'ag-form'), what = el('textarea'), ref = el('input'), send = el('button', 'ag-btn primary', 'Send correction'), msg = el('p', 'ag-msg');
+      what.rows = 4; what.maxLength = 1000; what.placeholder = 'What\u2019s wrong, and what would be right?'; what.setAttribute('aria-label', 'What is wrong, and what would be right');
+      ref.type = 'text'; ref.maxLength = 300; ref.placeholder = 'Where can we check it? (optional)'; ref.setAttribute('aria-label', 'Source, optional'); send.type = 'submit'; msg.setAttribute('role', 'status');
+      form.append(what, ref, send, msg);
+      form.addEventListener('submit', async e => {
+        e.preventDefault(); const body = what.value.trim();
+        if(body.length < 10){ msg.textContent = 'Add a little more, so we know what to fix.'; msg.className = 'ag-msg bad'; return; }
+        send.disabled = true; msg.textContent = 'Sending\u2026'; msg.className = 'ag-msg';
+        const row = { philosopher: name, body }; if(ref.value.trim()) row.reference = ref.value.trim(); if(line) row.line_id = line.id;
+        let r = await sb.from('corrections').insert(line ? { ...row, line_text: line.body } : row);
+        if(r.error && line) r = await sb.from('corrections').insert(row);      // in case the database copies the line's text in by itself
+        if(r.error){ send.disabled = false; msg.textContent = plainError(r.error); msg.className = 'ag-msg bad'; return; }
+        track('correction-sent', { about: line ? 'line' : 'notes' }); window.dispatchEvent(new Event('correction-sent'));
+        const done = el('button', 'ag-btn', 'Done'); done.type = 'button'; done.onclick = close; form.replaceWith(el('p', 'ag-msg good', 'Sent. You can follow it on ' + name + '\u2019s page.'), done); done.focus();
+      });
+      box.appendChild(form); setTimeout(() => what.focus(), 40);
+    });
+  };
   // returns true if signed in; otherwise opens the sign-in box and returns false
   A.requireSignIn = why => { if(A.user) return true; openSignIn(why); return false; };
 

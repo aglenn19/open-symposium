@@ -3,143 +3,185 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The philosophers’ notes · The Symposium</title>
-<meta name="description" content="The exact notes the Symposium gives its AI for each of 45 philosophers, with scholarly sources and reader corrections.">
+<title>The Philosophers · The Symposium</title>
+<meta name="description" content="45 philosophers across 2,600 years: who they were, what they thought, and who they argue with at the Symposium.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="agora.css">
 <style>
-  * { box-sizing:border-box; }
-  html{ background: var(--ink-deep); scroll-behavior:smooth; }
-  body{ margin:0; min-height:100vh; padding: 3.6rem 1.2rem 4rem; color: var(--text); font-family:'Space Grotesk', sans-serif; -webkit-font-smoothing:antialiased; line-height:1.55;
+  *{ box-sizing:border-box; } html{ background: var(--ink-deep); }
+  body{ margin:0; min-height:100vh; padding:3.6rem 1.2rem 4rem; color: var(--text); font-family:'Space Grotesk', sans-serif; -webkit-font-smoothing:antialiased; line-height:1.55;
     background: radial-gradient(ellipse 120% 60% at 50% 0%, #171b30 0%, var(--ink) 45%, var(--ink-deep) 100%); }
-  .wrap{ max-width: 760px; margin: 0 auto; }
-  .ag-nav{ position:fixed; }
-  .back{ position:fixed; top:0.9rem; left:1rem; z-index:20; }
-  header{ text-align:center; margin: 0.6rem 0 2rem; }
-  .eyebrow{ font-family:'Fraunces', serif; letter-spacing:0.4em; font-size:0.72rem; color: var(--thread); }
-  h1{ font-family:'Fraunces', serif; font-weight:400; font-size:2.4rem; margin:0.3rem 0 0.4rem; line-height:1.15; }
-  h2{ font-family:'Fraunces', serif; font-weight:400; font-size:1.5rem; margin:2.2rem 0 0.6rem; }
-  .subhead{ font-family:'Fraunces', serif; font-style:italic; color: var(--text-dim); margin:0; font-size:1.02rem; }
-  p, li{ font-size:1rem; }
-  a{ color: var(--thread); }
-  .lead{ font-family:'Fraunces', serif; font-size:1.12rem; line-height:1.6; }
-  .box{ padding:1rem 1.2rem; border-radius:14px; border:1px solid var(--panel-line); background: rgba(22,26,46,0.75); margin:1rem 0; }
-  .section-t{ font-family:'Fraunces', serif; letter-spacing:0.14em; text-transform:uppercase; font-size:0.72rem; color: var(--thread); margin:0 0 0.5rem; }
-  footer{ text-align:center; margin-top:3rem; font-family:'Fraunces', serif; font-size:0.84rem; color: var(--text-dim); }
-  footer a{ color: var(--text-dim); }
-  .jump{ display:flex; flex-wrap:wrap; gap:0.35rem; justify-content:center; margin:0 0 1.6rem; }
-  .jump a{ font-size:0.8rem; padding:0.25rem 0.65rem; border-radius:999px; border:1px solid var(--panel-line); color: var(--text-dim); text-decoration:none; }
-  .jump a:hover{ border-color: var(--thread-dim); color: var(--text); }
-  .th{ padding:1.2rem 1.3rem; margin-bottom:1rem; border-radius:14px; border:1px solid var(--panel-line); background: rgba(22,26,46,0.75); scroll-margin-top:4rem; }
-  .th.hit{ border-color: var(--thread); box-shadow: 0 0 0 1px rgba(227,178,60,0.25); }
-  .th-head{ display:flex; gap:0.8rem; align-items:center; }
-  .th-head .ag-face{ width:52px; height:52px; }
-  .th h2{ margin:0; font-size:1.45rem; }
-  .th .era{ font-family:'Fraunces', serif; font-style:italic; color: var(--text-dim); font-size:0.9rem; margin:0; }
-  .th dl{ margin:0.9rem 0 0; }
-  .th dt{ font-family:'Fraunces', serif; letter-spacing:0.12em; text-transform:uppercase; font-size:0.66rem; color: var(--thread); margin-top:0.75rem; }
-  .th dd{ margin:0.2rem 0 0; color: var(--text); }
-  .th ul{ margin:0.2rem 0 0; padding-left:1.1rem; }
-  .th li{ margin:0.15rem 0; }
-  .th .read{ margin:0.9rem 0 0; font-size:0.9rem; }
-  .th .acts{ display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap; margin-top:1rem; }
-  .fixes{ margin-top:1rem; border-top:1px solid rgba(38,44,72,0.6); padding-top:0.8rem; }
-  .fix{ margin:0.6rem 0; padding-left:0.8rem; border-left:2px solid var(--good); }
-  .fix.mine{ border-left-color: var(--panel-line); }
-  .fix .q{ font-family:'Fraunces', serif; font-style:italic; color: var(--text-dim); margin:0 0 0.2rem; font-size:0.92rem; }
-  .fix .b{ margin:0; white-space:pre-wrap; }
-  .fix .m{ margin:0.2rem 0 0; font-size:0.82rem; color: var(--text-dim); }
-  .fix .rv{ margin:0.25rem 0 0; font-size:0.86rem; font-family:'Fraunces', serif; font-style:italic; }
-  .checked{ font-size:0.78rem; color: var(--text-dim); }
+  .wrap{ max-width:1120px; margin:0 auto; } .ag-nav{ position:fixed; } .back{ position:fixed; top:0.9rem; left:1rem; z-index:20; } a{ color: var(--thread); }
+  h1, h2, h3{ font-family:'Fraunces', serif; font-weight:400; margin:0; text-wrap:balance; }
+  header{ text-align:center; margin:0.6rem 0 1.6rem; } h1{ font-size:clamp(2rem, 5vw, 2.7rem); line-height:1.15; } .subhead{ font-family:'Fraunces', serif; font-style:italic; color: var(--text-dim); margin:0.4rem 0 0; font-size:1.05rem; }
+  .find{ display:block; width:min(100%, 22rem); margin:0 auto; min-height:46px; padding:0 1rem; border-radius:10px; border:1px solid #434c78; background: var(--panel); color: var(--text); font:1rem 'Space Grotesk', sans-serif; } .find:focus{ outline:2px solid var(--thread); outline-offset:1px; }
+  footer{ text-align:center; margin-top:3.5rem; font-family:'Fraunces', serif; font-size:0.88rem; color: var(--text-dim); } footer a{ color: var(--text-dim); }
+
+  /* the hall: everyone in order of when they lived */
+  .age{ display:flex; align-items:baseline; gap:0.9rem; margin:2.8rem 0 1rem; } .age h2{ font-size:1.55rem; } .age span{ font-family:'Fraunces', serif; font-style:italic; color: var(--text-dim); } .age::after{ content:''; flex:1; height:1px; background:linear-gradient(90deg, var(--thread-dim), transparent); }
+  .hall{ display:grid; grid-template-columns:repeat(auto-fill, minmax(10.4rem, 1fr)); gap:0.8rem; }
+  .pic{ position:relative; display:block; aspect-ratio:39/50; border-radius:12px; overflow:hidden; background:#10142a; color: var(--text); text-decoration:none; }
+  .pic img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:brightness(.82) saturate(.9); transition:transform .9s cubic-bezier(.2,.7,.2,1), filter .5s ease; }
+  .pic::after{ content:''; position:absolute; inset:0; background:linear-gradient(transparent 50%, rgba(6,8,17,0.92)); }
+  .pic .t{ position:absolute; z-index:1; left:0.8rem; right:0.8rem; bottom:0.7rem; } .pic b{ display:block; font-family:'Fraunces', serif; font-weight:400; font-size:1.18rem; line-height:1.2; } .pic i{ font-family:'Fraunces', serif; font-size:0.86rem; color:#b9bfd6; }
+  .pic:focus-visible{ outline:2px solid #ece8dc; outline-offset:3px; }
+  @media (hover:hover) and (pointer:fine){ .pic:hover img{ transform:scale(1.06); filter:none; } .pic:hover b{ color: var(--thread); } }
+  .none{ text-align:center; font-family:'Fraunces', serif; font-style:italic; color: var(--text-dim); padding:3rem 0; }
+
+  /* one person */
+  .scene{ position:relative; min-height:min(84vh, 700px); margin:-3.6rem calc(50% - 50vw) 0; display:flex; align-items:flex-end; overflow:hidden; }
+  .scene img{ position:absolute; top:0; right:0; height:100%; width:max(62%, 860px); object-fit:cover; object-position:50% 22%; -webkit-mask-image:linear-gradient(90deg, transparent, #000 34%); mask-image:linear-gradient(90deg, transparent, #000 34%); }
+  .scene::after{ content:''; position:absolute; inset:0; background:linear-gradient(transparent 62%, #0c0f1e); pointer-events:none; }
+  .intro{ position:relative; z-index:1; width:100%; max-width:calc(1120px + 2.4rem); margin:0 auto; padding:4rem 1.2rem 2.2rem; } .intro > *{ max-width:31rem; }
+  .intro h1{ font-size:clamp(2.6rem, 7vw, 4.4rem); line-height:1.04; } .when{ font-family:'Fraunces', serif; font-style:italic; color: var(--thread); margin:0.5rem 0 0; font-size:1.05rem; }
+  .bio{ font-family:'Fraunces', serif; font-size:1.14rem; line-height:1.55; margin:1.1rem 0 0; text-shadow:0 1px 10px #0c0f1e; }
+  .acts{ display:flex; flex-wrap:wrap; gap:0.7rem; margin-top:1.4rem; } .acts .ag-btn{ display:inline-flex; align-items:center; min-height:46px; border-radius:10px; text-decoration:none; } .acts .primary{ border-color:#f0c65c; background:linear-gradient(#ecc052, #d9a632); box-shadow:0 3px 0 #8a6a22; }
+  .ag-btn:focus-visible, summary:focus-visible, a:focus-visible{ outline:2px solid #ece8dc; outline-offset:2px; }
+  .idea{ margin:2.6rem 0 0; display:grid; grid-template-columns:2fr 1fr; gap:1.4rem 3rem; align-items:end; } .idea .big{ font-family:'Fraunces', serif; font-size:clamp(1.45rem, 3.2vw, 2.1rem); line-height:1.32; margin:0; text-wrap:balance; }
+  .small-t{ font-family:'Fraunces', serif; font-style:italic; color: var(--thread); margin:0 0 0.4rem; } .idea p.w{ margin:0; font-family:'Fraunces', serif; font-size:1.05rem; }
+  .rivals{ display:grid; grid-template-columns:repeat(3, 1fr); gap:0.8rem; max-width:52rem; } .rivals .pic{ aspect-ratio:1; } .rivals .pic img{ object-position:50% 12%; }
+  .notes{ scroll-margin-top:4.4rem; margin-top:2.8rem; border-radius:14px; border:1px solid var(--panel-line); background: rgba(22,26,46,0.8); } .notes summary{ cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.1rem 1.3rem; } .notes summary::-webkit-details-marker{ display:none; }
+  .notes summary h2{ font-size:1.3rem; } .notes summary p{ margin:0.2rem 0 0; color: var(--text-dim); font-size:0.95rem; } .notes summary::after{ content:''; width:10px; height:10px; flex-shrink:0; border-right:2px solid var(--thread); border-bottom:2px solid var(--thread); transform:rotate(45deg); transition:transform .2s ease; } .notes[open] summary::after{ transform:rotate(-135deg); }
+  .notes .in{ padding:0 1.3rem 1.3rem; } .notes dl{ margin:0; columns:2; column-gap:2.6rem; } .notes dl > div{ break-inside:avoid; margin-bottom:1.1rem; } .notes dt{ font-family:'Fraunces', serif; font-style:italic; color: var(--thread); } .notes dd{ margin:0.15rem 0 0; } .notes ul{ margin:0.15rem 0 0; padding-left:1.1rem; } .notes li{ margin:0.15rem 0; }
+  .around{ display:flex; justify-content:space-between; gap:1rem; margin-top:2.6rem; } .around a{ font-family:'Fraunces', serif; font-size:1.1rem; text-decoration:none; } .around small{ display:block; font-size:0.86rem; font-style:italic; color: var(--text-dim); } .around a:last-child{ text-align:right; margin-left:auto; }
+  .section-t{ font-family:'Fraunces', serif; font-style:italic; color: var(--thread); margin:0 0 0.5rem; } .fixes{ margin-top:1rem; border-top:1px solid var(--panel-line); padding-top:0.9rem; }
+  .fix{ margin:0.6rem 0; padding-left:0.8rem; border-left:2px solid var(--good); } .fix.mine{ border-left-color: var(--panel-line); } .fix .q{ font-family:'Fraunces', serif; font-style:italic; color: var(--text-dim); margin:0 0 0.2rem; font-size:0.92rem; } .fix .b{ margin:0; white-space:pre-wrap; } .fix .m{ margin:0.2rem 0 0; font-size:0.84rem; color: var(--text-dim); } .fix .rv{ margin:0.25rem 0 0; font-size:0.88rem; font-family:'Fraunces', serif; font-style:italic; }
+  @media (max-width: 760px){
+    body{ padding:3.6rem 0.9rem 3rem; } .hall{ grid-template-columns:1fr 1fr; gap:0.6rem; } .age{ margin-top:2.2rem; gap:0.6rem; } .age h2{ font-size:1.35rem; white-space:nowrap; } .age span{ font-size:0.92rem; white-space:nowrap; }
+    .scene{ min-height:0; display:block; } .scene img{ position:relative; display:block; width:100%; height:auto; aspect-ratio:1; object-position:50% 0; -webkit-mask-image:linear-gradient(#000 48%, transparent 90%); mask-image:linear-gradient(#000 48%, transparent 90%); } .scene::after{ display:none; }
+    .intro{ margin-top:-7.5rem; padding:0 0.9rem; } .bio{ font-size:1.08rem; } .acts .ag-btn{ flex:1 1 auto; justify-content:center; } .idea{ grid-template-columns:1fr; } .notes dl{ columns:1; } .rivals{ grid-template-columns:repeat(3, 1fr); gap:0.5rem; } .rivals .pic b{ font-size:0.98rem; } .rivals .pic .t{ left:0.55rem; right:0.4rem; bottom:0.45rem; }
+  }
+  @media (prefers-reduced-motion: reduce){ .pic img{ transition:none; } }
 </style>
 <!-- Usage stats (cookie-free; sign-in links live after the # and are never sent) -->
 <script defer src="https://cloud.umami.is/script.js" data-website-id="95dec4bd-08b5-49d9-9361-ee6466afef65" data-exclude-hash="true"></script>
 </head>
 <body>
-<a class="ag-pill back" href="index.html">&larr; The table</a>
+<div class="writing" id="writing" aria-hidden="true"></div>
+<a class="ag-pill back" href="index.html" id="back">&larr; The table</a>
 <nav class="ag-nav" id="nav"><a class="ag-navlink" href="agora.html">The Agora</a></nav>
 <div class="wrap">
-  <header>
-    <span class="eyebrow">THE NOTES</span>
-    <h1>How the table plays each philosopher</h1>
-    <p class="subhead">the exact notes the AI is given, out in the open so you can check them</p>
-  </header>
-  <p class="lead">Every conversation at the table is written by an AI, not by the philosophers. Before it writes a line, it reads the notes below for each person seated. If a note gets someone wrong, or a line in the Agora does, tell us: every correction is read by a person, and accepted ones are listed here with the name of whoever sent them.</p>
-  <p style="text-align:center; margin:0 0 1.4rem;"><a href="about.html">How the whole thing works, and its limits &rarr;</a></p>
-  <div class="jump" id="jump"></div>
-  <div id="list"></div>
-  <footer><a href="about.html">How this works</a> · <a href="thinkers.html">The philosophers’ notes</a> · <a href="agora.html">The Agora</a> · <a href="privacy.html">Privacy and community rules</a></footer>
+  <main id="hallView">
+    <header>
+      <h1>The Philosophers</h1>
+      <p class="subhead">everyone who can sit at your table, across 2,600 years</p>
+    </header>
+    <input type="search" class="find" id="find" placeholder="Find by name, place or idea" aria-label="Find a philosopher by name, place or idea">
+    <div id="halls"></div>
+  </main>
+  <main id="personView" hidden></main>
+  <footer><a href="about.html">How this works</a> · <a href="agora.html">The Agora</a> · <a href="privacy.html">Privacy and community rules</a></footer>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script src="agora-core.js"></script>
 <script src="thinkers-data.js"></script>
+<script src="bios-data.js"></script>
+<!-- the table's own files: the wall words, and the dust pictures of each conversation -->
+<script src="dust.js"></script><script src="surround.js"></script><script src="theater.js"></script>
+<script src="agora-art.js"></script>
 <script>
 // =====================================================================
-//  The philosophers' notes: one card per thinker, built from thinkers-data.js,
-//  plus the corrections readers have sent (accepted ones for everyone,
-//  your own pending/declined ones just for you).
+//  The Philosophers. Two views on one page:
+//    thinkers.html              the hall: everyone, in order of when they lived
+//    thinkers.html#kant         one person: who they were, who they argue with, their conversations
+//    thinkers.html#kant:notes   the same, with the AI's notes about them already open
 // =====================================================================
-const A = window.agora, T = window.THINKERS;
+const A = window.agora, T = window.THINKERS, B = window.BIOS;
 A.mountAccount(document.getElementById('nav'));
-const names = Object.keys(T).sort((a, b) => a.localeCompare(b));
-const jump = document.getElementById('jump'), list = document.getElementById('list');
+const halls = document.getElementById('halls'), person = document.getElementById('personView'), writing = document.getElementById('writing');
 
-names.forEach(n => {
-  const d = T[n], id = thinkerSlug(n);
-  const j = A.el('a', null, n); j.href = '#' + id; jump.appendChild(j);
-  const card = A.el('section', 'th'); card.id = id; card.dataset.name = n;
-  const head = A.el('div', 'th-head'); head.appendChild(A.face(n));
-  const who = A.el('div'); who.appendChild(A.el('h2', null, n)); who.appendChild(A.el('p', 'era', d.era)); head.appendChild(who);
-  card.appendChild(head);
-  const dl = A.el('dl');
-  const row = (label, val) => { dl.appendChild(A.el('dt', null, label)); const dd = A.el('dd'); if(Array.isArray(val)){ const ul = A.el('ul'); val.forEach(v => ul.appendChild(A.el('li', null, v))); dd.appendChild(ul); } else dd.textContent = val; dl.appendChild(dd); };
-  row('How they sound', d.voice);
-  row('Ideas the AI can draw on', d.ideas);
-  row('Real works', d.works);
-  row('How they argue', d.method);
-  row('What they would never say', d.never);
-  row('Titles a line may cite', d.cite.length ? d.cite.join(' · ') : 'None: no surviving writings to cite, so their lines carry no source tag');
-  card.appendChild(dl);
-  const read = A.el('p', 'read', 'For a scholar\u2019s account: ');
-  const a = A.el('a', null, d.label + ' \u2197'); a.href = d.url; a.target = '_blank'; a.rel = 'noopener'; read.appendChild(a);
-  card.appendChild(read);
-  const acts = A.el('div', 'acts');
-  const fix = A.el('button', 'ag-btn', 'Suggest a correction'); fix.type = 'button';
-  fix.onclick = () => A.openCorrection(n, null);
-  acts.appendChild(fix); card.appendChild(acts);
-  card.appendChild(A.el('div', 'fixes')); card.lastChild.style.display = 'none';
-  list.appendChild(card);
+// ---------- when they lived ----------
+const GUESS = { 'Lao Tzu':-600, 'Buddha':-480, 'Shankara':700 };           // no exact birth year; the page shows the honest wording
+const born = n => { if(n in GUESS) return GUESS[n]; const e = T[n].era.split('\u00b7')[0], y = +e.match(/\d+/)[0]; return /BCE/.test(e) ? -y : y; };
+const years = n => T[n].era.split('\u00b7')[0].trim(), place = n => T[n].era.split('\u00b7').slice(1).join('\u00b7').trim();
+const names = Object.keys(T).sort((a, b) => born(a) - born(b));
+const AGES = [['The ancients', '600\u2013250 BCE', -9999], ['Empires and faiths', 'the first 1,300 years', 0], ['The early moderns', '1469\u20131704', 1400], ['The 1700s', 'reason, rights and doubt', 1705], ['The 1800s', 'freedom, faith and industry', 1800], ['The 1900s', 'war, being and power', 1860]];
+
+const pic = (n, sub, size) => { const a = A.el('a', 'pic'), i = new Image(), t = A.el('span', 't'); a.href = '#' + thinkerSlug(n); i.loading = 'lazy'; i.alt = ''; i.src = 'portraits/' + (size || 'card') + '/' + A.slug(n) + '.jpg'; t.append(A.el('b', null, n), A.el('i', null, sub)); a.append(i, t); return a; };
+AGES.forEach(([title, span, from], k) => {
+  const to = AGES[k+1] ? AGES[k+1][2] : 9999, who = names.filter(n => born(n) >= from && born(n) < to), s = A.el('section'), h = A.el('div', 'age'), g = A.el('div', 'hall');
+  h.append(A.el('h2', null, title), A.el('span', null, span)); who.forEach(n => { const p = pic(n, years(n).replace(/^Traditionally /, '')); p.dataset.find = (n + ' ' + T[n].era + ' ' + B[n].idea + ' ' + B[n].bio + ' ' + T[n].works + ' ' + T[n].ideas.join(' ')).toLowerCase(); g.appendChild(p); });
+  s.append(h, g); halls.appendChild(s);
+});
+const none = A.el('p', 'none', 'Nobody here matches that.'); none.hidden = true; halls.appendChild(none);
+document.getElementById('find').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase(); let any = false;
+  halls.querySelectorAll('section').forEach(s => { let on = false; s.querySelectorAll('.pic').forEach(p => { p.hidden = !!q && !p.dataset.find.includes(q); if(!p.hidden) on = any = true; }); s.hidden = !on; });
+  none.hidden = any;
 });
 
-// highlight the one in the address (#kant), e.g. from a bio card at the table
-function markHash(){
-  document.querySelectorAll('.th.hit').forEach(x => x.classList.remove('hit'));
-  const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-  if(el && el.classList.contains('th')){ el.classList.add('hit'); setTimeout(() => el.scrollIntoView({ block: 'start' }), 50); }
+// ---------- one person ----------
+let current = null;
+function showPerson(n, openNotes){
+  current = n; const d = T[n], b = B[n]; person.innerHTML = ''; document.title = n + ' \u00b7 The Symposium'; A.track('thinker-opened', { name: n });
+  const scene = A.el('div', 'scene'), img = new Image(), intro = A.el('div', 'intro'); img.src = 'portraits/' + A.slug(n) + '.jpg'; img.alt = 'Portrait of ' + n;
+  const acts = A.el('div', 'acts'), seat = A.el('a', 'ag-btn primary', 'Seat ' + n + ' at your table'), read = A.el('a', 'ag-btn', 'Read more about ' + n + ' \u2197');
+  seat.href = 'index.html?seat=' + encodeURIComponent(n); read.href = d.url; read.target = '_blank'; read.rel = 'noopener'; read.title = d.label; acts.append(seat, read);
+  intro.append(A.el('h1', null, n), A.el('p', 'when', years(n) + (place(n) ? ' \u00b7 ' + place(n) : '')), A.el('p', 'bio', b.bio), acts); scene.append(img, intro); person.appendChild(scene);
+  const idea = A.el('section', 'idea'), l = A.el('div'), r = A.el('div'); l.append(A.el('p', 'small-t', 'The big idea'), A.el('p', 'big', b.idea)); r.append(A.el('p', 'small-t', 'Best known for'), A.el('p', 'w', b.work)); idea.append(l, r); person.appendChild(idea);
+  const live = A.el('div'); person.appendChild(live); const landed = loadTables(n, live);
+  if(openNotes) landed.then(() => { if(current === n) document.getElementById('notes').scrollIntoView(); });      // the conversations above push it down as they arrive
+  person.appendChild(notesBox(n, d, openNotes));
+  const k = names.indexOf(n), around = A.el('nav', 'around'); around.setAttribute('aria-label', 'Others in time');
+  [[k-1, 'Before them'], [k+1, 'After them']].forEach(([i, label]) => { if(!names[i]) return; const a = A.el('a'); a.href = '#' + thinkerSlug(names[i]); a.append(A.el('small', null, label), names[i]); around.appendChild(a); });
+  person.appendChild(around); loadFixes();
 }
-window.addEventListener('hashchange', markHash); markHash();
+// who they argue with, and the pictures of the conversations they were in
+async function loadTables(n, box){
+  if(A.offline) return;
+  const { data } = await A.sb.from('conversations').select('id,question,seated,created_at,qotd_date').contains('seated', [n]).order('created_at', { ascending: false }).limit(60);
+  const convs = data || []; if(!convs.length || current !== n) return;
+  const lines = []; for(let i = 0; i < convs.length; i += 20){ const r = await A.sb.from('lines').select('conversation_id,position,speaker,to_speaker,body').in('conversation_id', convs.slice(i, i + 20).map(c => c.id)).order('position', { ascending: true }); lines.push(...(r.data || [])); }
+  if(current !== n) return;
+  const tally = {}; lines.forEach(l => { const o = l.speaker === n ? l.to_speaker : l.to_speaker === n ? l.speaker : null; if(o && T[o] && o !== n) tally[o] = (tally[o] || 0) + 1; });
+  const top = Object.entries(tally).sort((x, y) => y[1] - x[1]).slice(0, 3);
+  if(top.length){ const h = A.el('div', 'sec-head'); h.appendChild(A.el('h2', null, 'Argues most with')); const g = A.el('div', 'rivals'); top.forEach(([o, c]) => g.appendChild(pic(o, c + (c === 1 ? ' exchange' : ' exchanges')))); box.append(h, g); }
+  const by = {}; lines.forEach(l => (by[l.conversation_id] = by[l.conversation_id] || []).push(l));
+  const said = convs.filter(c => (by[c.id] || []).some(l => l.speaker === n)); if(!said.length) return;
+  const h = A.el('div', 'sec-head'); h.appendChild(A.el('h2', null, 'At the table')); if(said.length > 4){ const a = A.el('a', 'sec-link', 'See all ' + said.length + ' in the Agora'); a.href = 'agora.html?with=' + encodeURIComponent(n); h.appendChild(a); }
+  const wall = A.el('div', 'wall');
+  said.slice(0, 4).forEach(c => {
+    const t = A.el('article', 'tile'), cov = A.el('div', 'cover'), k = A.el('canvas'), w = A.el('a', 'ag-btn watch round'), q = A.el('h3', 'q'), a = A.el('a', 'open', c.question);
+    w.href = 'index.html?agora=' + c.id + '&watch=1'; w.setAttribute('aria-label', 'Watch: ' + c.question); a.href = 'agora.html?c=' + c.id; q.appendChild(a); cov.append(k, w);
+    t.append(cov, q, A.el('p', 'who2', 'with ' + c.seated.filter(x => x !== n).slice(0, 2).join(', ') + (c.seated.length > 3 ? ' and ' + (c.seated.length - 3) + ' more' : ''))); wall.appendChild(t);
+    agoraCover(k, by[c.id], A.PHILOSOPHERS.filter(x => c.seated.includes(x)), c.question);
+  });
+  box.append(h, wall);
+}
+// the exact notes the AI gets, plus readers' corrections
+function notesBox(n, d, open){
+  const box = A.el('details', 'notes'), sum = A.el('summary'), st = A.el('div'), inn = A.el('div', 'in'), dl = A.el('dl'); box.id = 'notes'; box.open = !!open;
+  st.append(A.el('h2', null, 'What the AI is told about ' + n), A.el('p', null, 'An AI writes ' + n + '\u2019s lines, using exactly these notes. Check them, and tell us what\u2019s wrong')); sum.appendChild(st);
+  [['How they sound', d.voice], ['Ideas the AI can draw on', d.ideas], ['How they argue', d.method], ['What they would never say', d.never], ['Real works', d.works], ['Titles a line may cite', d.cite.length ? d.cite.join(' \u00b7 ') : 'None: no surviving writings to cite, so their lines carry no source tag']].forEach(([label, val]) => {
+    const g = A.el('div'), dd = A.el('dd'); if(Array.isArray(val)){ const ul = A.el('ul'); val.forEach(v => ul.appendChild(A.el('li', null, v))); dd.appendChild(ul); } else dd.textContent = val; g.append(A.el('dt', null, label), dd); dl.appendChild(g); });
+  const fix = A.el('button', 'ag-btn', 'Suggest a correction'), fixes = A.el('div', 'fixes'); fix.type = 'button'; fix.onclick = () => A.openCorrection(n, null); fixes.hidden = true;
+  inn.append(dl, fix, fixes); box.append(sum, inn); return box;
+}
+
+// ---------- which view ----------
+let hallY = 0;
+function route(){
+  const [slug, part] = decodeURIComponent(location.hash.slice(1)).split(':'), n = names.find(x => thinkerSlug(x) === slug), hall = document.getElementById('hallView'), back = document.getElementById('back');
+  if(n){ if(!hall.hidden) hallY = window.scrollY; }
+  hall.hidden = !!n; person.hidden = !n; back.innerHTML = n ? '&larr; Everyone' : '&larr; The table'; back.href = n ? '#' : 'index.html';
+  writing.innerHTML = ''; const w = (n ? WALL_WORDS[n] : Object.values(WALL_WORDS).flat()); agoraWriting(writing, (w && w.length ? w : [n]).filter(x => typeof x === 'string' && (n || x.length > 5)));
+  if(n){ showPerson(n, part === 'notes'); window.scrollTo(0, 0); if(part === 'notes') document.getElementById('notes').scrollIntoView(); }
+  else { current = null; person.innerHTML = ''; document.title = 'The Philosophers \u00b7 The Symposium'; window.scrollTo(0, hallY); }
+}
+window.addEventListener('hashchange', route);
 
 // corrections: accepted (public) + your own
-async function loadFixes(){
-  if(A.offline) return;
-  const { data, error } = await A.sb.from('corrections').select('*').order('reviewed_at', { ascending: false, nullsFirst: true }).limit(1000);
-  if(error){ console.error(error); return; }
-  const ids = [...new Set((data || []).map(x => x.author))];
-  const nick = {};
-  if(ids.length){ const r = await A.sb.from('profiles').select('id,nickname').in('id', ids); (r.data || []).forEach(p => nick[p.id] = p.nickname); }
-  document.querySelectorAll('.fixes').forEach(f => { f.innerHTML = ''; f.style.display = 'none'; });
-  const by = {};
-  (data || []).forEach(x => (by[x.philosopher] = by[x.philosopher] || []).push(x));
-  Object.entries(by).forEach(([n, xs]) => {
-    const box = document.querySelector('.th[data-name="' + CSS.escape(n) + '"] .fixes'); if(!box) return;
-    const acc = xs.filter(x => x.status === 'accepted'), mine = xs.filter(x => x.status !== 'accepted');
-    if(acc.length) box.appendChild(A.el('p', 'section-t', 'Corrections from readers'));
-    acc.forEach(x => box.appendChild(fixEl(x, nick)));
-    if(mine.length) box.appendChild(A.el('p', 'section-t', 'Your corrections'));
-    mine.forEach(x => box.appendChild(fixEl(x, nick)));
-    box.style.display = '';
-  });
+let fixCache = null;
+async function loadFixes(fresh){
+  if(A.offline || !current) return; const n = current;
+  if(!fixCache || fresh === true){ const { data, error } = await A.sb.from('corrections').select('*').order('reviewed_at', { ascending: false, nullsFirst: true }).limit(1000); if(error){ console.error(error); return; } fixCache = data || []; }
+  const xs = fixCache.filter(x => x.philosopher === n), box = person.querySelector('.fixes'); if(!box || current !== n) return;
+  const ids = [...new Set(xs.map(x => x.author))], nick = {};
+  if(ids.length){ const r = await A.sb.from('profiles').select('id,nickname').in('id', ids); (r.data || []).forEach(p => nick[p.id] = p.nickname); if(current !== n) return; }
+  box.innerHTML = ''; box.hidden = !xs.length; const acc = xs.filter(x => x.status === 'accepted'), mine = xs.filter(x => x.status !== 'accepted');
+  if(acc.length) box.appendChild(A.el('p', 'section-t', 'Corrections from readers')); acc.forEach(x => box.appendChild(fixEl(x, nick)));
+  if(mine.length) box.appendChild(A.el('p', 'section-t', 'Your corrections')); mine.forEach(x => box.appendChild(fixEl(x, nick)));
 }
 function fixEl(x, nick){
   const f = A.el('div', 'fix' + (x.status === 'accepted' ? '' : ' mine'));
@@ -155,7 +197,8 @@ function fixEl(x, nick){
   if(x.reviewer_note) f.appendChild(A.el('p', 'rv', 'Reviewer: ' + x.reviewer_note));
   return f;
 }
-A.ready.then(loadFixes); A.onChange(loadFixes);
+A.ready.then(() => loadFixes(true)); A.onChange(() => loadFixes(true)); window.addEventListener('correction-sent', () => loadFixes(true));
+route();
 A.track('thinkers-viewed');
 </script>
 </body>

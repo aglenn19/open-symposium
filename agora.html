@@ -21,19 +21,8 @@
   h1{ font-family:'Fraunces', serif; font-weight:400; font-size:2.6rem; margin:0.3rem 0 0.4rem; }
   .subhead{ font-family:'Fraunces', serif; font-style:italic; color: var(--text-dim); margin:0; font-size:1.02rem; }
 
-  [hidden]{ display:none !important; }
-  .sec-head{ display:flex; align-items:center; justify-content:space-between; gap:0.6rem 1rem; flex-wrap:wrap; margin:2.6rem 0 0.9rem; }
-  .sec-head h2{ font-family:'Fraunces', serif; font-weight:400; font-size:1.45rem; margin:0; }
-  .sec-link{ font-family:'Fraunces', serif; font-style:italic; color: var(--thread); text-underline-offset:3px; }
   .filters{ display:flex; gap:0.5rem; }
   .filters select{ font-family:'Space Grotesk', sans-serif; font-size:0.9rem; min-height:40px; padding:0 0.7rem; border-radius:10px; background: var(--panel); color: var(--text); border:1px solid var(--panel-line); max-width:11rem; }
-
-  /* the Watch button, everywhere */
-  .ag-btn.watch{ display:inline-flex; align-items:center; justify-content:center; gap:0.55rem; min-height:44px; padding:0 1.1rem; border-radius:10px; text-decoration:none; color: var(--thread); border-color: var(--thread-dim); background: rgba(227,178,60,0.08); }
-  .ag-btn.watch::before{ content:''; border-left:11px solid currentColor; border-top:7px solid transparent; border-bottom:7px solid transparent; }
-  .ag-btn.watch.primary{ color:#1a130c; border-color:#f0c65c; background: linear-gradient(#ecc052, #d9a632); box-shadow:0 3px 0 #8a6a22; }
-  .ag-btn.watch.round{ width:46px; min-height:46px; padding:0 0 0 3px; border-radius:50%; flex-shrink:0; position:relative; z-index:2; }
-  .ag-btn:focus-visible, .vote:focus-visible, .dots-btn:focus-visible, a.open:focus-visible{ outline:2px solid #ece8dc; outline-offset:2px; }
 
   /* two people, one sentence each */
   .hq{ display:flex; gap:0.75rem; align-items:flex-start; } .hq p{ margin:0; font-family:'Fraunces', serif; line-height:1.5; } .hq b{ font-weight:500; color: var(--thread); display:block; font-size:0.92rem; }
@@ -56,19 +45,9 @@
   .hero-acts{ display:flex; align-items:center; justify-content:center; gap:0.7rem; flex-wrap:wrap; margin-top:1.3rem; } .hero-acts .ag-btn{ min-height:46px; display:inline-flex; align-items:center; text-decoration:none; border-radius:10px; }
   .hero-acts .watch{ min-width:9rem; } .stat{ font-family:'Fraunces', serif; font-style:italic; font-size:0.86rem; color: var(--text-dim); }
 
-  /* past questions: a wall of dust pictures */
-  .wall{ display:grid; grid-template-columns:repeat(auto-fill, minmax(15rem, 1fr)); gap:1.7rem 1.1rem; } .wall .empty, .wall .note{ grid-column:1/-1; }
-  .cover{ position:relative; aspect-ratio:1; border-radius:14px; overflow:hidden; background:#10142a; } .cover canvas{ width:100%; height:100%; display:block; transition:transform 1.6s cubic-bezier(.2,.7,.2,1); }
-  .tile{ position:relative; } .tile .ag-btn.watch.round{ position:absolute; right:0.7rem; bottom:0.7rem; background:rgba(13,17,34,0.85); }
-  .tile .q{ font-family:'Fraunces', serif; font-weight:400; font-size:1.12rem; line-height:1.3; margin:0.7rem 0 0.2rem; text-wrap:balance; } .who2{ font-family:'Fraunces', serif; font-style:italic; font-size:0.9rem; color:#a9b0c9; margin:0; }
   .card.pic{ display:grid; grid-template-columns:148px 1fr; gap:1.2rem; align-items:start; }
   @media (hover:hover) and (pointer:fine){ .tile:hover canvas, .card:hover canvas{ transform:rotate(24deg) scale(1.08); } .tile:hover .q{ color: var(--thread); } }
 
-  /* the philosophers' words, drifting behind the page */
-  .writing{ position:fixed; inset:0; z-index:-1; overflow:hidden; display:flex; flex-direction:column; justify-content:space-around; pointer-events:none; } body{ position:relative; z-index:0; }
-  .writing p{ margin:0; width:max-content; white-space:nowrap; font-family:'Fraunces', Georgia, serif; font-style:italic; font-size:2.1rem; color: var(--thread); opacity:0.055; animation:drift 240s linear infinite; }
-  @keyframes drift{ to{ transform:translateX(-50%); } } @media (prefers-reduced-motion: reduce){ .writing p{ animation:none; } .cover canvas, .half img{ transition:none; } }
-  a.open{ color:inherit; text-decoration:none; } a.open::after{ content:''; position:absolute; inset:0; border-radius:14px; }      /* the whole card opens the conversation */
   @media (hover:hover) and (pointer:fine){ .hero .q a:hover{ color: var(--thread); } .ag-btn.watch:hover{ border-color: var(--thread); background: rgba(227,178,60,0.18); } .ag-btn.watch.primary:hover{ background: linear-gradient(#f5cd66, #e3b23c); } }
 
   /* the "..." menu */
@@ -128,7 +107,7 @@
     .duel{ height:560px; margin:0 -0.8rem; border-radius:0; } .half img{ width:100%; height:58%; } .half.one img, .half.two img{ left:0; right:0; } .half.two img{ top:auto; bottom:0; height:51%; object-position:50% 0; }
     .half.one::after{ background:linear-gradient(transparent 12%, rgba(6,8,17,0.85) 36%, rgba(6,8,17,0.95) 55%, transparent 60%); } .half.two::after{ background:linear-gradient(transparent 58%, rgba(6,8,17,0.88) 82%, rgba(6,8,17,0.96)); }
     .say{ width:auto; left:1rem !important; right:1rem !important; bottom:1rem; } .half.one .say{ bottom:calc(50% + 1.5rem); } .say .nm{ font-size:1.35rem; } .say .tx{ font-size:1.02rem; line-height:1.4; }
-    .wall{ grid-template-columns:1fr 1fr; gap:1.4rem 0.8rem; } .tile .q{ font-size:1rem; } .who2{ font-size:0.84rem; } .card.pic{ grid-template-columns:1fr; } .card.pic .cover{ aspect-ratio:2; } .card.pic .cover canvas{ height:auto; margin-top:-25%; } .writing p{ font-size:1.5rem; }
+    .card.pic{ grid-template-columns:1fr; } .card.pic .cover{ aspect-ratio:2; } .card.pic .cover canvas{ height:auto; margin-top:-25%; }
     .hero-acts .ag-btn{ flex:1 1 8rem; justify-content:center; } .filters{ width:100%; } .filters select{ flex:1; min-width:0; max-width:none; font-size:1rem; min-height:44px; }
     .votes{ gap:0.4rem; } .vote{ min-height:36px; }
     .actions .ag-btn{ flex:1 1 auto; padding-left:0.8rem; padding-right:0.8rem; } .actions .watch{ flex-basis:100%; }
@@ -1000,7 +979,7 @@ async function showCorrectionsQueue(box){
     card.appendChild(A.el('p', 'q', x.body));
     if(x.reference) card.appendChild(A.el('p', 'byline', 'source given: ' + x.reference));
     const meta = A.el('p', 'byline'); meta.append('from ', nickCache[x.author] || 'a member', ' \u00b7 ' + A.when(x.created_at) + ' \u00b7 ');
-    const notes = A.el('a', 'who-link', 'their notes'); notes.href = 'thinkers.html#' + A.slug(x.philosopher); notes.target = '_blank'; meta.appendChild(notes);
+    const notes = A.el('a', 'who-link', 'their notes'); notes.href = 'thinkers.html#' + A.slug(x.philosopher) + ':notes'; notes.target = '_blank'; meta.appendChild(notes);
     card.appendChild(meta);
     const note = A.el('input', 'review-note'); note.type = 'text'; note.maxLength = 1000; note.placeholder = 'Note back to them (optional, shown with the decision)';
     card.appendChild(note);
@@ -1034,7 +1013,7 @@ if(A.offline){
   if(params.get('admin')) showAdmin();
   else if(params.get('c')) showConversation(params.get('c'));
   else if(params.get('u')) showProfile(params.get('u'));
-  else { show('feedView'); A.track('agora-viewed'); loadPeople(); loadQotd().then(() => loadFeed(true)); }
+  else { const w = params.get('with'); if(A.PHILOSOPHERS.includes(w)) sel.value = filterName = w; show('feedView'); A.track('agora-viewed'); loadPeople(); loadQotd().then(() => loadFeed(true)); }
 }
 </script>
 </body>
