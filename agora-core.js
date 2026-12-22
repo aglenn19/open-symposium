@@ -24,7 +24,7 @@
   function face(name, size){
     const f = el('span', 'ag-face'); if(size) f.style.width = f.style.height = size + 'px';
     if(name === 'You' || !PHILOSOPHERS.includes(name)){ f.textContent = String(name).slice(0, 1).toUpperCase(); f.classList.add('ag-face-text'); return f; }
-    const img = new Image(); img.alt = name; img.loading = 'lazy'; img.src = 'portraits/' + slug(name) + '.jpg';
+    const img = new Image(); img.alt = name; img.loading = 'lazy'; img.src = 'portraits/small/' + slug(name) + '.jpg';      // small copies, so a page full of faces loads fast
     img.onerror = () => { img.remove(); f.textContent = name.split(' ').map(w => w[0]).join('').slice(0, 2); f.classList.add('ag-face-text'); };
     f.appendChild(img); f.title = name; return f;
   }

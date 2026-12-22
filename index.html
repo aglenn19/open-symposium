@@ -9460,6 +9460,14 @@ async function loadFromAgora(){
     ds: (k.data || []).map(x => [x.after_position, { agreed: x.agreed, split: x.split, shifted: x.shifted, open: x.open_question }])
   }, 'From the Agora. Keep it going, add your own voice below, or tap a face to hear them up close.',
      { agoraId: c.data.id, lineIds: l.data.map(x => x.id) });
+  document.getElementById('suggestedPrompts').style.display = 'none';
+  // ?watch=1: play it as soon as the table is ready. It costs nothing, since the words are already written
+  if(new URLSearchParams(location.search).get('watch')){
+    document.getElementById('connectNudge').style.display = 'none'; const gen = renderGen;
+    for(let i = 0; i < 60 && !(theater && theater.ready); i++) await sleep(250);
+    if(theater && theater.ready && gen === renderGen){ track('agora-watched'); theater.play(); }
+  }
+  { const st = document.getElementById('askStatus'), a = document.createElement('a'); a.href = 'agora.html?c=' + id; a.textContent = 'See the votes and comments'; a.style.color = 'var(--thread)'; st.textContent = 'From the Agora. '; st.appendChild(a); }
   const askId = new URLSearchParams(location.search).get('ask');
   if(askId) offerAskFromComment(ag, c.data, Number(askId)).catch(e => console.error(e));
 }
@@ -9470,8 +9478,8 @@ async function showQotdBanner(ag){
   const q = data && data[0]; if(!q) return;
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const b = document.getElementById('qotdBanner');
-  b.href = 'agora.html?c=' + q.id;
-  b.innerHTML = '<span class="qb-label"></span> <span class="qb-q"></span> <span class="qb-go">Read it &rarr;</span>';
+  b.href = 'index.html?agora=' + q.id + '&watch=1';
+  b.innerHTML = '<span class="qb-label"></span> <span class="qb-q"></span> <span class="qb-go">Watch it &rarr;</span>';
   b.querySelector('.qb-label').textContent = q.qotd_date === today ? 'Question of the Day:' : 'Latest question:';
   b.querySelector('.qb-q').textContent = '\u201c' + q.question + '\u201d';
   b.style.display = 'inline-block';

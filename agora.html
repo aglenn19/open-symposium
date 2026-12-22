@@ -21,22 +21,63 @@
   h1{ font-family:'Fraunces', serif; font-weight:400; font-size:2.6rem; margin:0.3rem 0 0.4rem; }
   .subhead{ font-family:'Fraunces', serif; font-style:italic; color: var(--text-dim); margin:0; font-size:1.02rem; }
 
-  .filters{ display:flex; gap:0.6rem; justify-content:space-between; align-items:center; margin-bottom:1.2rem; flex-wrap:wrap; }
-  .filters select{ font-family:'Space Grotesk', sans-serif; font-size:0.92rem; padding:0.5rem 0.8rem; border-radius:999px;
-    background: var(--panel); color: var(--text); border:1px solid var(--panel-line); }
+  [hidden]{ display:none !important; }
+  .sec-head{ display:flex; align-items:center; justify-content:space-between; gap:0.6rem 1rem; flex-wrap:wrap; margin:2.6rem 0 0.9rem; }
+  .sec-head h2{ font-family:'Fraunces', serif; font-weight:400; font-size:1.45rem; margin:0; }
+  .sec-link{ font-family:'Fraunces', serif; font-style:italic; color: var(--thread); text-underline-offset:3px; }
+  .filters{ display:flex; gap:0.5rem; }
+  .filters select{ font-family:'Space Grotesk', sans-serif; font-size:0.9rem; min-height:40px; padding:0 0.7rem; border-radius:10px; background: var(--panel); color: var(--text); border:1px solid var(--panel-line); max-width:11rem; }
+
+  /* the Watch button, everywhere */
+  .ag-btn.watch{ display:inline-flex; align-items:center; justify-content:center; gap:0.55rem; min-height:44px; padding:0 1.1rem; border-radius:10px; text-decoration:none; color: var(--thread); border-color: var(--thread-dim); background: rgba(227,178,60,0.08); }
+  .ag-btn.watch::before{ content:''; border-left:11px solid currentColor; border-top:7px solid transparent; border-bottom:7px solid transparent; }
+  .ag-btn.watch.primary{ color:#1a130c; border-color:#f0c65c; background: linear-gradient(#ecc052, #d9a632); box-shadow:0 3px 0 #8a6a22; }
+  .ag-btn.watch.round{ width:46px; min-height:46px; padding:0 0 0 3px; border-radius:50%; flex-shrink:0; position:relative; z-index:2; }
+  .ag-btn:focus-visible, .vote:focus-visible, .dots-btn:focus-visible, a.open:focus-visible{ outline:2px solid #ece8dc; outline-offset:2px; }
+
+  /* two people, one sentence each */
+  .hq{ display:flex; gap:0.75rem; align-items:flex-start; } .hq p{ margin:0; font-family:'Fraunces', serif; line-height:1.5; } .hq b{ font-weight:500; color: var(--thread); display:block; font-size:0.92rem; }
+  .hq .ag-face{ width:44px; height:44px; }
+
+  /* today's question */
+  .hero{ padding:1.7rem 1.6rem 1.6rem; border-radius:18px; border:1px solid var(--thread-dim); background: linear-gradient(180deg, rgba(227,178,60,0.11), rgba(22,26,46,0.7) 60%); }
+  .hero .label{ font-family:'Fraunces', serif; font-style:italic; font-size:1rem; color: var(--thread); margin:0; text-align:center; }
+  .hero .q{ font-family:'Fraunces', serif; font-weight:400; font-size:clamp(1.6rem, 4.6vw, 2.3rem); line-height:1.22; text-align:center; text-wrap:balance; margin:0.3rem 0 1.3rem; } .hero .q a{ color:inherit; text-decoration:none; }
+  .hero .ask{ text-align:center; font-family:'Fraunces', serif; font-style:italic; color: var(--text-dim); margin:0 0 0.8rem; }
+  .sides{ display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; }
+  .side{ display:flex; flex-direction:column; justify-content:space-between; gap:1rem; padding:1rem; border-radius:14px; background: rgba(9,11,22,0.5); }
+  .side .hq .ag-face{ width:56px; height:56px; } .side .hq p{ font-size:1.08rem; }
+  .pick{ min-height:44px; border-radius:10px; border-color:#434c78; background:#222846; } .pick.on{ color: var(--good); border-color: rgba(127,184,143,0.6); background: rgba(127,184,143,0.14); }
+  .hero-acts{ display:flex; align-items:center; justify-content:center; gap:0.7rem; flex-wrap:wrap; margin-top:1.3rem; } .hero-acts .ag-btn{ min-height:46px; display:inline-flex; align-items:center; text-decoration:none; border-radius:10px; }
+  .hero-acts .watch{ min-width:9rem; } .stat{ font-family:'Fraunces', serif; font-style:italic; font-size:0.86rem; color: var(--text-dim); }
+
+  /* past questions: one row each */
+  .past{ position:relative; display:flex; gap:1rem; align-items:center; padding:1rem 0.2rem; border-top:1px solid var(--panel-line); }
+  .past .date{ width:3rem; flex-shrink:0; text-align:center; font-size:0.82rem; color: var(--text-dim); line-height:1.25; } .past .date b{ display:block; font-family:'Fraunces', serif; font-weight:400; font-size:1.45rem; color: var(--text); }
+  .past .mid{ flex:1; min-width:0; } .past .q{ font-family:'Fraunces', serif; font-weight:400; font-size:1.12rem; line-height:1.35; margin:0; }
+  .sting{ font-family:'Fraunces', serif; font-size:0.95rem; line-height:1.5; color:#a9b0c9; margin:0.25rem 0 0; } .sting b{ font-weight:400; font-style:italic; color: var(--thread); } .past .stat{ margin:0.2rem 0 0; }
+  a.open{ color:inherit; text-decoration:none; } a.open::after{ content:''; position:absolute; inset:0; border-radius:14px; }      /* the whole card opens the conversation */
+  @media (hover:hover) and (pointer:fine){ .past:hover .q, .hero .q a:hover{ color: var(--thread); } .ag-btn.watch:hover{ border-color: var(--thread); background: rgba(227,178,60,0.18); } .ag-btn.watch.primary:hover{ background: linear-gradient(#f5cd66, #e3b23c); } }
+
+  /* the "..." menu */
+  .dots{ position:relative; margin-left:auto; } .actions .dots{ margin-left:0; }
+  .dots-btn{ display:inline-flex; align-items:center; justify-content:center; gap:4px; width:44px; height:36px; border-radius:10px; border:1px solid transparent; background:none; cursor:pointer; } .actions .dots-btn{ height:44px; border-color: var(--panel-line); }
+  .dots-btn i{ width:4px; height:4px; border-radius:50%; background: var(--text-dim); } .dots-btn[aria-expanded="true"]{ background: var(--panel); }
+  .dots-menu{ position:absolute; right:0; top:calc(100% + 4px); z-index:15; min-width:12.5rem; padding:0.35rem; border-radius:12px; border:1px solid #434c78; background:#222846; box-shadow:0 12px 30px rgba(0,0,0,0.5); }
+  .dots .dots-menu button.vote, .dots .dots-menu button.ag-btn{ display:block; width:100%; min-height:44px; padding:0 0.8rem; margin:0; text-align:left; justify-content:flex-start; border:0; border-radius:8px; background:none; color: var(--text); font-size:0.95rem; opacity:1; } .dots-menu button.danger{ color: var(--bad); }
+  .dots-menu button:hover{ background: rgba(227,178,60,0.16); }
   .count{ font-family:'Fraunces', serif; font-style:italic; color: var(--text-dim); font-size:0.88rem; }
 
-  .card{ display:block; text-decoration:none; color:inherit; padding:1.1rem 1.2rem; margin-bottom:0.8rem; border-radius:14px;
-    border:1px solid var(--panel-line); background: rgba(22,26,46,0.75); transition: border-color .15s ease, transform .15s ease; }
-  @media (hover:hover) and (pointer:fine){ .card:hover{ border-color: var(--thread-dim); transform: translateY(-1px); } }
-  .card.qotd{ border-color: var(--thread-dim); background: linear-gradient(180deg, rgba(227,178,60,0.1), rgba(22,26,46,0.75)); }
-  .card .label{ font-family:'Fraunces', serif; letter-spacing:0.14em; text-transform:uppercase; font-size:0.68rem; color: var(--thread); margin:0 0 0.4rem; }
-  .card .q{ font-family:'Fraunces', serif; font-size:1.18rem; line-height:1.4; margin:0 0 0.75rem; }
-  .card .meta{ display:flex; align-items:center; gap:0.7rem; flex-wrap:wrap; }
+  .card{ position:relative; padding:1.2rem; margin-bottom:0.8rem; border-radius:14px; border:1px solid var(--panel-line); background: rgba(22,26,46,0.75); transition: border-color .15s ease; }
+  @media (hover:hover) and (pointer:fine){ .card:hover{ border-color: var(--thread-dim); } }
+  .card .label{ font-family:'Fraunces', serif; font-style:italic; font-size:0.86rem; color: var(--thread); margin:0 0 0.2rem; }
+  .card .q{ font-family:'Fraunces', serif; font-weight:400; font-size:1.25rem; line-height:1.35; margin:0 0 0.9rem; }
+  .hook{ display:grid; gap:0.8rem; margin-bottom:1rem; } .card .faces{ margin-bottom:1rem; }
+  .card .meta{ display:flex; align-items:center; gap:0.8rem; flex-wrap:wrap; } .card .watch, .card .who-link{ position:relative; z-index:2; }
   .faces{ display:flex; }
   .faces .ag-face{ margin-right:-7px; border-color: var(--panel); border-width:2px; width:32px; height:32px; }
   .faces .more{ margin-left:12px; font-size:0.8rem; color: var(--text-dim); align-self:center; }
-  .byline{ font-family:'Fraunces', serif; font-style:italic; font-size:0.86rem; color: var(--text-dim); margin-left:auto; }
+  .byline{ font-family:'Fraunces', serif; font-style:italic; font-size:0.88rem; color: var(--text-dim); }
 
   .empty, .note{ text-align:center; font-family:'Fraunces', serif; font-style:italic; color: var(--text-dim); padding:2.4rem 1rem; line-height:1.6; }
   .empty a, .note a{ color: var(--thread); }
@@ -47,7 +88,7 @@
   .convo-head .byline{ display:block; text-align:center; margin:0 0 1rem; }
   .convo-head .faces{ justify-content:center; margin-bottom:1.2rem; }
   .actions{ display:flex; gap:0.6rem; justify-content:center; flex-wrap:wrap; margin-bottom:1.8rem; }
-  .actions .ag-btn{ text-decoration:none; }
+  .actions .ag-btn:not(.danger){ text-decoration:none; min-height:44px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; }
   .line{ display:flex; gap:0.85rem; padding:0.9rem 0; border-bottom:1px solid rgba(38,44,72,0.6); }
   .line .ag-face{ width:44px; height:44px; }
   .line .who{ font-family:'Fraunces', serif; color: var(--thread); font-size:0.95rem; margin:0 0 0.25rem; }
@@ -70,9 +111,12 @@
     body{ padding: 3.6rem 0.8rem 3rem; }
     h1{ font-size: 2rem; }
     .convo-head .q{ font-size:1.45rem; }
-    .byline{ margin-left:0; width:100%; }
     .line .ag-face{ width:36px; height:36px; }
-    .filters select{ font-size:1rem; }
+    header{ margin:0.4rem 0 1.3rem; } header .eyebrow{ display:none; }
+    .hero{ padding:1.2rem 0.9rem 1.1rem; margin:0 -0.1rem; } .sides{ grid-template-columns:1fr; gap:0.6rem; } .side{ padding:0.9rem; gap:0.8rem; }
+    .hero-acts .ag-btn{ flex:1 1 8rem; justify-content:center; } .filters{ width:100%; } .filters select{ flex:1; min-width:0; max-width:none; font-size:1rem; min-height:44px; }
+    .past{ gap:0.7rem; } .past .date{ width:2.4rem; } .votes{ gap:0.4rem; } .vote{ min-height:36px; }
+    .actions .ag-btn{ flex:1 1 auto; padding-left:0.8rem; padding-right:0.8rem; } .actions .watch{ flex-basis:100%; }
   }
 
   /* votes on lines */
@@ -86,11 +130,8 @@
   .split{ flex:1; min-width:60px; max-width:140px; height:4px; border-radius:2px; background: rgba(224,138,122,0.5); overflow:hidden; }
   .split i{ display:block; height:100%; background: var(--good); }
   /* feed extras */
-  .sortsel{ margin-left:0.4rem; }
-  .card .stat{ font-family:'Fraunces', serif; font-style:italic; font-size:0.84rem; color: var(--thread); }
-  .card .from{ font-family:'Fraunces', serif; font-style:italic; font-size:0.84rem; color: var(--text-dim); margin:-0.45rem 0 0.6rem; }
+  .card .from{ font-family:'Fraunces', serif; font-style:italic; font-size:0.84rem; color: var(--text-dim); margin:-0.7rem 0 0.8rem; }
   a.who-link{ color: inherit; text-decoration: underline; text-decoration-color: var(--panel-line); text-underline-offset: 3px; }
-  .join-hint{ text-align:center; font-family:'Fraunces', serif; font-style:italic; color: var(--text-dim); font-size:0.88rem; margin:-1rem 0 1.6rem; }
   .continued{ text-align:center; margin:-0.6rem 0 1.4rem; font-family:'Fraunces', serif; font-style:italic; font-size:0.9rem; color: var(--text-dim); }
   .continued a{ color: var(--thread); }
   .branches{ margin-top:2rem; }
@@ -167,16 +208,22 @@
     <header>
       <span class="eyebrow">ΑΓΟΡΑ</span>
       <h1>The Agora</h1>
-      <p class="subhead">conversations people staged at the table and chose to share</p>
+      <p class="subhead">watch history’s philosophers argue, then pick a side</p>
     </header>
-    <div class="filters">
-      <span><select id="filterSel" aria-label="Filter by philosopher"><option value="">All philosophers</option></select>
-      <select id="sortSel" class="sortsel" aria-label="Sort"><option value="new">Newest</option><option value="votes">Most votes</option></select></span>
-      <span class="count" id="count"></span>
+    <div id="home">
+      <div id="qotd"></div>
+      <section id="peopleSec" hidden>
+        <div class="sec-head"><h2>From people’s tables</h2><a href="index.html" class="sec-link">Stage your own</a></div>
+        <div id="people"></div>
+        <button type="button" class="ag-btn more-btn" id="morePeople" hidden>Show more</button>
+      </section>
     </div>
-    <div id="qotd"></div>
+    <div class="sec-head" id="listHead"><h2 id="listTitle">Past questions</h2>
+      <div class="filters"><select id="filterSel" aria-label="Filter by philosopher"><option value="">All philosophers</option></select>
+      <select id="sortSel" aria-label="Sort"><option value="new">Newest</option><option value="votes">Most votes</option></select></div>
+    </div>
     <div id="feed"></div>
-    <button type="button" class="ag-btn more-btn" id="moreBtn" style="display:none;">Load more</button>
+    <button type="button" class="ag-btn more-btn" id="moreBtn" style="display:none;">Show more</button>
   </div>
 
   <div id="convoView" style="display:none;">
@@ -202,6 +249,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script src="agora-core.js"></script>
 <script src="thinkers-data.js"></script>
+<script src="agora-hook.js"></script>
 <script>
 // =====================================================================
 //  The Agora page. Three views on one page:
@@ -210,7 +258,7 @@
 //    agora.html?u=<id>     → a member's profile (their tables + fingerprint)
 // =====================================================================
 const A = window.agora;
-const PAGE = 20;                       // conversations loaded at a time
+const PAGE = 12;                       // conversations loaded at a time
 let offset = 0, filterName = '', sortBy = 'new', votedIds = null;
 const nickCache = {};                  // author id -> nickname
 
@@ -259,21 +307,50 @@ function facesRow(names, max){
   if(names.length > max) row.appendChild(A.el('span', 'more', '+' + (names.length - max)));
   return row;
 }
+const watchHref = c => 'index.html?agora=' + c.id + '&watch=1';
+function watchLink(c, cls){
+  const a = A.el('a', 'ag-btn watch' + (cls ? ' ' + cls : ''), 'Watch'); a.href = watchHref(c); a.title = 'Watch it play out at the 3D table. Free, no AI needed';
+  a.addEventListener('click', () => A.track('agora-watch-clicked', { from: cls || 'card' })); return a;
+}
+// the lines of many conversations at once, so each card can show its best exchange
+const linesOf = {};
+async function loadLines(ids){
+  const need = ids.filter(id => !(id in linesOf)); if(!need.length) return;
+  need.forEach(id => { linesOf[id] = []; });
+  for(let i = 0; i < need.length; i += 20){                     // in batches: the database sends at most 1,000 rows at a time
+    const { data } = await A.sb.from('lines').select('id,conversation_id,position,speaker,to_speaker,body').in('conversation_id', need.slice(i, i + 20)).order('position', { ascending: true });
+    (data || []).forEach(l => linesOf[l.conversation_id].push(l));
+  }
+}
+const hookOf = c => window.agoraHook ? window.agoraHook(linesOf[c.id] || []) : null;
+function quoteEl(side){
+  const q = A.el('div', 'hq'); q.appendChild(A.face(side.line.speaker));
+  const t = A.el('p'); t.append(A.el('b', null, side.line.speaker + ' '), '\u201c' + side.text + '\u201d'); q.appendChild(t); return q;
+}
+function statText(st, c){
+  const bits = []; st = st || {}; if(st.votes) bits.push(plural(st.votes, 'vote')); if(st.comments) bits.push(plural(st.comments, 'comment'));
+  const n = (linesOf[c.id] || []).length; if(!bits.length && n) bits.push(plural(n, 'line')); return bits.join(' \u00b7 ');
+}
+// a full card: the question, the sharpest exchange, and a way to watch it. Clicking anywhere else on it opens the conversation
 function card(c, label, votes){
-  const a = A.el('a', 'card' + (label ? ' qotd' : '')); a.href = 'agora.html?c=' + c.id;
-  if(label) a.appendChild(A.el('p', 'label', label));
-  a.appendChild(A.el('p', 'q', c.question));
-  if(c.continued_from) a.appendChild(A.el('p', 'from', 'a continued conversation'));
-  const meta = A.el('div', 'meta');
-  meta.appendChild(facesRow(c.seated || [], 8));
-  const st = votes || {}, bits = [];
-  if(st.votes) bits.push(plural(st.votes, 'vote'));
-  if(st.comments) bits.push(plural(st.comments, 'comment'));
-  if(bits.length) meta.appendChild(A.el('span', 'stat', bits.join(' \u00b7 ')));
-  const by = A.el('span', 'byline'); by.append('by ', authorEl(c), ' · ' + A.when(c.created_at));
-  meta.appendChild(by);
-  a.appendChild(meta);
-  return a;
+  const box = A.el('article', 'card');
+  if(label) box.appendChild(A.el('p', 'label', label));
+  const h = A.el('h3', 'q'), a = A.el('a', 'open', c.question); a.href = 'agora.html?c=' + c.id; h.appendChild(a); box.appendChild(h);
+  if(c.continued_from) box.appendChild(A.el('p', 'from', 'a continued conversation'));
+  const hook = hookOf(c);
+  if(hook){ const x = A.el('div', 'hook'); x.append(quoteEl(hook.a), quoteEl(hook.b)); box.appendChild(x); } else box.appendChild(facesRow(c.seated || [], 8));
+  const meta = A.el('div', 'meta'); meta.appendChild(watchLink(c));
+  const by = A.el('span', 'byline'); by.append('by ', authorEl(c), ' \u00b7 ' + A.when(c.created_at)); const st = statText(votes, c); if(st) by.append(' \u00b7 ' + st);
+  meta.appendChild(by); box.appendChild(meta); return box;
+}
+// one past Question of the Day: the date, the question, and the line that stings
+function pastRow(c, votes){
+  const box = A.el('article', 'past'), hook = hookOf(c), d = c.qotd_date ? new Date(c.qotd_date + 'T12:00:00') : new Date(c.created_at);
+  const date = A.el('div', 'date'); date.append(A.el('b', null, String(d.getDate())), d.toLocaleDateString(undefined, { month: 'short' })); box.appendChild(date);
+  const mid = A.el('div', 'mid'), h = A.el('h3', 'q'), a = A.el('a', 'open', c.question); a.href = 'agora.html?c=' + c.id; h.appendChild(a); mid.appendChild(h);
+  if(hook){ const p = A.el('p', 'sting'); p.append(A.el('b', null, hook.b.line.speaker + ' to ' + hook.a.line.speaker + ': '), '\u201c' + hook.b.text + '\u201d'); mid.appendChild(p); }
+  const st = votes && (votes.votes || votes.comments) ? statText(votes, c) : ''; if(st) mid.appendChild(A.el('p', 'stat', st));
+  const w = watchLink(c, 'round'); w.setAttribute('aria-label', 'Watch: ' + c.question); w.textContent = ''; box.append(mid, w); return box;
 }
 function show(view){
   ['feedView', 'convoView', 'profileView', 'adminView'].forEach(v => { document.getElementById(v).style.display = v === view ? 'block' : 'none'; });
@@ -286,16 +363,53 @@ const centralToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America
 async function loadQotd(){
   const { data } = await A.sb.from('conversations').select('*').eq('is_qotd', true).order('qotd_date', { ascending: false }).limit(1);
   const slot = document.getElementById('qotd'); slot.innerHTML = '';
-  pinnedId = null;
-  if(data && data[0]){
-    pinnedId = data[0].id;
-    const v = await voteCounts([data[0].id]);
-    slot.appendChild(card(data[0], data[0].qotd_date === centralToday() ? 'Question of the Day' : 'Latest Question of the Day', v[data[0].id]));
+  pinnedId = null; const c = data && data[0]; if(!c) return;
+  pinnedId = c.id; await loadLines([c.id]);
+  const hook = hookOf(c), st = (await voteCounts([c.id]))[c.id], box = A.el('article', 'hero');
+  box.appendChild(A.el('p', 'label', c.qotd_date === centralToday() ? 'Question of the Day' : 'Latest question'));
+  const h = A.el('h2', 'q'), a = A.el('a', null, c.question); a.href = 'agora.html?c=' + c.id; h.appendChild(a); box.appendChild(h);
+  if(hook){
+    await loadVotes([hook.a.line.id, hook.b.line.id]);
+    const wrap = A.el('div', 'sides'), paints = [];
+    [[hook.a, hook.b], [hook.b, hook.a]].forEach(([me, other]) => {
+      const s = A.el('div', 'side'); s.appendChild(quoteEl(me));
+      const b = A.el('button', 'ag-btn pick'); b.type = 'button'; s.appendChild(b);
+      const paint = () => { const v = lineVotes[me.line.id], o = lineVotes[other.line.id], on = v.mine === 'agree', total = v.agrees + o.agrees;
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.textContent = (on ? 'You side with ' : 'Side with ') + me.line.speaker + (total && (on || o.mine === 'agree') ? ' \u00b7 ' + Math.round(100 * v.agrees / total) + '%' : ''); };
+      paints.push(paint); paint();
+      b.onclick = async () => {
+        if(!A.requireSignIn('Sign in to pick a side. Votes are anonymous: people see the totals, never who voted.')) return;
+        const all = () => paints.forEach(p => p()), was = lineVotes[me.line.id].mine === 'agree';
+        const e1 = await castVote(me.line.id, 'agree', all);                                    // picking the same side again takes it back
+        const e2 = !e1 && !was && lineVotes[other.line.id].mine === 'agree' ? await castVote(other.line.id, 'agree', all) : null;      // you can only be on one side
+        if(e1 || e2) alertLine(s, e1 || e2); else A.track('agora-side-picked');
+      };
+      wrap.appendChild(s);
+    });
+    box.appendChild(A.el('p', 'ask', 'Whose side are you on?')); box.appendChild(wrap);
+    A.onChange(async () => { await loadMyVotes([hook.a.line.id, hook.b.line.id]); paints.forEach(p => p()); });
   }
+  const acts = A.el('div', 'hero-acts'); acts.appendChild(watchLink(c, 'primary'));
+  const read = A.el('a', 'ag-btn', 'Read all ' + plural((linesOf[c.id] || []).length, 'line')); read.href = 'agora.html?c=' + c.id; acts.appendChild(read);
+  if(st && (st.votes || st.comments)) acts.appendChild(A.el('span', 'stat', statText(st, c)));
+  box.appendChild(acts); slot.appendChild(box);
+}
+// conversations staged and published by real people
+let peopleShown = 0;
+async function loadPeople(){
+  const more = document.getElementById('morePeople'), N = peopleShown ? 10 : 3;
+  const { data } = await A.sb.from('conversations').select('*').eq('is_qotd', false).order('created_at', { ascending: false }).range(peopleShown, peopleShown + N);
+  const all = data || [], rows = all.slice(0, N); more.hidden = all.length <= N; if(!rows.length && !peopleShown) return;
+  document.getElementById('peopleSec').hidden = false; peopleShown += rows.length;
+  const [v] = await Promise.all([voteCounts(rows.map(c => c.id)), loadNicknames(rows.map(c => c.author)), loadLines(rows.map(c => c.id))]);
+  rows.forEach(c => document.getElementById('people').appendChild(card(c, null, v[c.id])));
 }
 async function loadFeed(reset){
   const feed = document.getElementById('feed'), more = document.getElementById('moreBtn');
   if(reset){ offset = 0; feed.innerHTML = ''; votedIds = null; }
+  // plain view: today's question, people's tables, then past questions. Filtering or sorting searches everything instead
+  const plain = !filterName && sortBy === 'new';
+  document.getElementById('home').hidden = !plain; document.getElementById('listTitle').textContent = plain ? 'Past questions' : filterName ? 'With ' + filterName : 'Most votes';
   let rows = [], hasMore = false;
   if(sortBy === 'votes'){
     // most-voted first: take the 200 most-voted conversations, then show them a page at a time
@@ -305,7 +419,7 @@ async function loadFeed(reset){
     }
     const slice = votedIds.slice(offset, offset + PAGE);
     if(slice.length){
-      let q = A.sb.from('conversations').select('*').in('id', slice.map(x => x[0]).filter(id => id !== pinnedId));
+      let q = A.sb.from('conversations').select('*').in('id', slice.map(x => x[0]));
       if(filterName) q = q.contains('seated', [filterName]);
       const { data, error } = await q;
       if(error){ feed.appendChild(A.el('p', 'note', A.plainError(error))); return; }
@@ -316,25 +430,23 @@ async function loadFeed(reset){
     offset += slice.length;
   } else {
     let q = A.sb.from('conversations').select('*').order('created_at', { ascending: false }).range(offset, offset + PAGE - 1);
-    if(pinnedId) q = q.neq('id', pinnedId);
+    if(plain){ q = q.eq('is_qotd', true); if(pinnedId) q = q.neq('id', pinnedId); }
     if(filterName) q = q.contains('seated', [filterName]);
     const { data, error } = await q;
     if(error){ feed.appendChild(A.el('p', 'note', A.plainError(error))); return; }
     rows = data || []; hasMore = rows.length === PAGE; offset += rows.length;
   }
-  await loadNicknames(rows.map(c => c.author));
-  const votes = await voteCounts(rows.map(c => c.id));
-  rows.forEach(c => feed.appendChild(card(c, null, votes[c.id])));
+  const [votes] = await Promise.all([voteCounts(rows.map(c => c.id)), loadNicknames(rows.map(c => c.author)), loadLines(rows.map(c => c.id))]);
+  rows.forEach(c => feed.appendChild(plain ? pastRow(c, votes[c.id]) : card(c, c.is_qotd ? 'Question of the Day' : null, votes[c.id])));
   more.style.display = hasMore ? 'block' : 'none';
-  const shown = feed.querySelectorAll('.card').length;
+  const shown = feed.children.length;
   if(reset && !shown){
     const e = A.el('div', 'empty');
     if(sortBy === 'votes' && !filterName) e.textContent = 'No votes yet. Open a conversation and agree or disagree with a line.';
     else if(filterName){ e.textContent = 'No published conversations with ' + filterName + (sortBy === 'votes' ? ' have votes yet.' : ' yet.'); }
-    else e.innerHTML = 'The Agora is quiet so far.<br><a href="index.html">Stage a conversation at the table</a> and publish it to be the first.';
+    else e.textContent = 'No past questions yet.';
     feed.appendChild(e);
   }
-  document.getElementById('count').textContent = shown ? (shown + (hasMore ? '+' : '') + ' conversation' + (shown === 1 ? '' : 's')) : '';
 }
 
 // ---------- votes on a conversation's lines ----------
@@ -351,6 +463,19 @@ async function loadMyVotes(lineIds){
   if(!A.user || !lineIds.length) return;
   const { data } = await A.sb.from('votes').select('line_id,kind').in('line_id', lineIds).eq('voter', A.user.id);
   (data || []).forEach(r => { if(lineVotes[r.line_id]) lineVotes[r.line_id].mine = r.kind; });
+}
+// vote on a line (or take the same vote back). Shows it right away, then saves. Returns a message if it couldn't be saved
+async function castVote(lineId, kind, paint){
+  const v = lineVotes[lineId], before = { ...v };
+  if(v.mine === kind){ v.mine = ''; v[kind + 's']--; }
+  else { if(v.mine) v[v.mine + 's']--; v.mine = kind; v[kind + 's']++; }
+  paint();
+  let r;
+  if(!v.mine) r = await A.sb.from('votes').delete().eq('line_id', lineId).eq('voter', A.user.id);
+  else if(before.mine) r = await A.sb.from('votes').update({ kind }).eq('line_id', lineId).eq('voter', A.user.id);
+  else r = await A.sb.from('votes').insert({ line_id: lineId, kind });
+  if(r.error){ Object.assign(v, before); paint(); return A.plainError(r.error); }
+  A.track('agora-vote', { kind: v.mine || 'removed' }); return null;
 }
 function voteRow(lineId){
   const row = A.el('div', 'votes'); row.dataset.line = lineId;
@@ -370,17 +495,7 @@ function voteRow(lineId){
   row.__paint = paint; paint();
   const cast = async kind => {
     if(!A.requireSignIn('Sign in to vote. Votes are anonymous: people see the totals, never who voted.')) return;
-    const v = lineVotes[lineId], before = { ...v };
-    // update the screen right away, then save
-    if(v.mine === kind){ v.mine = ''; v[kind + 's']--; }
-    else { if(v.mine) v[v.mine + 's']--; v.mine = kind; v[kind + 's']++; }
-    paint();
-    let r;
-    if(!v.mine) r = await A.sb.from('votes').delete().eq('line_id', lineId).eq('voter', A.user.id);
-    else if(before.mine) r = await A.sb.from('votes').update({ kind }).eq('line_id', lineId).eq('voter', A.user.id);
-    else r = await A.sb.from('votes').insert({ line_id: lineId, kind });
-    if(r.error){ Object.assign(v, before); paint(); alertLine(row, A.plainError(r.error)); return; }
-    A.track('agora-vote', { kind: v.mine || 'removed' });
+    const problem = await castVote(lineId, kind, paint); if(problem) alertLine(row, problem);
   };
   agree.onclick = () => cast('agree'); disagree.onclick = () => cast('disagree');
   return row;
@@ -431,18 +546,17 @@ async function showConversation(id){
 
   // actions: join it at the 3D table, copy the link, delete (author or admin)
   const actions = A.el('div', 'actions');
-  const seat = A.el('a', 'ag-btn primary', 'Join this table'); seat.href = 'index.html?agora=' + conv.id;
+  const seat = A.el('a', 'ag-btn', 'Join this table'); seat.title = 'Keep it going or add your own voice at the 3D table, with your own AI'; seat.href = 'index.html?agora=' + conv.id;
   seat.addEventListener('click', () => A.track('agora-join-clicked'));
   const copy = A.el('button', 'ag-btn', 'Copy link'); copy.type = 'button';
   copy.onclick = async () => { try { await navigator.clipboard.writeText(location.href); copy.textContent = 'Link copied'; } catch(e){ copy.textContent = 'Copy the address bar'; } setTimeout(() => copy.textContent = 'Copy link', 2000); A.track('agora-link-copied'); };
-  actions.append(seat, copy);
+  const dots = dotsMenu('More options'); actions.append(watchLink(conv, 'primary'), seat, copy);
   const rep = A.el('button', 'ag-btn', 'Report'); rep.type = 'button';
   rep.onclick = () => openReport('conversation', conv.id);
-  actions.appendChild(rep);
+  dots.add(rep);
   const del = A.el('button', 'ag-btn danger', 'Delete'); del.type = 'button'; del.style.display = 'none';
-  actions.appendChild(del);
+  dots.add(del); actions.appendChild(dots);
   head.appendChild(actions);
-  head.appendChild(A.el('p', 'join-hint', 'Join in at the 3D table: keep the conversation going or add your own voice, with your own AI.'));
   const confirmBox = A.el('div', 'delete-confirm');
   confirmBox.appendChild(A.el('div', null, 'Delete this conversation from the Agora for good?'));
   const yes = A.el('button', 'ag-btn danger', 'Yes, delete'); yes.type = 'button';
@@ -473,15 +587,17 @@ async function showConversation(id){
     col.appendChild(A.el('p', 'body', line.body));
     if(line.speaker !== 'You' && line.source){ const t = sourceTag(line.speaker, line.source); if(t) col.appendChild(t); }
     if(line.speaker !== 'You'){
-      const vr = voteRow(line.id); col.appendChild(vr);
+      const vr = voteRow(line.id); let fixBtn = null; col.appendChild(vr);
       if(A.PHILOSOPHERS.includes(line.speaker)){
         const fix = A.el('button', 'vote fix', 'Misrepresents them?'); fix.type = 'button';
         fix.title = 'Tell us if this isn\u2019t something ' + line.speaker + ' would hold';
         fix.onclick = () => A.openCorrection(line.speaker, { id: line.id, body: line.body });
-        vr.appendChild(fix);
+        fixBtn = fix;
       }
+      // Agree and Disagree stay in view, and so does the comment count once there are comments. The rest is behind the dots
       const thread = threadBox(line.id); col.appendChild(thread);
-      vr.appendChild(threadToggle(line.id, thread));
+      const more = dotsMenu('More for this line'), talk = A.el('button', 'vote', 'Comment'), toggle = threadToggle(line.id, thread); talk.type = 'button'; talk.onclick = () => toggle.click();
+      more.add(talk); if(fixBtn) more.add(fixBtn); vr.append(toggle, more);
     }
     row.appendChild(col); body.appendChild(row);
     checks.filter(x => x.after_position === line.position).forEach(x => body.appendChild(checkpointCard(x, checks.indexOf(x) + 1)));
@@ -499,7 +615,7 @@ async function showConversation(id){
   if((branches.data || []).length){
     const sec = A.el('div', 'branches');
     sec.appendChild(A.el('p', 'section-t', 'Continued at other tables'));
-    const v = await voteCounts(branches.data.map(b => b.id));
+    const [v] = await Promise.all([voteCounts(branches.data.map(b => b.id)), loadLines(branches.data.map(b => b.id))]);
     branches.data.forEach(b => sec.appendChild(card(b, null, v[b.id])));
     body.appendChild(sec);
   }
@@ -514,6 +630,15 @@ async function showConversation(id){
   };
   onAuth(); A.onChange(onAuth);
 }
+// a small "..." button that opens a short list of less-used buttons
+function dotsMenu(label){
+  const w = A.el('span', 'dots'), b = A.el('button', 'dots-btn'), m = A.el('div', 'dots-menu'); b.type = 'button'; b.setAttribute('aria-label', label); b.setAttribute('aria-expanded', 'false'); b.append(A.el('i'), A.el('i'), A.el('i')); m.hidden = true; w.append(b, m);
+  w.shut = () => { m.hidden = true; b.setAttribute('aria-expanded', 'false'); };
+  b.onclick = () => { const on = m.hidden; document.querySelectorAll('.dots').forEach(x => x.shut()); m.hidden = !on; b.setAttribute('aria-expanded', String(on)); };
+  m.addEventListener('click', w.shut); w.add = x => m.appendChild(x); return w;
+}
+document.addEventListener('pointerdown', e => { if(!e.target.closest('.dots')) document.querySelectorAll('.dots').forEach(x => x.shut()); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') document.querySelectorAll('.dots').forEach(x => x.shut()); });
 function checkpointCard(x, n){
   const box = A.el('div', 'checkpoint');
   box.appendChild(A.el('p', 't', n > 1 ? 'Where the table stood · checkpoint ' + n : 'Where the table stood'));
@@ -580,7 +705,7 @@ async function showProfile(uid){
   box.appendChild(A.el('p', 'section-t', 'Published tables'));
   const list = convs.data || [];
   if(!list.length) box.appendChild(A.el('p', 'note', 'Nothing published yet.'));
-  const v = await voteCounts(list.map(c => c.id));
+  const [v] = await Promise.all([voteCounts(list.map(c => c.id)), loadLines(list.map(c => c.id))]);
   list.forEach(c => box.appendChild(card(c, null, v[c.id])));
 }
 
@@ -612,9 +737,9 @@ const commentsFor = lineId => CM.all.filter(c => (c.line_id || null) === (lineId
 // the "3 comments" button that opens a line's thread
 function threadToggle(lineId, box){
   const b = A.el('button', 'vote cm-toggle'); b.type = 'button';
-  const paint = () => { const n = commentsFor(lineId).filter(c => !c.is_hidden).length; b.textContent = n ? plural(n, 'comment') : 'Comment'; };
+  const paint = () => { const n = commentsFor(lineId).filter(c => !c.is_hidden).length; b.textContent = n ? plural(n, 'comment') : 'Comment'; b.hidden = !n && !box.classList.contains('open'); };
   b.__paint = paint; paint(); box.__toggle = b;
-  b.onclick = () => { box.classList.toggle('open'); if(box.classList.contains('open')){ renderThread(box); A.track('agora-thread-opened'); } };
+  b.onclick = () => { box.classList.toggle('open'); paint(); if(box.classList.contains('open')){ renderThread(box); A.track('agora-thread-opened'); } };
   return b;
 }
 function threadBox(lineId){ const box = A.el('div', 'thread'); box.__line = lineId; return box; }
@@ -880,6 +1005,7 @@ A.PHILOSOPHERS.slice().sort().forEach(n => { const o = document.createElement('o
 sel.addEventListener('change', () => { filterName = sel.value; A.track('agora-filter', { name: filterName || 'all' }); loadFeed(true); });
 sortSel.addEventListener('change', () => { sortBy = sortSel.value; A.track('agora-sort', { by: sortBy }); loadFeed(true); });
 document.getElementById('moreBtn').addEventListener('click', () => loadFeed(false));
+document.getElementById('morePeople').addEventListener('click', loadPeople);
 
 if(A.offline){
   document.getElementById('feed').appendChild(A.el('p', 'note', 'The Agora couldn’t load. Check your connection and refresh.'));
@@ -888,7 +1014,7 @@ if(A.offline){
   if(params.get('admin')) showAdmin();
   else if(params.get('c')) showConversation(params.get('c'));
   else if(params.get('u')) showProfile(params.get('u'));
-  else { A.track('agora-viewed'); loadQotd().then(() => loadFeed(true)); }
+  else { A.track('agora-viewed'); loadPeople(); loadQotd().then(() => loadFeed(true)); }
 }
 </script>
 </body>
