@@ -7087,6 +7087,13 @@ const CONTROL_SEAT = { name:"+", open:true, empty:"tap to choose who joins the t
 // default table when the page first loads
 const DEFAULT_NAMES = ["Heraclitus","Nietzsche","Socrates","Camus","Lao Tzu","Diogenes","Alan Watts","de Beauvoir"];
 let selectedNames = DEFAULT_NAMES.slice();
+// remember who you seated, in this browser. Only your own picks count: opening a shared or past conversation doesn't change your table
+const TABLE_KEY = 'symposium-table';
+function rememberTable(){ if(selectedNames.length < 2) return; try { localStorage.setItem(TABLE_KEY, JSON.stringify(selectedNames)); } catch(e){} }
+try {
+  const saved = JSON.parse(localStorage.getItem(TABLE_KEY) || '[]'), known = saved.filter((n, i) => ALL_SEATS.some(s => s.name === n) && saved.indexOf(n) === i);
+  if(known.length >= 2) selectedNames = known;
+} catch(e){}
 
 // how the picker groups the roster — organizational, not academic rigor
 const PICKER_GROUPS = [
@@ -9773,6 +9780,7 @@ function toggleGroup(group){
   }
   rebuildSeats();
   renderPickerChips();
+  rememberTable();
 }
 
 function toggleSeat(name){
@@ -9784,6 +9792,7 @@ function toggleSeat(name){
   }
   rebuildSeats();
   renderPickerChips();
+  rememberTable();
 }
 
 let pickerOpenedAt = 0;
@@ -9819,18 +9828,21 @@ document.getElementById('pickerClear').addEventListener('click', (e) => {
   selectedNames = [];
   rebuildSeats();
   renderPickerChips();
+  rememberTable();
 });
 document.getElementById('pickerSelectAll').addEventListener('click', (e) => {
   e.preventDefault();
   selectedNames = ALL_SEATS.map(s => s.name);
   rebuildSeats();
   renderPickerChips();
+  rememberTable();
 });
 document.getElementById('pickerReset').addEventListener('click', (e) => {
   e.preventDefault();
   selectedNames = DEFAULT_NAMES.slice();
   rebuildSeats();
   renderPickerChips();
+  rememberTable();
 });
 document.getElementById('pickerRandom').addEventListener('click', (e) => {
   e.preventDefault();
@@ -9844,6 +9856,7 @@ document.getElementById('pickerRandom').addEventListener('click', (e) => {
   selectedNames = pool.slice(0, count);
   rebuildSeats();
   renderPickerChips();
+  rememberTable();
 });
 document.getElementById('pickerDuel').addEventListener('click', (e) => {
   e.preventDefault();
@@ -9855,6 +9868,7 @@ document.getElementById('pickerDuel').addEventListener('click', (e) => {
   selectedNames = pool.slice(0, 2); // a focused head-to-head instead of a full table
   rebuildSeats();
   renderPickerChips();
+  rememberTable();
 });
 
 let renderGen = 0;
