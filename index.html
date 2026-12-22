@@ -10005,7 +10005,7 @@ const pace = {
       if(this.rush || gone()) return;
       const k = ends.indexOf(end), voiced = reader.busy(k);
       while(reader.busy(k) && !this.rush && !gone()) await sleep(60);                                  // reading aloud: the words wait for the voice
-      await this.wait(voiced ? 350 : end < text.length ? PIECE_PAUSE : LINE_PAUSE, gone);
+      await this.wait(voiced ? (end < text.length ? 150 : 900) : end < text.length ? PIECE_PAUSE : LINE_PAUSE, gone);
     }
   },
   setSpeed(v){ this.speed = [1, 2, 3].includes(v) ? v : 1; try { localStorage.setItem(SPEED_KEY, this.speed); } catch(e){} },
@@ -10964,6 +10964,9 @@ function nameHash(name){
 // ---------- reading aloud, with the voice built into the visitor's phone or computer ----------
 // Phones only allow a voice if it first speaks at the moment you tap something, so turning it on says a few words right away.
 // Lines are read one piece at a time (the same pieces the captions use), so pausing works on every phone and long lines don't get cut off.
+const VOICE_RATE = 0.8;                  // how fast the voice reads at speed 1x (1 = the device's normal speed). Lower is slower
+const VOICE_SPEEDUP = { 1: 1, 2: 1.2, 3: 1.4 };   // the speed button. Kept gentle, because phones exaggerate anything above normal
+const BREATH = 280;                      // a short breath between pieces of a line, in thousandths of a second
 const reader = {
   parts: [], i: 0, turn: 0, live: null, timer: 0, cancelled: 0,
   able(){ return !!(window.speechSynthesis && window.SpeechSynthesisUtterance); },
@@ -10976,12 +10979,12 @@ const reader = {
     const text = this.parts[this.i], h = nameHash(this.name), u = this.live = new SpeechSynthesisUtterance(text);      // kept in this.live so the browser doesn't throw it away mid-sentence
     u.lang = 'en-US'; u.volume = 1;
     u.pitch = 0.75 + (h % 100) / 100 * 0.9;                                                                          // each philosopher always gets the same pitch and pace
-    u.rate = (0.92 + (h % 37) / 37 * 0.3) * (1 + (pace.speed - 1) * 0.35);                                           // the speed button speeds the voice up too, but keeps it understandable
-    let started = false; const on = () => { if(turn !== this.turn) return; this.i++; this.next(); };
+    u.rate = (VOICE_RATE + (h % 37) / 37 * 0.08) * VOICE_SPEEDUP[pace.speed];                                         // a slight difference between philosophers
+    let started = false; const on = () => { if(turn !== this.turn) return; this.i++; clearTimeout(this.timer); if(this.i < this.parts.length) this.timer = setTimeout(() => { if(turn === this.turn) this.next(); }, BREATH / pace.speed); };
     u.onstart = () => { started = true; }; u.onend = on;
     u.onerror = e => { if(turn === this.turn && e && e.error === 'not-allowed'){ this.stop(); toolNote('Your phone blocked the voice. Tap the A icon off and on again'); } else on(); };
     setTimeout(() => { if(turn === this.turn) speechSynthesis.speak(u); }, Date.now() - this.cancelled < 150 ? 120 : 0);     // some phones drop a line that comes right after a stop
-    this.timer = setTimeout(() => { if(turn !== this.turn) return; if(started) on(); else { this.stop(); toolNote('No voice came out. This browser may not have one'); } }, 5000 + text.length * 130);   // never let a silent voice hold up the table
+    this.timer = setTimeout(() => { if(turn !== this.turn) return; if(started) on(); else { this.stop(); toolNote('No voice came out. This browser may not have one'); } }, 5000 + text.length * 190);   // never let a silent voice hold up the table
   },
   quiet(){ this.turn++; clearTimeout(this.timer); if(this.able()){ if(speechSynthesis.speaking || speechSynthesis.pending) this.cancelled = Date.now(); speechSynthesis.cancel(); } },
   stop(){ this.quiet(); this.parts = []; this.i = 0; },
