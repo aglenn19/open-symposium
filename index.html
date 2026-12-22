@@ -380,37 +380,23 @@
     font-family:'Fraunces', serif;
     font-style: italic;
     font-weight: 500;
-    color: var(--thread);
-    font-size:0.92rem;
+    color: #1a130c;
+    font-size:1rem;
     text-decoration:none;
+    cursor: pointer;
     margin-top: 1rem;
-    padding: 0.6rem 1.2rem 0.6rem 0.7rem;
-    border-radius: 999px;
-    border: 1px solid var(--thread-dim);
-    background: rgba(227,178,60,0.09);
+    min-height: 46px;
+    padding: 0.6rem 1.3rem;
+    border-radius: 10px;
+    border: 1px solid #f0c65c;
+    background: linear-gradient(#ecc052, #d9a632);
+    box-shadow: 0 3px 0 #8a6a22, 0 8px 18px rgba(0,0,0,0.35);
     transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
   }
-  .edit-table-link .link-icon{
-    width: 20px;
-    height: 20px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    border: 1.5px dashed var(--thread);
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    font-style: normal;
-    font-size: 0.85rem;
-    line-height:1;
-    color: var(--thread);
-    animation: pulseRing 2.6s ease-in-out infinite;
-  }
-  .edit-table-link .link-icon{ transition: transform 0.25s ease; }
-  .edit-table-link.open .link-icon{ transform: rotate(45deg); animation: none; }
-  @keyframes pulseRing{
-    0%, 100% { box-shadow: 0 0 0 0 rgba(227,178,60,0.35); }
-    50% { box-shadow: 0 0 0 4px rgba(227,178,60,0); }
-  }
+  .edit-table-link:active{ transform: translateY(3px); box-shadow: 0 0 0 #8a6a22, 0 3px 8px rgba(0,0,0,0.35); }
+  .edit-table-link:focus-visible, .picker-action:focus-visible, .picker-done:focus-visible, .chip:focus-visible{ outline: 2px solid #ece8dc; outline-offset: 2px; }
+  .edit-table-link .link-icon{ width: 9px; height: 9px; flex-shrink: 0; margin: -4px 2px 0 0.15rem; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg); transition: transform 0.25s ease, margin 0.25s ease; }
+  .edit-table-link.open .link-icon{ transform: rotate(-135deg); margin-top: 5px; }
 
   .picker-panel{
     display:none;
@@ -431,10 +417,15 @@
     align-items:center;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin-bottom: 1.1rem;
-    padding-bottom: 0.8rem;
+    margin: -1.2rem -1.3rem 1.1rem;          /* spans the panel, and stays pinned to the top while you scroll the list */
+    padding: 0.9rem 1.3rem 0.8rem;
     border-bottom: 1px solid var(--panel-line);
+    border-radius: 14px 14px 0 0;
+    background: var(--panel);
+    position: sticky; top: 0; z-index: 6;
   }
+  .picker-count.short{ color: var(--thread); }
+  .picker-done{ font-family:'Fraunces', serif; font-style:italic; font-weight:600; font-size:0.86rem; padding:0.4rem 1.15rem; border-radius:999px; border:1px solid var(--thread); background:var(--thread); color:#1a130c; cursor:pointer; }
   .picker-count{
     font-family:'Fraunces', serif;
     font-style: italic;
@@ -854,6 +845,8 @@
     .detail{ padding: 1.2rem 1.1rem; }
     .provider-grid{ grid-template-columns: 1fr 1fr; }
     .picker-panel{ padding: 1rem; }
+    .picker-header{ margin: -1rem -1rem 1rem; padding: 0.8rem 1rem 0.7rem; }
+    .picker-actions{ gap: 0.4rem; } .picker-header .picker-action{ padding: 0.5rem 0.7rem; } .picker-done{ padding: 0.5rem 1rem; }
     .lean-name{ width: 5.5rem; }
   }
   @media (prefers-reduced-motion: reduce){
@@ -893,12 +886,8 @@
     .reset-link:hover{ text-decoration:underline; }
     .suggested-chip:hover{ border-color: var(--thread-dim); color: var(--text); transform: translateY(-1px); }
     .history-entry:hover{ border-left-color: var(--thread); background: rgba(227,178,60,0.06); }
-    .edit-table-link:hover{
-    background: rgba(227,178,60,0.18);
-    border-color: var(--thread);
-    transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(227,178,60,0.16);
-  }
+    .edit-table-link:hover{ background: linear-gradient(#f5cd66, #e3b23c); }
+    .picker-done:hover{ background: #f0c65c; }
     .picker-action:hover{
     background: rgba(227,178,60,0.18);
     border-color: var(--thread);
@@ -960,7 +949,7 @@
   <a id="qotdBanner" class="qotd-banner" style="display:none;"></a>
 </header>
 
-<a href="#" id="editTableLink" class="edit-table-link"><span class="link-icon">+</span>Choose who's at the table</a>
+<button type="button" id="editTableLink" class="edit-table-link" aria-expanded="false" aria-controls="pickerPanel">Choose who's at the table<span class="link-icon" aria-hidden="true"></span></button>
 
 <div id="pickerPanel" class="picker-panel">
   <div class="picker-header">
@@ -970,6 +959,8 @@
       <a href="#" id="pickerRandom" class="picker-action">Random</a>
       <a href="#" id="pickerDuel" class="picker-action">Duel</a>
       <a href="#" id="pickerSelectAll" class="picker-action">Everyone</a>
+      <a href="#" id="pickerClear" class="picker-action">Clear all</a>
+      <button type="button" id="pickerDone" class="picker-done">Done</button>
     </div>
   </div>
   <div id="pickerChips" class="picker-chips"></div>
@@ -9702,18 +9693,16 @@ function renderPickerChips(){
     container.appendChild(section);
   });
 
-  document.getElementById('pickerCount').textContent = selectedNames.length + ' of ' + ALL_SEATS.length + ' seated';
+  // you can empty the table while choosing; asking a question still needs at least two
+  const count = document.getElementById('pickerCount'), n = selectedNames.length;
+  count.textContent = n >= 2 ? n + ' of ' + ALL_SEATS.length + ' seated' : n ? '1 seated. Pick at least one more' : 'Empty table. Pick at least two';
+  count.classList.toggle('short', n < 2);
 }
 
 function toggleGroup(group){
   const allSelected = group.names.every(n => selectedNames.includes(n));
   if(allSelected){
-    const remaining = selectedNames.filter(n => !group.names.includes(n));
-    if(remaining.length < 2){
-      document.getElementById('pickerCount').textContent = 'keep at least two seated';
-      return;
-    }
-    selectedNames = remaining;
+    selectedNames = selectedNames.filter(n => !group.names.includes(n));
   } else {
     group.names.forEach(n => { if(!selectedNames.includes(n)) selectedNames.push(n); });
   }
@@ -9724,10 +9713,6 @@ function toggleGroup(group){
 function toggleSeat(name){
   const idx = selectedNames.indexOf(name);
   if(idx >= 0){
-    if(selectedNames.length <= 2){
-      document.getElementById('pickerCount').textContent = 'keep at least two seated';
-      return;
-    }
     selectedNames.splice(idx,1);
   } else {
     selectedNames.push(name);
@@ -9736,20 +9721,39 @@ function toggleSeat(name){
   renderPickerChips();
 }
 
+let pickerOpenedAt = 0;
+function pickerIsOpen(){ return document.getElementById('pickerPanel').classList.contains('show'); }
 function openPicker(){
-  document.getElementById('pickerPanel').classList.add('show');
-  document.getElementById('editTableLink').classList.add('open');
+  const panel = document.getElementById('pickerPanel'), btn = document.getElementById('editTableLink');
+  panel.classList.add('show'); btn.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
+  pickerOpenedAt = Date.now();
   renderPickerChips();
+  if(btn.getBoundingClientRect().top < 0) btn.scrollIntoView({ block:'start', behavior: REDUCED_MOTION ? 'auto' : 'smooth' });   // opened from the empty chair further down the page
 }
-function closePicker(){
+// keep = something on the page that shouldn't jump when the tall panel above it disappears
+function closePicker(keep){
+  if(!pickerIsOpen()) return;
+  const btn = document.getElementById('editTableLink'), before = keep ? keep.getBoundingClientRect().top : 0;
   document.getElementById('pickerPanel').classList.remove('show');
-  document.getElementById('editTableLink').classList.remove('open');
+  btn.classList.remove('open'); btn.setAttribute('aria-expanded', 'false');
+  if(keep) window.scrollBy(0, keep.getBoundingClientRect().top - before);
+  else if(btn.getBoundingClientRect().top < 0) btn.scrollIntoView({ block:'start' });   // you had scrolled down the list: land back at the button, with the table below
 }
 
-// "Choose who's at the table" opens the list, and clicking it again closes it
-document.getElementById('editTableLink').addEventListener('click', (e) => {
+// ways to close the list: the button again, Done, Esc, or a click anywhere else on the page
+document.getElementById('editTableLink').addEventListener('click', () => { if(pickerIsOpen()) closePicker(); else openPicker(); });
+document.getElementById('pickerDone').addEventListener('click', () => closePicker());
+document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closePicker(); });
+document.addEventListener('click', (e) => {
+  if(!pickerIsOpen() || Date.now() - pickerOpenedAt < 400) return;            // the same tap that opened it doesn't close it
+  if(e.target.closest('#pickerPanel, #editTableLink')) return;
+  closePicker(e.target);
+}, true);
+document.getElementById('pickerClear').addEventListener('click', (e) => {
   e.preventDefault();
-  if(document.getElementById('pickerPanel').classList.contains('show')) closePicker(); else openPicker();
+  selectedNames = [];
+  rebuildSeats();
+  renderPickerChips();
 });
 document.getElementById('pickerSelectAll').addEventListener('click', (e) => {
   e.preventDefault();
@@ -10441,9 +10445,11 @@ async function handleAskSubmit(){
   const status = document.getElementById('askStatus');
   if(activeCount < 2){
     status.textContent = "Pick at least two philosophers first";
+    openPicker();
     return;
   }
 
+  closePicker();
   const btn = document.getElementById('askBtn');
   const stopBtn = document.getElementById('stopBtn');
   btn.disabled = true; btn.textContent = 'thinking…';
