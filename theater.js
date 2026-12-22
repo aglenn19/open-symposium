@@ -108,12 +108,29 @@ const stage = {
   trouble(){ if(!this.ready) return; this.live = false; this.leave(); if(!fullTranscript.length) this.clear(); },      // the AI failed: step aside so the message can be read
 
   // act out the conversation that's in the transcript, at reading speed, without calling the AI
-  async play(){
-    if(!this.ready || !fullTranscript.length || this.live) return; pace.fresh(); const turns = fullTranscript.slice(); this.enter(); this.reveal();
+  // voice (optional): a recording of the same conversation. Then the voice sets the pace, and the table follows it
+  async play(voice){
+    if(!this.ready || !fullTranscript.length || this.live) return; if(voice && voice.marks) return this.listen(voice); pace.fresh(); const turns = fullTranscript.slice(); this.enter(); this.reveal();
     this.ask(currentQuestion || ''); const me = this.playing, gone = () => me !== this.playing || !this.open;
     this.acting = true; this.buttons(); await pace.wait(3600, gone);
     for(const [i, t] of turns.entries()){ if(gone()) break; if(!this.entry(t.name)) continue; this.speak(t, true); this.mark(i); await pace.wait(450, gone); await pace.talk(String(t.line), n => this.typed(n), gone); }
     if(me !== this.playing) return; this.acting = false; this.mark(-1); if(!this.open){ this.memory(turns); return; } this.live = false; this.finish();
+  },
+
+  async listen(v){
+    const a = v.audio, L = v.marks.lines, turns = fullTranscript.slice(); if(turns.length !== L.length) return this.play();      // someone has added to it since: replay it without the voice
+    pace.fresh(); a.currentTime = 0; a.playbackRate = 1; wantsSound();
+    try { await a.play(); } catch(e){ if(e.name === 'NotAllowedError'){ this.offerListen(v); return; } toolNote('The recording didn\u2019t load'); return this.play(); }      // phones only start sound after a tap
+    const was = pace.speed; pace.speed = 1; this.voice = v; const music = () => typeof tableSound !== 'undefined' && tableSound; if(music()) music().duck(true);      // always start at normal speed, whatever was picked for reading
+    this.enter(); this.reveal(); this.ask(currentQuestion || ''); const me = this.playing, gone = () => me !== this.playing || !this.open || !!a.error; this.acting = true; this.buttons();
+    const until = async (t, each) => { while(!gone() && !a.ended && a.currentTime < t){ if(pace.paused !== a.paused && !a.ended) pace.paused ? a.pause() : a.play().catch(() => {}); if(a.playbackRate !== pace.speed) a.playbackRate = pace.speed; if(each) each(a.currentTime); await sleep(40); } };
+    for(const [i, t] of turns.entries()){ await until(L[i].start - .25); if(gone()) break; if(!this.entry(t.name)) continue; this.speak(t, true); this.mark(i); await until(L[i].end, s => this.typed(TableVoice.letters(L[i], s))); if(!gone()) this.typed(L[i].n); }
+    await until(L[L.length - 1].end + .8); a.pause(); pace.speed = was; pace.paused = false; this.voice = null; if(music()) music().duck(false);
+    if(me !== this.playing){ this.buttons(); return; } this.acting = false; this.mark(-1); if(!this.open){ this.memory(turns); return; } this.live = false; this.finish();
+  },
+  offerListen(v){                                                                               // one big button over the table
+    if(this.el.tap) this.el.tap.remove(); const b = this.el.tap = document.createElement('button'); b.type = 'button'; b.className = 'th-tap'; b.textContent = 'Tap to listen';
+    b.addEventListener('click', e => { e.stopPropagation(); b.remove(); this.el.tap = null; this.listen(v); }); this.box.appendChild(b); this.reveal();
   },
 
   /* ---------- the captions, the buttons and full screen ---------- */
@@ -124,7 +141,7 @@ const stage = {
     const btn = (text, fn, cls, parent) => { const b = add('button', cls, text, parent || acts); b.type = 'button'; b.addEventListener('click', e => { e.stopPropagation(); fn(); }); return b; };
     this.el = { line, who, said, bar, acts, full: document.getElementById('theaterBtn'),
       hold: btn('', () => { pace.hold(!pace.paused); this.buttons(); }, 'tool-btn pb hold', bar),
-      speed: btn('', () => { pace.setSpeed(pace.speed % 3 + 1); this.buttons(); }, 'tool-btn pb speed', bar),
+      speed: btn('', () => { if(this.voice) pace.speed = { 1:1.25, 1.25:1.5, 1.5:1 }[pace.speed] || 1; else pace.setSpeed(pace.speed % 3 + 1); this.buttons(); }, 'tool-btn pb speed', bar),
       skip: btn('', () => { if(this.acting) this.skip(); else { pace.skip(); this.caption('Skipping to the end', '', 'The rest will appear as soon as it is written.', 'var(--thread)', true); this.line = null; } this.buttons(); }, 'tool-btn pb skip', bar),
       // these only show in full screen, where the page's own buttons are covered
       stop: btn('Stop', () => document.getElementById('stopBtn').click()),
@@ -139,6 +156,7 @@ const stage = {
     document.addEventListener('keydown', e => { if(e.key === 'Escape') this.shrink(); });
     const t = document.getElementById('theaterBtn'); if(t){ t.style.display = ''; t.addEventListener('click', e => { e.preventDefault(); this.big ? this.shrink() : this.expand(); }); }
     const p = document.getElementById('playLink'); if(p) p.addEventListener('click', e => { e.preventDefault(); this.play(); });
+    { const x = document.getElementById('listenLink'); if(x) x.addEventListener('click', e => { e.preventDefault(); if(this.recording) this.play(this.recording); }); }
     new ResizeObserver(() => onResize()).observe(wrapEl); this.buttons();
     if(typeof invited !== 'undefined' && invited && selectedNames.includes(invited)) toolNote(invited + ' has a seat at your table');
   },
@@ -181,6 +199,7 @@ const stage = {
     const on = this.live && !pace.rush; e.hold.hidden = e.speed.hidden = e.skip.hidden = !on; e.hold.title = pace.paused ? 'Resume' : 'Pause'; e.hold.setAttribute('aria-label', e.hold.title); e.skip.title = 'Skip to the end'; e.skip.setAttribute('aria-label', e.skip.title); e.speed.title = 'Speed'; e.hold.classList.toggle('main', pace.paused); e.hold.dataset.label = pace.paused ? 'Play' : 'Pause'; e.speed.dataset.label = pace.speed + 'x speed'; e.skip.dataset.label = 'Skip'; e.hold.classList.toggle('on', pace.paused); e.speed.setAttribute('aria-label', 'Speed: ' + pace.speed + 'x'); e.stop.hidden = !this.live || this.acting; e.keep.hidden = !(done && vis('continueLink')); e.voice.hidden = !(done && vis('chimeInRow')); e.again.hidden = !(done && fullTranscript.length > 1);
     e.save.hidden = !(done && fullTranscript.length > 1 && typeof agoraCover === 'function');
     if(e.full){ e.full.dataset.label = this.big ? 'Exit' : 'Full screen'; e.full.title = this.big ? 'Exit full screen' : 'Full screen'; e.full.setAttribute('aria-label', e.full.title); }
+    { const x = document.getElementById('listenLink'); if(x) x.style.display = done && this.recording && this.recording.marks.lines.length === fullTranscript.length ? 'inline-flex' : 'none'; }
     const p = document.getElementById('playLink'); if(p) p.style.display = done && fullTranscript.filter(t => this.entry(t.name)).length > 1 ? 'inline-block' : 'none';
   },
   caption(name, tag, text, color, now, inPanel){                                                  // inPanel: the words are already showing in the conversation panel

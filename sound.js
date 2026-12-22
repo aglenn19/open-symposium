@@ -50,9 +50,11 @@ class TableSound {
   drop(){ const d = this.dry; if(!d) return; this.dry = null; const t = this.ctx.currentTime; d.gain.setTargetAtTime(0, t, .12); setTimeout(() => d.disconnect(), 900); }
   on(v){
     if(v === !!this.playing) return; this.playing = v; if(v) this.channel(); else this.drop();
-    const t = this.ctx.currentTime; this.master.gain.cancelScheduledValues(t); this.master.gain.setTargetAtTime(v ? (this.style === 'night' ? 2 : 1) : 0, t, v ? .6 : .2); clearInterval(this.clock);
+    const t = this.ctx.currentTime; this.master.gain.cancelScheduledValues(t); this.master.gain.setTargetAtTime(v ? (this.style === 'night' ? 2 : 1)*(this.low ? .3 : 1) : 0, t, v ? .6 : .2); clearInterval(this.clock);
     if(v){ this.next = {}; this.plan(t + 2); this.clock = setInterval(() => this.plan(this.ctx.currentTime + 2), 400); }
   }
+  // while someone is speaking out loud, the music drops underneath them
+  duck(v){ this.low = v; if(!this.playing) return; const t = this.ctx.currentTime; this.master.gain.cancelScheduledValues(t); this.master.gain.setTargetAtTime((this.style === 'night' ? 2 : 1)*(v ? .3 : 1), t, .5); }
   seat(){}
 
   /* ---------- the composer: decides what happens next, a couple of seconds ahead ---------- */

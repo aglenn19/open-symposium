@@ -1,0 +1,7 @@
+{
+  "Emerson":     { "voice": { "am_michael": 1 }, "speed": 0.92, "english": "en-us" },
+  "Simone Weil": { "voice": { "ff_siwis": 0.75, "bf_isabella": 0.25 }, "speed": 0.9, "english": "en-us" },
+  "Nietzsche":   { "voice": { "am_fenrir": 1 }, "speed": 0.94, "english": "en-us" },
+  "Confucius":   { "voice": { "zm_yunjian": 1 }, "speed": 0.83, "english": "en-us" },
+  "Mill":        { "voice": { "bm_george": 1 }, "speed": 0.95, "english": "en-gb" }
+}

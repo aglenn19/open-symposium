@@ -800,6 +800,7 @@
   .share-item::before, .convo-actions .convo-btn::before{ content:''; flex:none; width:18px; height:18px; background:currentColor; -webkit-mask:var(--icon) center / contain no-repeat; mask:var(--icon) center / contain no-repeat; }
   #continueLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M4%205h16v11H11l-4%204v-4H4z%27/%3E%3Cpath%20d=%27M8.5%2010.5h.01M12%2010.5h.01M15.5%2010.5h.01%27/%3E%3C/svg%3E"); }
   #playLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27black%27%20stroke=%27black%27%20stroke-width=%271.6%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M7%204.5v15l12-7.5z%27/%3E%3C/svg%3E"); }
+  #listenLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%3E%3Cpath%20d=%27M4%2010v4M8%207v10M12%204v16M16%208v8M20%2010v4%27/%3E%3C/svg%3E"); }
   #shareMenuBtn, #shareConvoLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M12%2015V3.5M7.5%208L12%203.5%2016.5%208%27/%3E%3Cpath%20d=%27M5%2012v8h14v-8%27/%3E%3C/svg%3E"); }
   #publishLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2712%27%20cy=%2712%27%20r=%279%27/%3E%3Cpath%20d=%27M3%2012h18M12%203c3%203%203%2015%200%2018M12%203c-3%203-3%2015%200%2018%27/%3E%3C/svg%3E"); }
   #copyLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20x=%279%27%20y=%279%27%20width=%2711%27%20height=%2711%27%20rx=%272%27/%3E%3Cpath%20d=%27M5%2015H4V4h11v1%27/%3E%3C/svg%3E"); }
@@ -868,6 +869,7 @@
     #canvas-wrap.directed:not(.theater) ~ .stage-hint{ display:none; }
   }
   #canvas-wrap.theater .th-ui{ gap:0.9rem; padding:0 0.6rem calc(1rem + env(safe-area-inset-bottom, 0px)); }
+  .th-tap{ position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); z-index:8; min-height:60px; padding:0 1.8rem; border-radius:999px; border:1px solid #f0c65c; background:linear-gradient(#ecc052, #d9a632); color:#0c0f1e; font:500 1.15rem 'Space Grotesk', sans-serif; cursor:pointer; box-shadow:0 10px 40px rgba(0,0,0,0.6); pointer-events:auto; } .th-tap:focus-visible{ outline:2px solid #ece8dc; outline-offset:3px; }
   #toolNote{ position:absolute; top:0.6rem; left:50%; transform:translateX(-50%); z-index:7; margin:0; width:max-content; max-width:92%; text-align:center; padding:0.5rem 1rem; border-radius:999px; font-family:'Space Grotesk', sans-serif; font-size:0.9rem; color:var(--text); background:rgba(22,26,46,0.95); border:1px solid var(--thread-dim); opacity:0; pointer-events:none; transition:opacity .3s; }
   #toolNote.show{ opacity:1; }
   .th-line{ width:min(720px, 100%); text-align:center; font-family:'Fraunces', serif; text-shadow:0 0 14px #070914, 0 0 5px #070914, 0 1px 2px #070914; }
@@ -911,6 +913,7 @@
     .chime-in-row input{ font-size: 1rem; }
     .suggested-prompts{ flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.3rem; -webkit-overflow-scrolling: touch; }
     .suggested-chip{ flex-shrink: 0; }
+    .convo-actions:has(#listenLink[style*="inline-flex"]){ display:grid !important; grid-template-columns:1fr 1fr; gap:0.5rem !important; } .convo-actions:has(#listenLink[style*="inline-flex"]) .convo-btn{ width:100%; } 
     .convo-actions{ flex-wrap:nowrap; gap:0.4rem; } .convo-actions .convo-btn{ padding:0.5rem 0.7rem; gap:0.4rem; } .convo-actions #continueLink{ flex:1 1 auto; }
     .t-vote{ padding: 0.4rem 0.85rem; font-size: 0.82rem; }
     .t-face{ width: 38px; height: 38px; }
@@ -1065,6 +1068,7 @@
     <div class="convo-actions">
       <a href="#" id="continueLink" class="convo-btn primary" style="display:none;">Keep talking</a>
       <a href="#" id="playLink" class="convo-btn" style="display:none;" title="Watch it play out again at the table">Replay</a>
+      <a href="#" id="listenLink" class="convo-btn" style="display:none;" title="Hear it spoken at the table">Listen</a>
       <div class="share-wrap">
         <button type="button" id="shareMenuBtn" class="convo-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="shareMenu">Share</button>
         <div id="shareMenu" class="share-menu" role="menu" hidden>
@@ -6777,6 +6781,7 @@
 <script src="surround.js"></script>
 <script src="bios-data.js"></script>
 <script src="sound.js"></script>
+<script src="voice.js"></script>
 <script src="theater.js"></script>
 <script src="agora-art.js"></script>
 <script>
@@ -9198,10 +9203,13 @@ async function loadFromAgora(){
      { agoraId: c.data.id, lineIds: l.data.map(x => x.id) });
   document.getElementById('suggestedPrompts').style.display = 'none';
   // ?watch=1: play it as soon as the table is ready. It costs nothing, since the words are already written
-  if(new URLSearchParams(location.search).get('watch')){
+  // ?listen=1: the same, spoken out loud, if there is a recording
+  const wantsVoice = new URLSearchParams(location.search).get('listen'), rec = TableVoice.has(id).then(y => y ? TableVoice.load(id) : null).catch(() => null);
+  rec.then(v => { if(theater){ theater.recording = v; if(theater.el) theater.buttons(); } });
+  if(wantsVoice || new URLSearchParams(location.search).get('watch')){
     document.getElementById('connectNudge').style.display = 'none'; const gen = renderGen;
     for(let i = 0; i < 60 && !(theater && theater.ready); i++) await sleep(250);
-    if(theater && theater.ready && gen === renderGen){ track('agora-watched'); theater.play(); }
+    if(theater && theater.ready && gen === renderGen){ const v = wantsVoice ? await rec : null; theater.recording = await rec; track(v ? 'agora-listened' : 'agora-watched'); theater.play(v); }
   }
   { const st = document.getElementById('askStatus'), a = document.createElement('a'); a.href = 'agora.html?c=' + id; a.textContent = 'See the votes and comments'; a.style.color = 'var(--thread)'; st.textContent = 'From the Agora. '; st.appendChild(a); }
   const askId = new URLSearchParams(location.search).get('ask');
@@ -10769,7 +10777,7 @@ document.getElementById('soundToggle').addEventListener('click', (e) => {
   if(!tableSound) return;
   soundOn = !soundOn; wantsSound();
   if(soundOn && audioCtx.state === 'suspended') audioCtx.resume();
-  tableSound.on(soundOn); toolNote(soundOn ? 'Table music is on' : 'Table music is off');
+  tableSound.low = !!(theater && theater.voice); tableSound.on(soundOn); toolNote(soundOn ? 'Table music is on' : 'Table music is off');
   const toggle = document.getElementById('soundToggle');
   toggle.textContent = soundOn ? 'Sound: on' : 'Sound: off'; toggle.classList.toggle('on', soundOn); toggle.title = soundOn ? 'Table sounds: on' : 'Table sounds: off';
   if(theater) theater.buttons();

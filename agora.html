@@ -247,6 +247,7 @@
 <script src="agora-core.js"></script>
 <script src="thinkers-data.js"></script>
 <script src="agora-hook.js"></script>
+<script src="voice.js"></script>
 <!-- the table's own files: the dust, the wall words, and how a line's mood is read -->
 <script src="dust.js"></script><script src="surround.js"></script><script src="theater.js"></script>
 <script src="agora-art.js"></script>
@@ -311,6 +312,11 @@ const watchHref = c => 'index.html?agora=' + c.id + '&watch=1';
 function watchLink(c, cls){
   const a = A.el('a', 'ag-btn watch' + (cls ? ' ' + cls : ''), 'Watch'); a.href = watchHref(c); a.title = 'Watch it play out at the 3D table. Free, no AI needed';
   a.addEventListener('click', () => A.track('agora-watch-clicked', { from: cls || 'card' })); return a;
+}
+// the ones with a recording also get a Listen button. Added once we know, right after Watch
+function addListen(c, after){
+  TableVoice.has(c.id).then(y => { if(!y) return; const a = A.el('a', 'ag-btn listen', 'Listen'); a.href = 'index.html?agora=' + c.id + '&listen=1'; a.title = 'Hear it spoken out loud at the 3D table. Free';
+    a.addEventListener('click', () => A.track('agora-listen-clicked')); after.after(a); });
 }
 // the lines of many conversations at once, so each card can show its best exchange
 const linesOf = {};
@@ -388,7 +394,7 @@ async function loadQotd(){
     const crack = A.el('canvas', 'crack'); wrap.appendChild(crack); requestAnimationFrame(() => agoraCrack(crack, zig));
     box.appendChild(wrap);
   }
-  const acts = A.el('div', 'hero-acts'); acts.appendChild(watchLink(c, 'primary'));
+  const acts = A.el('div', 'hero-acts'); { const w = watchLink(c, 'primary'); acts.appendChild(w); addListen(c, w); }
   const read = A.el('a', 'ag-btn', 'Read all ' + plural((linesOf[c.id] || []).length, 'line')); read.href = 'agora.html?c=' + c.id; acts.appendChild(read);
   if(st && (st.votes || st.comments)) acts.appendChild(A.el('span', 'stat', statText(st, c)));
   box.appendChild(acts); slot.appendChild(box);
@@ -550,7 +556,7 @@ async function showConversation(id){
   seat.addEventListener('click', () => A.track('agora-join-clicked'));
   const copy = A.el('button', 'ag-btn', 'Copy link'); copy.type = 'button';
   copy.onclick = async () => { try { await navigator.clipboard.writeText(location.href); copy.textContent = 'Link copied'; } catch(e){ copy.textContent = 'Copy the address bar'; } setTimeout(() => copy.textContent = 'Copy link', 2000); A.track('agora-link-copied'); };
-  const dots = dotsMenu('More options'); actions.append(watchLink(conv, 'primary'), seat, copy);
+  const dots = dotsMenu('More options'); { const w = watchLink(conv, 'primary'); actions.append(w, seat, copy); addListen(conv, w); }
   const rep = A.el('button', 'ag-btn', 'Report'); rep.type = 'button';
   rep.onclick = () => openReport('conversation', conv.id);
   dots.add(rep);
