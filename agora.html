@@ -228,11 +228,6 @@
     </header>
     <div id="home">
       <div id="qotd"></div>
-      <section id="peopleSec" hidden>
-        <div class="sec-head"><h2>From people’s tables</h2><a href="index.html" class="sec-link">Stage your own</a></div>
-        <div id="people"></div>
-        <button type="button" class="ag-btn more-btn" id="morePeople" hidden>Show more</button>
-      </section>
     </div>
     <div class="sec-head" id="listHead"><h2 id="listTitle">Past questions</h2>
       <div class="filters"><select id="filterSel" aria-label="Filter by philosopher"><option value="">All philosophers</option></select>
@@ -240,6 +235,13 @@
     </div>
     <div id="feed" class="wall"></div>
     <button type="button" class="ag-btn more-btn" id="moreBtn" style="display:none;">Show more</button>
+    <div id="homeB">
+      <section id="peopleSec" hidden>
+        <div class="sec-head"><h2>From people’s tables</h2><a href="index.html" class="sec-link">Stage your own</a></div>
+        <div id="people"></div>
+        <button type="button" class="ag-btn more-btn" id="morePeople" hidden>Show more</button>
+      </section>
+    </div>
   </div>
 
   <div id="convoView" style="display:none;">
@@ -425,9 +427,9 @@ async function loadPeople(){
 async function loadFeed(reset){
   const feed = document.getElementById('feed'), more = document.getElementById('moreBtn');
   if(reset){ offset = 0; feed.innerHTML = ''; votedIds = null; }
-  // plain view: today's question, people's tables, then past questions. Filtering or sorting searches everything instead
+  // plain view: today's question, past questions, then people's tables. Filtering or sorting searches everything instead
   const plain = !filterName && sortBy === 'new';
-  feed.classList.toggle('wall', plain); document.getElementById('home').hidden = !plain; document.getElementById('listTitle').textContent = plain ? 'Past questions' : filterName ? 'With ' + filterName : 'Most votes';
+  feed.classList.toggle('wall', plain); document.getElementById('home').hidden = document.getElementById('homeB').hidden = !plain; document.getElementById('listTitle').textContent = plain ? 'Past questions' : filterName ? 'With ' + filterName : 'Most votes';
   let rows = [], hasMore = false;
   if(sortBy === 'votes'){
     // most-voted first: take the 200 most-voted conversations, then show them a page at a time
