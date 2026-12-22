@@ -804,12 +804,33 @@
   #leaningsLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203v18%27/%3E%3Cpath%20d%3D%27M7%2021h10%27/%3E%3Cpath%20d%3D%27M4%207h16%27/%3E%3Cpath%20d%3D%27M4%207l-3%207a3%203%200%200%200%206%200z%27/%3E%3Cpath%20d%3D%27M20%207l-3%207a3%203%200%200%200%206%200z%27/%3E%3C/svg%3E"); }
   #apiKeyLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%278%27%20cy%3D%2715%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M11%2012l9-9%27/%3E%3Cpath%20d%3D%27M17%206l3%203%27/%3E%3Cpath%20d%3D%27M15%208l2%202%27/%3E%3C/svg%3E"); }
 
-  /* ---------- the theater: the table fills the screen while a conversation plays (see theater.js) ---------- */
+  /* ---------- the theater: the show at the table, in its frame or full screen (see theater.js) ---------- */
   .th-ui{ display:none; }
   .theater-on, .theater-on body{ overflow:hidden; }
   #canvas-wrap.theater{ position:fixed; inset:0; width:100vw; height:100vh; height:100dvh; max-width:none; aspect-ratio:auto; margin:0; z-index:40; background:#080a14; touch-action:none; }
   #canvas-wrap.theater canvas{ mask-image:none; -webkit-mask-image:none; }
-  #canvas-wrap.theater .th-ui{ display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:0.9rem; position:absolute; inset:0; padding:0 0.6rem calc(1rem + env(safe-area-inset-bottom, 0px)); pointer-events:none; }
+  /* in the frame: a small caption over the bottom edge. The words themselves are in the conversation panel beside it */
+  .stage-on #nowSpeaking{ display:none !important; }
+  #canvas-wrap.directed .th-ui{ display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:0.5rem; position:absolute; inset:0; z-index:4; padding:0 0.5rem 0.3rem; pointer-events:none; }
+  #canvas-wrap.directed:not(.theater) canvas{            /* close-up shots reach the edges, so all four sides fade out */
+    mask-image: linear-gradient(to right, transparent, black 13%, black 87%, transparent), linear-gradient(transparent, black 12%, black 84%, transparent); mask-composite: intersect;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 13%, black 87%, transparent), linear-gradient(transparent, black 12%, black 84%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect;
+  }
+  #canvas-wrap.directed:not(.theater) .th-who{ font-size:1.08rem; }
+  #canvas-wrap.directed:not(.theater) .th-who small{ font-size:0.86rem; }
+  #canvas-wrap.directed:not(.theater) .th-said{ font-size:0.98rem; margin-top:0.1rem; }
+  #canvas-wrap.directed:not(.theater) .th-bar button:not(:first-child), #canvas-wrap.directed:not(.theater) .th-ui:not(.acting) .th-bar{ display:none; }
+  #canvas-wrap.directed:not(.theater) .th-ui button{ min-height:36px; font-size:0.82rem; }
+  #canvas-wrap.directed:not(.theater) .th-follow{ top:0.2rem; right:0.2rem; }
+  @media (min-width: 901px){ #canvas-wrap:not(.theater) .in-panel .th-said{ display:none; } }
+  /* stacked layout: the panel is further down the page, so the words go in a fixed-height strip under the table */
+  @media (max-width: 900px){
+    #canvas-wrap.directed:not(.theater){ margin-bottom:9rem; scroll-margin-bottom:9.5rem; }
+    #canvas-wrap.directed:not(.theater) .th-ui{ inset:100% 0 auto; height:9rem; justify-content:flex-start; padding-top:0.2rem; }
+    #canvas-wrap.directed:not(.theater) .th-follow{ top:auto; bottom:calc(100% + 0.2rem); }
+    #canvas-wrap.directed:not(.theater) ~ .stage-hint{ display:none; }
+  }
+  #canvas-wrap.theater .th-ui{ display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:0.9rem; position:absolute; inset:0; z-index:4; padding:0 0.6rem calc(1rem + env(safe-area-inset-bottom, 0px)); pointer-events:none; }
   .th-line{ width:min(720px, 100%); text-align:center; font-family:'Fraunces', serif; text-shadow:0 0 14px #070914, 0 0 5px #070914, 0 1px 2px #070914; }
   .th-who{ margin:0; font-style:italic; font-weight:500; font-size:1.3rem; }
   .th-who small{ font-style:normal; font-weight:400; font-size:0.92rem; color:var(--text-dim); margin-left:0.3rem; }
@@ -8649,7 +8670,7 @@ function handlePick(e){
   mouse.x = ((e.clientX-rect.left)/rect.width)*2-1;
   mouse.y = -((e.clientY-rect.top)/rect.height)*2+1;
   raycaster.setFromCamera(mouse, camera);
-  if(theater && theater.open) return;   // in the theater, a tap is just a tap
+  if(theater && theater.big) return;   // full screen, a tap is just a tap
   const hits = raycaster.intersectObjects(seatObjects.map(o=>o.hitMesh));
   if(hits.length){
     const hitMesh = hits[0].object;

@@ -1,7 +1,8 @@
 /* ============================================================
    THE THEATER
    This file connects the Symposium to the dust (dust.js) and the
-   written night (surround.js), and runs the full-screen view.
+   written night (surround.js), and runs the show: inside the table's
+   frame, or full screen if the visitor presses that button.
 
    WHAT THE PAGE CALLS, AND WHEN
      stage.build()            the 3D table is ready
@@ -40,7 +41,7 @@ function inParts(text, max = 125){
 }
 
 const stage = {
-  ready:false, open:false, free:false, live:false, playing:0, lift:0, dim:0, shake:0, scale:1, words:[], line:null, vel:{}, slow:0, frames:0,
+  ready:false, open:false, big:false, free:false, live:false, playing:0, lift:0, dim:0, shake:0, scale:1, words:[], line:null, vel:{}, slow:0, frames:0,
   cam:{ a:Math.PI/2, r:11, h:8.4, x:0, y:0.3, z:0 }, shot:{ a:Math.PI/2, r:11, h:6.4, x:0, y:0.5, z:0 },
 
   /* ---------- setting up ---------- */
@@ -52,7 +53,9 @@ const stage = {
     if(REDUCED_MOTION) this.dust.points.visible = this.dust.haze.visible = false;           // reduced motion: no flying dust, just the marks and the words
     scene.children.forEach(o => { if(o.material && o.material.uniforms && o.material.uniforms.glow) this.sky = o.material.uniforms.glow.value; });
     this.skyDay = this.sky && this.sky.clone(); this.skyNight = new THREE.Color(0x070a16);
-    controls.addEventListener('start', () => { if(this.open && !this.free){ this.free = true; this.el.follow.hidden = false; } });
+    controls.addEventListener('start', () => { this.grab = true; this.touched = performance.now(); });
+    controls.addEventListener('end', () => { this.grab = false; this.touched = performance.now(); });
+    controls.addEventListener('change', () => { if(this.grab && this.open && !this.free){ this.free = true; this.el.follow.hidden = false; } });      // a real drag or zoom takes the camera; a plain tap doesn't
     this.ready = true; this.panel();
   },
   entry(n){ return seatObjects.find(o => (n === 'You' || n === '+') ? o.isOpen : seats[o.index] && seats[o.index].name === n); },
@@ -66,17 +69,18 @@ const stage = {
   /* ---------- what happens at the table ---------- */
   clean(t){ const to = t.to && this.entry(t.to) ? t.to : null; return { name:t.name, to, line:String(t.line), mood: to || t.mood === 'calms' ? guessMood(Object.assign({}, t, { to })) : 'opens' }; },
   ask(q){
-    if(!this.ready) return; this.letter(); this.playing++; this.dust.reset(); this.night.reset(); this.live = true; this.ended = false;
+    if(!this.ready) return; this.acting = false; this.letter(); this.playing++; this.dust.reset(); this.night.reset(); this.live = true; this.ended = false;
     this.dust.ask(); this.night.speak({ mood:'ask' }); this.note('ask'); this.aim({ mood:'ask' });
-    this.caption('The question', '', q, 'var(--thread)', true); this.buttons();
+    this.caption('A question for the table', '', q, 'var(--thread)', true); this.buttons();
   },
-  thinking(){ if(!this.ready) return; this.live = true; this.ended = false; if(this.wanted()) this.enter(); this.buttons(); },
-  speak(t){
-    if(!this.ready || !this.entry(t.name)) return; const s = this.line = this.clean(t); this.ended = false;
+  thinking(){ if(!this.ready) return; this.interrupt(); this.live = true; this.ended = false; if(!REDUCED_MOTION) this.enter(); this.buttons(); },
+  interrupt(t){ if(this.acting){ this.acting = false; this.mark(-1); this.memory(fullTranscript.filter(x => x !== t)); } },      // something new happened during a replay: jump to its end first
+  speak(t, replay){
+    if(!this.ready || !this.entry(t.name)) return; if(!replay) this.interrupt(t); const s = this.line = this.clean(t); this.ended = false;
     this.parts = inParts(s.line); this.part = 0; this.lookAt = performance.now();
     this.dust.say(s); this.night.speak(Object.assign({}, s, { line:this.parts[0].text })); this.note(s.mood); this.aim(s);
     const you = x => typeof toLabel === 'function' ? toLabel(x) : x;
-    this.caption(s.name === 'You' ? 'You' : s.name, s.mood === 'calms' ? 'calms the table' : !s.to ? 'to the table' : ({ disagrees:'disagrees with ', agrees:'agrees with ' }[s.mood] || 'answers ') + you(s.to), this.parts[0].text, DUST_COLORS[s.name], s.name === 'You');
+    this.caption(s.name === 'You' ? 'You' : s.name, s.mood === 'calms' ? 'calms the table' : !s.to ? 'to the table' : ({ disagrees:'disagrees with ', agrees:'agrees with ' }[s.mood] || 'answers ') + you(s.to), this.parts[0].text, DUST_COLORS[s.name], s.name === 'You', true);
   },
   typed(n){
     const now = performance.now(), P = this.parts || []; this.talkUntil = now + 160;
@@ -93,24 +97,24 @@ const stage = {
   },
   verdict(v){ if(!this.ready || !this.ended || !v) return; const cut = typeof shortVerdict === 'function' ? shortVerdict : x => x; this.caption(v.split ? 'Where they split' : 'Where they met', '', cut(v.split || v.agreed || ''), 'var(--thread)', true); },
   memory(turns){
-    if(!this.ready) return; this.letter(); this.playing++; this.dust.reset(); this.night.reset(); this.live = false; this.ended = true; this.dust.remember({ mood:'ask' });
+    if(!this.ready) return; this.letter(); this.playing++; this.acting = false; this.dust.reset(); this.night.reset(); this.live = false; this.ended = true; this.dust.remember({ mood:'ask' });
     turns.forEach(t => { if(this.entry(t.name)){ const s = this.clean(t); this.dust.remember(s); this.night.speak(s, true); } });
     this.dust.settle(); this.night.settle(); this.aim({ mood:'settle' }); this.caption('The table remembers', '', 'This is the whole conversation in one picture.', 'var(--thread)', true); this.buttons();
   },
-  clear(){ if(!this.ready) return; this.playing++; this.live = false; this.ended = false; this.line = null; this.dust.reset(); this.night.reset(); if(this.open) this.leave(true); this.buttons(); },
+  clear(){ if(!this.ready) return; this.playing++; this.live = false; this.ended = false; this.line = null; this.dust.reset(); this.night.reset(); this.leave(); this.buttons(); },
 
-  trouble(){ if(!this.ready) return; this.live = false; if(this.open) this.leave(true); if(!fullTranscript.length) this.clear(); },      // the AI failed: step aside so the message can be read
+  trouble(){ if(!this.ready) return; this.live = false; this.leave(); if(!fullTranscript.length) this.clear(); },      // the AI failed: step aside so the message can be read
 
   // act out the conversation that's in the transcript, at reading speed, without calling the AI
   async play(){
-    if(!this.ready || !fullTranscript.length || this.live) return; const turns = fullTranscript.slice(), v = lastVerdict; this.enter(true);
+    if(!this.ready || !fullTranscript.length || this.live) return; const turns = fullTranscript.slice(), v = lastVerdict; this.enter(); this.reveal();
     this.ask(currentQuestion || ''); const me = this.playing, gone = () => me !== this.playing || !this.open, wait = async ms => { const end = performance.now() + ms; while(performance.now() < end && !gone()) await sleep(40); };
     this.acting = true; this.buttons(); await wait(4300);
-    for(const t of turns){ if(gone()) break; if(!this.entry(t.name)) continue; this.speak(t); await wait(450); const t0 = performance.now(), len = String(t.line).length; let n = 0; while(n < len && !gone()){ n = Math.min(len, Math.floor((performance.now()-t0)/1000*30)); this.typed(n); await sleep(33); } await wait(Math.min(3000, 1500 + len*9)); }
-    this.acting = false; if(me !== this.playing) return; if(!this.open){ this.memory(turns); return; } this.live = false; this.finish(); this.verdict(v);
+    for(const [i, t] of turns.entries()){ if(gone()) break; if(!this.entry(t.name)) continue; this.speak(t, true); this.mark(i); await wait(450); const t0 = performance.now(), len = String(t.line).length; let n = 0; while(n < len && !gone()){ n = Math.min(len, Math.floor((performance.now()-t0)/1000*30)); this.typed(n); await sleep(33); } await wait(Math.min(3000, 1500 + len*9)); }
+    if(me !== this.playing) return; this.acting = false; this.mark(-1); if(!this.open){ this.memory(turns); return; } this.live = false; this.finish(); this.verdict(v);
   },
 
-  /* ---------- the full-screen view ---------- */
+  /* ---------- the captions, the buttons and full screen ---------- */
   panel(){
     const add = (tag, cls, text, parent) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text) e.textContent = text; (parent || this.box).appendChild(e); return e; };
     const wrapEl = document.getElementById('canvas-wrap'); this.box = document.createElement('div'); this.box.className = 'th-ui'; wrapEl.appendChild(this.box); wrapEl.tabIndex = -1; wrapEl.style.outline = 'none';
@@ -119,39 +123,58 @@ const stage = {
     this.el = { line, who, said, bar,
       stop: btn('Stop', () => this.acting ? this.skip() : document.getElementById('stopBtn').click()),
       keep: btn('Keep talking', () => document.getElementById('continueLink').click(), 'main'),
-      voice: btn('Add your voice', () => { this.leave(true); const i = document.getElementById('chimeInInput'); document.getElementById('chimeInRow').scrollIntoView({ block:'center' }); i.focus(); }),
+      voice: btn('Add your voice', () => { this.shrink(); const i = document.getElementById('chimeInInput'); document.getElementById('chimeInRow').scrollIntoView({ block:'center' }); i.focus(); }),
       again: btn('Watch again', () => this.play()),
       sound: btn('Sound off', () => { document.getElementById('soundToggle').click(); this.buttons(); }),
-      read: btn('Read along', () => this.leave()) };
-    const f = this.el.follow = add('button', 'th-follow', 'Follow the action'); f.type = 'button'; f.hidden = true; f.addEventListener('click', () => { this.free = false; f.hidden = true; });
+      read: btn('Exit full screen', () => this.shrink()) };
+    const f = this.el.follow = add('button', 'th-follow', 'Follow the action'); f.type = 'button'; f.hidden = true; f.addEventListener('click', () => this.follow());
     ['pointerdown','pointerup','click','wheel'].forEach(k => bar.addEventListener(k, e => e.stopPropagation()));
-    document.addEventListener('keydown', e => { if(e.key === 'Escape' && this.open) this.leave(); });
-    const t = document.getElementById('theaterBtn'); if(t){ t.style.display = ''; t.addEventListener('click', e => { e.preventDefault(); this.remember('on'); this.enter(true); }); }
+    document.addEventListener('keydown', e => { if(e.key === 'Escape') this.shrink(); });
+    const t = document.getElementById('theaterBtn'); if(t){ t.style.display = ''; t.addEventListener('click', e => { e.preventDefault(); this.expand(); }); }
     const p = document.getElementById('playLink'); if(p) p.addEventListener('click', e => { e.preventDefault(); this.play(); });
     new ResizeObserver(() => onResize()).observe(wrapEl); this.buttons();
   },
-  // people who leave the full-screen view mid-conversation don't get pushed back into it next time
-  wanted(){ let v = null; try { v = localStorage.getItem('symposium-theater'); } catch(e){} return v !== 'off' && !REDUCED_MOTION; },
-  remember(v){ try { localStorage.setItem('symposium-theater', v); } catch(e){} },
+  // the show runs inside the table's own frame, next to the conversation. Full screen only happens when someone presses that button.
+  //   open = the theater is directing the camera      big = it also fills the screen
   enter(){
-    if(!this.ready || this.open) return; this.open = true; this.free = false; this.el.follow.hidden = true; introDone = true;
-    const p = camera.position, c = this.cam; c.a = Math.atan2(p.z, p.x); c.r = Math.hypot(p.x, p.z); c.h = p.y; c.x = controls.target.x; c.y = controls.target.y; c.z = controls.target.z; this.vel = {};   // start from wherever the camera is now
-    this.shot.a = this.near(this.shot.a, c.a); this.back = window.scrollY; document.getElementById('canvas-wrap').classList.add('theater'); document.documentElement.classList.add('theater-on'); onResize(); this.buttons(); this.box.parentNode.focus({ preventScroll:true });
+    if(!this.ready || this.open) return; this.open = true; this.free = false; this.el.follow.hidden = true; introDone = true; controls.autoRotate = false;
+    this.sync(); this.shot.a = this.near(this.shot.a, this.cam.a); document.documentElement.classList.add('stage-on'); document.getElementById('canvas-wrap').classList.add('directed'); this.buttons();
+    this.reveal();
   },
-  leave(quiet){
-    if(!this.open) return; if(!quiet && this.live && !this.acting) this.remember('off'); this.open = false; this.acting = false; this.el.follow.hidden = true;
-    document.getElementById('canvas-wrap').classList.remove('theater'); document.documentElement.classList.remove('theater-on'); window.scrollTo(0, this.back || 0); camera.clearViewOffset(); this.lift = 0; onResize();
+  // phones: the table can be off screen when the talking starts. Does nothing if it's already in view
+  reveal(){ if(!this.big) this.box.parentNode.scrollIntoView({ block:'nearest', behavior: REDUCED_MOTION ? 'auto' : 'smooth' }); },
+  sync(){                                                                                       // start from wherever the camera is now, so nothing jumps
+    const p = camera.position, T = controls.target, c = this.cam, fit = this.fit(); c.x = T.x; c.z = T.z; const dx = p.x - c.x*.4, dz = p.z - c.z*.4;
+    c.a = Math.atan2(dz, dx); c.r = Math.hypot(dx, dz)/fit; c.h = p.y/fit; c.y = T.y + .75*Math.min(1, c.r/6); this.vel = {};
+  },
+  follow(){ if(!this.free) return; this.free = false; this.el.follow.hidden = true; this.sync(); this.shot.a = this.near(this.shot.a, this.cam.a); },
+  expand(){
+    if(!this.ready || this.big) return; this.big = true; this.back = window.scrollY; this.enter(); document.getElementById('canvas-wrap').classList.add('theater'); document.documentElement.classList.add('theater-on'); onResize(); this.buttons(); this.box.parentNode.focus({ preventScroll:true });
+  },
+  shrink(){
+    if(!this.big) return; this.big = false; document.getElementById('canvas-wrap').classList.remove('theater'); document.documentElement.classList.remove('theater-on'); window.scrollTo(0, this.back || 0); onResize();
+    if(!this.live && !this.ended) this.leave(); else this.buttons();                             // the show carries on in the frame
+  },
+  leave(){
+    if(this.big){ this.big = false; document.getElementById('canvas-wrap').classList.remove('theater'); document.documentElement.classList.remove('theater-on'); window.scrollTo(0, this.back || 0); }
+    if(!this.open) return; this.open = false; this.free = false; this.acting = false; this.el.follow.hidden = true;
+    document.documentElement.classList.remove('stage-on'); document.getElementById('canvas-wrap').classList.remove('directed'); onResize();
     camera.position.copy(introToPos); controls.target.set(0, 0.3, 0); controls.enabled = true; controls.update(); scene.fog.near = 9; scene.fog.far = 27; lastActivity = Date.now(); this.buttons();
   },
-  skip(){ const turns = fullTranscript.slice(), v = lastVerdict; this.acting = false; this.memory(turns); this.verdict(v); },
+  // replaying a finished conversation: light up the line being spoken in the panel on the right
+  mark(i){
+    const all = [...document.querySelectorAll('#transcript .t-entry')], e = all[i], p = document.getElementById('transcript'); all.forEach(x => x.classList.toggle('highlight', x === e));
+    if(e) p.scrollTo({ top: Math.max(0, p.scrollTop + e.getBoundingClientRect().top - p.getBoundingClientRect().top - 24), behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+  },
+  skip(){ const turns = fullTranscript.slice(), v = lastVerdict; this.acting = false; this.mark(-1); this.memory(turns); this.verdict(v); },
   buttons(){
     if(!this.el) return; const e = this.el, vis = id => { const x = document.getElementById(id); return x && x.style.display !== 'none'; }, done = !this.live && this.ended;
     e.stop.hidden = !this.live; e.stop.textContent = this.acting ? 'Skip to the end' : 'Stop'; e.keep.hidden = !(done && vis('continueLink')); e.voice.hidden = !(done && vis('chimeInRow')); e.again.hidden = !(done && fullTranscript.length > 1);
-    e.sound.textContent = typeof soundOn !== 'undefined' && soundOn ? 'Sound on' : 'Sound off'; e.read.textContent = done ? 'Read it' : this.live ? 'Read along' : 'Close';
+    e.sound.textContent = typeof soundOn !== 'undefined' && soundOn ? 'Sound on' : 'Sound off'; this.box.classList.toggle('acting', !!this.acting);
     const p = document.getElementById('playLink'); if(p) p.style.display = done && fullTranscript.filter(t => this.entry(t.name)).length > 1 ? 'inline-block' : 'none';
   },
-  caption(name, tag, text, color, now){
-    const e = this.el; e.who.textContent = name; e.who.style.color = color || ''; if(tag){ const s = document.createElement('small'); s.textContent = tag; e.who.append(' ', s); }
+  caption(name, tag, text, color, now, inPanel){                                                  // inPanel: the words are already showing in the conversation panel
+    const e = this.el; e.line.classList.toggle('in-panel', !!inPanel); e.who.textContent = name; e.who.style.color = color || ''; if(tag){ const s = document.createElement('small'); s.textContent = tag; e.who.append(' ', s); }
     this.say(text, now);
   },
   say(text, now){
@@ -170,14 +193,16 @@ const stage = {
       Object.assign(S, { a:v, r:(m === 'agrees' ? 9.4 : 9.9)*big, h:m === 'agrees' ? 2.7 : 3.1, x:(Math.cos(a)+Math.cos(b))*.4, y:m === 'agrees' ? 2.2 : 1.75, z:(Math.sin(a)+Math.sin(b))*.4 }); }
     if(REDUCED_MOTION && m !== 'settle') Object.assign(S, { a:Math.PI/2, r:11.5, h:7, x:0, y:0.8, z:0 });
   },
+  fit(){ return camera.aspect < 1.15 ? Math.min(1.75, Math.pow(1.15/camera.aspect, .8)) : 1; },
   camera(dt){
+    if(this.free && !this.big && this.live && !this.grab && performance.now() - this.touched > 8000) this.follow();       // in the frame, go back to following a few seconds after the last drag
     if(this.free){ controls.enabled = true; controls.update(); return; }
     const c = this.cam, S = this.shot, d = this.dust; if(d.heat > .4 && !REDUCED_MOTION) S.a += dt*.32*d.heat; else if(!this.ended && !this.line && !REDUCED_MOTION) S.a += dt*.06;     // circle the fire; drift while waiting
     const w = 2/(REDUCED_MOTION ? .01 : this.ended ? 1.55 : 1.15), q = w*dt, damp = 1/(1 + q + .48*q*q + .235*q*q*q);
     for(const n in c){ const off = c[n]-S[n], step = ((this.vel[n] || 0) + w*off)*dt; this.vel[n] = ((this.vel[n] || 0) - w*step)*damp; c[n] = S[n] + (off+step)*damp; }
-    this.shake *= Math.exp(-dt*4); const fit = camera.aspect < 1.15 ? Math.min(1.75, Math.pow(1.15/camera.aspect, .8)) : 1, t = d.T, j = this.shake*.055, r = c.r*fit, h = c.h*fit;
+    this.shake *= Math.exp(-dt*4); const fit = this.fit(), t = d.T, j = this.shake*.055, r = c.r*fit, h = c.h*fit;
     scene.fog.near = 12*fit + Math.max(0, c.h-8)*1.1; scene.fog.far = 27*fit + Math.max(0, c.h-8)*1.6;
-    camera.position.set(c.x*.4 + Math.cos(c.a)*r + Math.sin(t*31)*j, h + Math.sin(t*37+1)*j, c.z*.4 + Math.sin(c.a)*r); camera.lookAt(c.x, c.y - .75*Math.min(1, c.r/6), c.z); controls.target.set(c.x, c.y, c.z); controls.enabled = true;
+    camera.position.set(c.x*.4 + Math.cos(c.a)*r + Math.sin(t*31)*j, h + Math.sin(t*37+1)*j, c.z*.4 + Math.sin(c.a)*r); controls.target.set(c.x, c.y - .75*Math.min(1, c.r/6), c.z); camera.lookAt(controls.target); controls.enabled = true;
   },
 
   /* ---------- every frame ---------- */
@@ -186,10 +211,10 @@ const stage = {
     const want = performance.now() < (this.talkUntil || 0) ? 1 : .12; d.talking += (want - d.talking)*k(4);
     d.update(dt); this.night.update(dt, d.heat);
     this.dim += ((busy ? 1 : 0) - this.dim)*k(1.2); if(window.__keyRef) window.__keyRef.intensity = .85 - .27*this.dim; if(this.sky) this.sky.copy(this.skyDay).lerp(this.skyNight, this.dim);
-    if(this.open && thinkingOn && !this.line){ const s = document.getElementById('askStatus').textContent; if(s && s !== this.status && d.count){ this.status = s; this.caption('The table is thinking', '', s, 'var(--thread)', true); } }
-    // full screen: put the place cards away and only name the people in the exchange
+    if(this.open && thinkingOn && !this.line){ const s = document.getElementById('askStatus').textContent; if(s && s !== this.status && d.count){ this.status = s; this.caption('The table is thinking', '', s, 'var(--thread)', true, true); } }
+    // while it's directing: put the place cards away and only name the people in the exchange
     const names = this.ended ? new Set(d.marks.flatMap(m => [m.name, m.to])) : new Set(this.line ? [this.line.name, this.line.to] : []);
-    for(const e of seatObjects){ const n = e.isOpen ? 'You' : seats[e.index] && seats[e.index].name, show = !this.open || names.has(n) || !this.line && !this.ended; if(e.iconSprite) e.iconSprite.material.opacity += ((this.open ? 0 : busy ? .35 : 1) - e.iconSprite.material.opacity)*k(3); if(e.labelSprite) e.labelSprite.material.opacity += ((show ? 1 : 0) - e.labelSprite.material.opacity)*k(3); }
+    for(const e of seatObjects){ const n = e.isOpen ? 'You' : seats[e.index] && seats[e.index].name, show = !this.open || this.free || names.has(n) || !this.line && !this.ended; if(e.iconSprite) e.iconSprite.material.opacity += ((this.open ? 0 : busy ? .35 : 1) - e.iconSprite.material.opacity)*k(3); if(e.labelSprite) e.labelSprite.material.opacity += ((show ? 1 : 0) - e.labelSprite.material.opacity)*k(3); }
     this.mix();
     if(this.open){ if(dt > 1/26) this.slow++; if(++this.frames === 90){ if(this.slow > 40){ if(this.scale > .65){ this.scale *= .8; onResize(); } else d.thin(); } this.frames = this.slow = 0; } }   // struggling device: lower the sharpness, then the amount of dust
   },
