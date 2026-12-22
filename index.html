@@ -795,9 +795,9 @@
   #publishLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2712%27%20cy=%2712%27%20r=%279%27/%3E%3Cpath%20d=%27M3%2012h18M12%203c3%203%203%2015%200%2018M12%203c-3%203-3%2015%200%2018%27/%3E%3C/svg%3E"); }
   #copyLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20x=%279%27%20y=%279%27%20width=%2711%27%20height=%2711%27%20rx=%272%27/%3E%3Cpath%20d=%27M5%2015H4V4h11v1%27/%3E%3C/svg%3E"); }
   .stage-bar{ width:100%; max-width:620px; display:flex; justify-content:flex-end; margin-top:0.9rem; }
-  .toolbar{ display:flex; gap:0.4rem; padding:0.3rem; border-radius:999px; border:1px solid var(--panel-line); background: rgba(22,26,46,0.6); }
+  .toolbar{ display:flex; gap:0.25rem; padding:0.3rem; border-radius:14px; border:1px solid var(--panel-line); background: rgba(22,26,46,0.6); }
   .tool-btn{
-    width:32px; height:32px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+    min-width:62px; height:48px; padding:0 0.35rem; border-radius:10px; display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:0.28rem;
     font-size:0; color:transparent; text-decoration:none; border:1px solid transparent;
     transition: background .15s ease, border-color .15s ease;
   }
@@ -806,6 +806,8 @@
     -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
     transition: background .15s ease;
   }
+  .tool-btn::after{ content:attr(data-label); font:500 0.72rem/1 'Space Grotesk', sans-serif; color:var(--text-dim); white-space:nowrap; }      /* the name under each icon */
+  .tool-btn.on::after{ color:var(--thread); }
   .tool-btn.on::before{ background: var(--thread); }
   .tool-btn.on{ border-color: var(--thread-dim); background: rgba(227,178,60,0.12); }
   #historyLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%2012a9%209%200%201%200%203-6.7%27/%3E%3Cpath%20d%3D%27M3%204v5h5%27/%3E%3Cpath%20d%3D%27M12%207v5l3%202%27/%3E%3C/svg%3E"); }
@@ -873,7 +875,7 @@
     #canvas-wrap{ touch-action: pan-y; }            /* vertical swipes scroll the page, sideways swipes turn the table */
     .stage-hint{ font-size: 0.78rem; }
     .stage-bar{ justify-content: center; }
-    .tool-btn{ width: 42px; height: 42px; }
+    .toolbar{ width:100%; gap:0; padding:0.25rem 0.15rem; } .tool-btn{ flex:1 1 auto; min-width:0; height:52px; padding:0 0.15rem; }
     .ask-form input, .ask-form button{ font-size: 1rem; padding: 0.8rem 1rem; }   /* 16px+ stops iPhone zooming in */
     .chime-in-row input{ font-size: 1rem; }
     .suggested-prompts{ flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.3rem; -webkit-overflow-scrolling: touch; }
@@ -1032,12 +1034,12 @@
     <!-- settings toolbar: small icon buttons above the table (hover for labels) -->
     <div class="stage-bar">
       <div class="toolbar">
-        <a href="#" id="theaterBtn" class="tool-btn" title="Full screen" aria-label="Full screen" style="display:none;">Full screen</a>
-        <a href="#" id="historyLink" class="tool-btn" title="Past conversations" aria-label="Past conversations">History</a>
-        <a href="#" id="soundToggle" class="tool-btn" title="Table sounds: off" aria-label="Table sounds">Sound: off</a>
-        <a href="#" id="voiceToggle" class="tool-btn" title="Read lines aloud: off" aria-label="Read lines aloud">Voice: off</a>
-        <a href="#" id="leaningsLink" class="tool-btn" title="Your leanings" aria-label="Your leanings">Leanings</a>
-        <a href="#" id="apiKeyLink" class="tool-btn" title="Connect your AI" aria-label="Connect your AI">API Key</a>
+        <a href="#" id="theaterBtn" class="tool-btn" data-label="Full screen" title="Full screen" aria-label="Full screen" style="display:none;">Full screen</a>
+        <a href="#" id="historyLink" class="tool-btn" data-label="History" title="Past conversations" aria-label="Past conversations">History</a>
+        <a href="#" id="soundToggle" class="tool-btn" data-label="Music" title="Table sounds: off" aria-label="Table sounds">Sound: off</a>
+        <a href="#" id="voiceToggle" class="tool-btn" data-label="Read aloud" title="Read lines aloud: off" aria-label="Read lines aloud">Voice: off</a>
+        <a href="#" id="leaningsLink" class="tool-btn" data-label="Leanings" title="Your leanings" aria-label="Your leanings">Leanings</a>
+        <a href="#" id="apiKeyLink" class="tool-btn" data-label="Your AI" title="Connect your AI" aria-label="Connect your AI">API Key</a>
       </div>
     </div>
 
@@ -10997,7 +10999,7 @@ const reader = {
     u.rate = (VOICE_RATE + (h % 37) / 37 * 0.08) * VOICE_SPEEDUP[pace.speed];                                         // a slight difference between philosophers
     let started = false; const on = () => { if(turn !== this.turn) return; this.i++; clearTimeout(this.timer); if(this.i < this.parts.length) this.timer = setTimeout(() => { if(turn === this.turn) this.next(); }, BREATH / pace.speed); };
     u.onstart = () => { started = true; }; u.onend = on;
-    u.onerror = e => { if(turn === this.turn && e && e.error === 'not-allowed'){ this.stop(); toolNote('Your phone blocked the voice. Tap the A icon off and on again'); } else on(); };
+    u.onerror = e => { if(turn === this.turn && e && e.error === 'not-allowed'){ this.stop(); toolNote('Your phone blocked the voice. Tap Read aloud off and on again'); } else on(); };
     setTimeout(() => { if(turn === this.turn) speechSynthesis.speak(u); }, Date.now() - this.cancelled < 150 ? 120 : 0);     // some phones drop a line that comes right after a stop
     this.timer = setTimeout(() => { if(turn !== this.turn) return; if(started) on(); else { this.stop(); toolNote('No voice came out. This browser may not have one'); } }, 5000 + text.length * 190);   // never let a silent voice hold up the table
   },
