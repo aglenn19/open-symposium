@@ -112,7 +112,7 @@ const stage = {
     if(!this.ready || !fullTranscript.length || this.live) return; pace.fresh(); const turns = fullTranscript.slice(), v = lastVerdict; this.enter(); this.reveal();
     this.ask(currentQuestion || ''); const me = this.playing, gone = () => me !== this.playing || !this.open;
     this.acting = true; this.buttons(); await pace.wait(3600, gone);
-    for(const [i, t] of turns.entries()){ if(gone()) break; if(!this.entry(t.name)) continue; this.speak(t, true); this.mark(i); speakLine(t.name, t.line); await pace.wait(450, gone); await pace.talk(String(t.line), n => this.typed(n), gone); await voiceDone(gone); }
+    for(const [i, t] of turns.entries()){ if(gone()) break; if(!this.entry(t.name)) continue; this.speak(t, true); this.mark(i); speakLine(t.name, t.line); await pace.wait(450, gone); await pace.talk(String(t.line), n => this.typed(n), gone); }
     if(me !== this.playing) return; this.acting = false; this.mark(-1); if(!this.open){ this.memory(turns); return; } this.live = false; this.finish(); this.verdict(v);
   },
 
@@ -171,7 +171,7 @@ const stage = {
     const all = [...document.querySelectorAll('#transcript .t-entry')], e = all[i], p = document.getElementById('transcript'); all.forEach(x => x.classList.toggle('highlight', x === e));
     if(e) p.scrollTo({ top: Math.max(0, p.scrollTop + e.getBoundingClientRect().top - p.getBoundingClientRect().top - 24), behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
   },
-  skip(){ const turns = fullTranscript.slice(), v = lastVerdict; this.acting = false; pace.fresh(); if(window.speechSynthesis) speechSynthesis.cancel(); this.mark(-1); this.memory(turns); this.verdict(v); },
+  skip(){ const turns = fullTranscript.slice(), v = lastVerdict; this.acting = false; pace.fresh();  this.mark(-1); this.memory(turns); this.verdict(v); },
   buttons(){
     if(!this.el) return; const e = this.el, vis = id => { const x = document.getElementById(id); return x && x.style.display !== 'none'; }, done = !this.live && this.ended;
     const on = this.live && !pace.rush; e.hold.hidden = e.speed.hidden = e.skip.hidden = !on; e.hold.textContent = pace.paused ? 'Resume' : 'Pause'; e.hold.classList.toggle('main', pace.paused); e.speed.textContent = pace.speed + 'x'; e.speed.setAttribute('aria-label', 'Speed: ' + pace.speed + 'x'); e.stop.hidden = !this.live || this.acting; e.keep.hidden = !(done && vis('continueLink')); e.voice.hidden = !(done && vis('chimeInRow')); e.again.hidden = !(done && fullTranscript.length > 1);

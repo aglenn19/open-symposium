@@ -834,6 +834,8 @@
     #canvas-wrap.directed:not(.theater) ~ .stage-hint{ display:none; }
   }
   #canvas-wrap.theater .th-ui{ display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:0.9rem; position:absolute; inset:0; z-index:4; padding:0 0.6rem calc(1rem + env(safe-area-inset-bottom, 0px)); pointer-events:none; }
+  #toolNote{ position:absolute; top:0.6rem; left:50%; transform:translateX(-50%); z-index:7; margin:0; width:max-content; max-width:92%; text-align:center; padding:0.5rem 1rem; border-radius:999px; font-family:'Space Grotesk', sans-serif; font-size:0.9rem; color:var(--text); background:rgba(22,26,46,0.95); border:1px solid var(--thread-dim); opacity:0; pointer-events:none; transition:opacity .3s; }
+  #toolNote.show{ opacity:1; }
   .th-line{ width:min(720px, 100%); text-align:center; font-family:'Fraunces', serif; text-shadow:0 0 14px #070914, 0 0 5px #070914, 0 1px 2px #070914; }
   .th-who{ margin:0; font-style:italic; font-weight:500; font-size:1.3rem; }
   .th-who small{ font-style:normal; font-weight:400; font-size:0.92rem; color:var(--text-dim); margin-left:0.3rem; }
@@ -9931,7 +9933,7 @@ function resetTranscriptPanel(){
   { const sh = document.getElementById('shareConvoLink'); if(sh) sh.style.display = 'none'; }
   clearThreads();
   hideCutaway(); // cancel any in-flight typing from a prior question — stale fetch results get discarded when they arrive
-  if(window.speechSynthesis) window.speechSynthesis.cancel();
+  reader.stop();
   fullTranscript = [];
   const btn = document.getElementById('askBtn');
   const stopBtn = document.getElementById('stopBtn');
@@ -10001,13 +10003,15 @@ const pace = {
         const m = Math.min(end, from + Math.floor(t / 1000 * LETTERS_PER_SECOND)); if(m !== n) show(n = m);
       }
       if(this.rush || gone()) return;
-      await this.wait(end < text.length ? PIECE_PAUSE : LINE_PAUSE, gone);
+      const k = ends.indexOf(end), voiced = reader.busy(k);
+      while(reader.busy(k) && !this.rush && !gone()) await sleep(60);                                  // reading aloud: the words wait for the voice
+      await this.wait(voiced ? 350 : end < text.length ? PIECE_PAUSE : LINE_PAUSE, gone);
     }
   },
   setSpeed(v){ this.speed = [1, 2, 3].includes(v) ? v : 1; try { localStorage.setItem(SPEED_KEY, this.speed); } catch(e){} },
-  hold(on){ this.paused = on; if(window.speechSynthesis){ if(on) speechSynthesis.pause(); else speechSynthesis.resume(); } },
-  fresh(){ this.rush = false; if(this.paused) this.hold(false); if(theater) theater.buttons(); },     // a new round starts unpaused and unskipped
-  skip(){ this.rush = true; if(this.paused) this.hold(false); if(window.speechSynthesis) speechSynthesis.cancel(); }
+  hold(on){ this.paused = on; reader.hold(on); },
+  fresh(){ this.rush = false; this.paused = false; reader.stop(); if(theater) theater.buttons(); },     // a new round starts unpaused and unskipped
+  skip(){ this.rush = true; this.paused = false; reader.stop(); }
 };
 try { pace.speed = [1, 2, 3].includes(+localStorage.getItem(SPEED_KEY)) ? +localStorage.getItem(SPEED_KEY) : 1; } catch(e){}
 
@@ -10015,7 +10019,7 @@ try { pace.speed = [1, 2, 3].includes(+localStorage.getItem(SPEED_KEY)) ? +local
 async function typeLine(el, text, gen){
   const gone = () => gen !== renderGen;
   await pace.talk(text, n => { el.textContent = text.slice(0, n); pinWhileTyping(); if(theater) theater.typed(n); }, gone);
-  if(!gone()){ el.textContent = text; pinWhileTyping(); await voiceDone(gone); }
+  if(!gone()){ el.textContent = text; pinWhileTyping(); }
 }
 
 // reveals a batch of turns one speaker at a time — a short pause before each
@@ -10606,7 +10610,7 @@ function stopConversation(){
   stopThinking();
   if(currentAbort) currentAbort.abort();   // cancel the AI request in flight
   renderGen++; pace.fresh();
-  if(window.speechSynthesis) window.speechSynthesis.cancel();
+  reader.stop();
 
   // finish whatever line was mid-type rather than leaving it stuck half-written
   const typingEl = document.querySelector('.t-line.typing');
@@ -10957,25 +10961,47 @@ function nameHash(name){
   return Math.abs(h);
 }
 
-let voiceUntil = 0;                      // while a line is being read aloud, the next speaker waits (but never longer than this)
-function voiceDone(gone){ return new Promise(async done => { while(voiceUntil && !gone() && !pace.rush && voiceOn && (pace.paused || Date.now() < voiceUntil)){ if(pace.paused) voiceUntil += 100; await sleep(100); } voiceUntil = 0; done(); }); }
-function speakLine(name, text){
-  voiceUntil = 0;
-  if(!voiceOn || pace.rush || !window.speechSynthesis) return;
-  try{
-    window.speechSynthesis.cancel(); // one voice at a time — don't let turns overlap
-    const utter = new SpeechSynthesisUtterance(text);
-    const h = nameHash(name);
-    utter.pitch = 0.75 + (h % 100) / 100 * 0.9;
-    utter.rate = (0.92 + (h % 37) / 37 * 0.3) * (1 + (pace.speed - 1) * 0.35);   // faster with the speed button, but still understandable
-    utter.onend = utter.onerror = () => { voiceUntil = 0; };
-    voiceUntil = Date.now() + 4000 + text.length * 110;
-    utter.volume = 0.85;
-    window.speechSynthesis.speak(utter);
-  } catch(err){
-    console.error('speech synthesis failed', err);
-  }
+// ---------- reading aloud, with the voice built into the visitor's phone or computer ----------
+// Phones only allow a voice if it first speaks at the moment you tap something, so turning it on says a few words right away.
+// Lines are read one piece at a time (the same pieces the captions use), so pausing works on every phone and long lines don't get cut off.
+const reader = {
+  parts: [], i: 0, turn: 0, live: null, timer: 0, cancelled: 0,
+  able(){ return !!(window.speechSynthesis && window.SpeechSynthesisUtterance); },
+  say(name, text){
+    this.stop(); if(!voiceOn || pace.rush || !this.able()) return;
+    this.name = name; this.parts = typeof inParts === 'function' ? inParts(text).map(p => p.text) : [text]; if(!pace.paused) this.next();
+  },
+  next(){
+    const turn = ++this.turn; clearTimeout(this.timer); if(this.i >= this.parts.length) return;
+    const text = this.parts[this.i], h = nameHash(this.name), u = this.live = new SpeechSynthesisUtterance(text);      // kept in this.live so the browser doesn't throw it away mid-sentence
+    u.lang = 'en-US'; u.volume = 1;
+    u.pitch = 0.75 + (h % 100) / 100 * 0.9;                                                                          // each philosopher always gets the same pitch and pace
+    u.rate = (0.92 + (h % 37) / 37 * 0.3) * (1 + (pace.speed - 1) * 0.35);                                           // the speed button speeds the voice up too, but keeps it understandable
+    let started = false; const on = () => { if(turn !== this.turn) return; this.i++; this.next(); };
+    u.onstart = () => { started = true; }; u.onend = on;
+    u.onerror = e => { if(turn === this.turn && e && e.error === 'not-allowed'){ this.stop(); toolNote('Your phone blocked the voice. Tap the A icon off and on again'); } else on(); };
+    setTimeout(() => { if(turn === this.turn) speechSynthesis.speak(u); }, Date.now() - this.cancelled < 150 ? 120 : 0);     // some phones drop a line that comes right after a stop
+    this.timer = setTimeout(() => { if(turn !== this.turn) return; if(started) on(); else { this.stop(); toolNote('No voice came out. This browser may not have one'); } }, 5000 + text.length * 130);   // never let a silent voice hold up the table
+  },
+  quiet(){ this.turn++; clearTimeout(this.timer); if(this.able()){ if(speechSynthesis.speaking || speechSynthesis.pending) this.cancelled = Date.now(); speechSynthesis.cancel(); } },
+  stop(){ this.quiet(); this.parts = []; this.i = 0; },
+  hold(on){ if(!this.parts.length) return; if(on) this.quiet(); else this.next(); },       // resuming starts the current piece again
+  busy(n){ return n < this.parts.length && this.i <= n; }                                  // is piece n still being read?
+};
+function speakLine(name, text){ reader.say(name, text); }
+
+// a short message over the table when an icon is tapped, since phones can't hover to see what an icon does
+let toolNoteTimer = 0;
+function toolNote(text){
+  let n = document.getElementById('toolNote');
+  if(!n){ n = document.createElement('p'); n.id = 'toolNote'; n.setAttribute('role', 'status'); wrap.appendChild(n); }
+  n.textContent = text; n.classList.add('show'); clearTimeout(toolNoteTimer); toolNoteTimer = setTimeout(() => n.classList.remove('show'), 4200);
 }
+// iPhones mute web sound while the phone is on silent. Someone who tapped a sound icon wants to hear it, so ask for the "playing media" kind of sound, like a video
+function wantsSound(){ try { if(navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e){} }
+function wakeSound(){ if(soundOn && audioCtx && audioCtx.state !== 'running') audioCtx.resume().catch(() => {}); }       // phones put sound to sleep after a call or when you switch apps
+document.addEventListener('visibilitychange', () => { if(!document.hidden) wakeSound(); });
+document.addEventListener('pointerup', wakeSound);
 
 // the notes themselves are made in sound.js
 let tableSound = null;
@@ -10989,9 +11015,9 @@ document.getElementById('soundToggle').addEventListener('click', (e) => {
   e.preventDefault();
   initAmbientAudio();
   if(!tableSound) return;
-  soundOn = !soundOn;
+  soundOn = !soundOn; wantsSound();
   if(soundOn && audioCtx.state === 'suspended') audioCtx.resume();
-  tableSound.duck(voiceOn); tableSound.on(soundOn);
+  tableSound.duck(voiceOn); tableSound.on(soundOn); toolNote(soundOn ? 'Table music is on' : 'Table music is off');
   const toggle = document.getElementById('soundToggle');
   toggle.textContent = soundOn ? 'Sound: on' : 'Sound: off'; toggle.classList.toggle('on', soundOn); toggle.title = soundOn ? 'Table sounds: on' : 'Table sounds: off';
   if(theater) theater.buttons();
@@ -10999,12 +11025,16 @@ document.getElementById('soundToggle').addEventListener('click', (e) => {
 
 document.getElementById('voiceToggle').addEventListener('click', (e) => {
   e.preventDefault();
-  voiceOn = !voiceOn;
+  if(!reader.able()){ toolNote('This browser can\u2019t read aloud. Try Safari or Chrome'); return; }
+  voiceOn = !voiceOn; wantsSound();
   const toggle = document.getElementById('voiceToggle');
   toggle.textContent = voiceOn ? 'Voice: on' : 'Voice: off';
   toggle.classList.toggle('on', voiceOn); toggle.title = voiceOn ? 'Read lines aloud: on' : 'Read lines aloud: off';
-  if(!voiceOn && window.speechSynthesis) window.speechSynthesis.cancel();
   if(tableSound) tableSound.duck(voiceOn);
+  if(voiceOn){                                                       // said during the tap itself: this is what unlocks the voice on phones
+    const u = reader.live = new SpeechSynthesisUtterance('Reading aloud.'); u.lang = 'en-US'; speechSynthesis.cancel(); speechSynthesis.speak(u);
+    toolNote(theater && theater.live ? 'Reading aloud, starting with the next line' : 'Lines will be read aloud');
+  } else { reader.stop(); toolNote('Reading aloud is off'); }
 });
 
 document.getElementById('apiKeyLink').addEventListener('click', (e) => {
