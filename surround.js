@@ -165,6 +165,8 @@ class WrittenNight {
   }
   _drop(l){ this.scene.remove(l.m); l.m.geometry.dispose(); l.m.material.uniforms.map.value.dispose(); l.m.material.dispose(); }
 
+  // the next part of a long line replaces the last part on the wall
+  phrase(line, text){ if(this.n && this._slot(line.name) >= 0) this._ribbon({ name:line.name, line:text, mood:line.mood }); }
   reset(){ if(!this.n) return; this.want.fill(0); this.said.fill(0); this.wantLit.fill(0); this.wantAll = this.wantCalm = 0; this.lines.forEach(l => this._drop(l)); this.lines = []; }
   speak(line, now){
     this.wantLit = this.said.map(v => v*.3); this.wantAll = 0; this.wantCalm = line.mood === 'calms' ? 1 : 0;

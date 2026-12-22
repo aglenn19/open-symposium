@@ -31,6 +31,14 @@ function guessMood(t){
   return 'replies';
 }
 
+// real answers run 300 to 500 letters. Break a line into parts short enough to read at a glance: whole sentences where possible, then clauses, then words
+function inParts(text, max = 125){
+  const out = []; let from = 0; const s = String(text);
+  while(s.length - from > max){ const w = s.slice(from, from + max + 1); let cut = -1; for(const m of w.matchAll(/[.!?…]["”’)]*\s/g)) if(m.index > 24) cut = m.index + m[0].length;
+    if(cut < 0) for(const m of w.matchAll(/[,;:—]\s/g)) if(m.index > 45) cut = m.index + m[0].length; if(cut < 0) cut = w.lastIndexOf(' ') + 1; if(cut <= 0) cut = max; out.push({ at:from, text:s.slice(from, from + cut).trim() }); from += cut; }
+  out.push({ at:from, text:s.slice(from).trim() }); return out.filter(p => p.text);
+}
+
 const stage = {
   ready:false, open:false, free:false, live:false, playing:0, lift:0, dim:0, shake:0, scale:1, words:[], line:null, vel:{}, slow:0, frames:0,
   cam:{ a:Math.PI/2, r:11, h:8.4, x:0, y:0.3, z:0 }, shot:{ a:Math.PI/2, r:11, h:6.4, x:0, y:0.5, z:0 },
@@ -65,11 +73,19 @@ const stage = {
   thinking(){ if(!this.ready) return; this.live = true; this.ended = false; if(this.wanted()) this.enter(); this.buttons(); },
   speak(t){
     if(!this.ready || !this.entry(t.name)) return; const s = this.line = this.clean(t); this.ended = false;
-    this.dust.say(s); this.night.speak(s); this.note(s.mood); this.aim(s);
+    this.parts = inParts(s.line); this.part = 0; this.lookAt = performance.now();
+    this.dust.say(s); this.night.speak(Object.assign({}, s, { line:this.parts[0].text })); this.note(s.mood); this.aim(s);
     const you = x => typeof toLabel === 'function' ? toLabel(x) : x;
-    this.caption(s.name === 'You' ? 'You' : s.name, s.mood === 'calms' ? 'calms the table' : !s.to ? 'to the table' : ({ disagrees:'disagrees with ', agrees:'agrees with ' }[s.mood] || 'answers ') + you(s.to), s.line, DUST_COLORS[s.name], s.name === 'You');
+    this.caption(s.name === 'You' ? 'You' : s.name, s.mood === 'calms' ? 'calms the table' : !s.to ? 'to the table' : ({ disagrees:'disagrees with ', agrees:'agrees with ' }[s.mood] || 'answers ') + you(s.to), this.parts[0].text, DUST_COLORS[s.name], s.name === 'You');
   },
-  typed(n){ this.talk = 1; this.talkUntil = performance.now() + 160; for(const w of this.words) if(n > w.at) w.className = 'on'; },
+  typed(n){
+    const now = performance.now(), P = this.parts || []; this.talkUntil = now + 160;
+    if(P[this.part+1] && n > P[this.part+1].at){                                                // on to the next part of a long line
+      this.part++; this.say(P[this.part].text); this.night.phrase(this.line, P[this.part].text);
+      if(now - this.lookAt > 5500){ this.lookAt = now; this.dust.again(); if(!REDUCED_MOTION) this.shot.a += (Math.random() < .5 ? -1 : 1)*(.22 + Math.random()*.25); }   // still talking: change the shape and drift the camera
+    }
+    const at = P[this.part] ? P[this.part].at : 0; for(const w of this.words) if(n - at > w.at) w.className = 'on';
+  },
   finish(){
     if(!this.ready || this.ended || !this.dust.count && !this.dust.ev) return; this.ended = true; this.live = false; this.line = null;
     this.dust.settle(); this.night.settle(); this.note('settle'); this.aim({ mood:'settle' });
@@ -136,7 +152,10 @@ const stage = {
   },
   caption(name, tag, text, color, now){
     const e = this.el; e.who.textContent = name; e.who.style.color = color || ''; if(tag){ const s = document.createElement('small'); s.textContent = tag; e.who.append(' ', s); }
-    e.said.innerHTML = ''; const list = String(text || '').split(/\s+/); let n = 0; this.words = list.map((w, i) => { const s = document.createElement('span'); s.textContent = w; s.at = n; n += w.length + 1; e.said.append(i ? ' ' : '', s); return s; });
+    this.say(text, now);
+  },
+  say(text, now){
+    const e = this.el; e.said.innerHTML = ''; const list = String(text || '').split(/\s+/); let n = 0; this.words = list.map((w, i) => { const s = document.createElement('span'); s.textContent = w; s.at = n; n += w.length + 1; e.said.append(i ? ' ' : '', s); return s; });
     e.line.classList.toggle('long', n > 170); if(now) requestAnimationFrame(() => this.words.forEach((s, i) => { s.style.transitionDelay = Math.min(1.2, i*.05) + 's'; s.className = 'on'; }));
   },
 

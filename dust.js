@@ -24,6 +24,7 @@
      const dust = new ConversationDust(scene, { count, tableY, angleOf });
      dust.ask();                      // a question lands
      dust.say({ name, to, mood });    // a philosopher speaks
+     dust.again();                    // they're still talking: same line, new shape
      dust.settle();                   // the debate ends
      dust.update(dt);                 // call every frame
    ============================================================ */
@@ -249,6 +250,7 @@ class ConversationDust {
   reset(){ this.marks = []; this.count = this.clashes = this.streak = 0; this.ev = null; this.tb.fill(1e9); this.tg.attributes.born.needsUpdate = true; if(this.mode !== 'idle') this._push('idle'); }
   ask(){ this._finish(); this.ev = { mood:'ask' }; this._push('ask'); this.U.X.value[0].set(this._deal('ask'), this.random(), this.random(), this.random()); }
   say(line){ this._finish(); this.ev = this._shape(line); this._push(this.ev.mood, this.ev); }
+  again(){ if(!this.ev || !this.ev.x) return; this.ev.x = [this._deal(this.ev.mood), this.random(), this.random(), this.random()]; this._push(this.ev.mood, this.ev); }   // same line, fresh look: used when someone talks for a while
   settle(){ this._finish(); this.streak = 0; this._final(); this._push('settle'); }
   remember(line){ this._mark(line.mood === 'ask' ? { mood:'ask' } : this._shape(line), true); }   // add a line's mark without acting it out
   thin(){ if(this.N < 20000) return; this.N = Math.floor(this.N*0.6); this.points.geometry.setDrawRange(0, this.N); this.U.gain.value *= 1.4; }   // for slow devices
