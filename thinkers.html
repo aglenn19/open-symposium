@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="agora.css">
 <style>
-  *{ box-sizing:border-box; } html{ background: var(--ink-deep); }
+  *{ box-sizing:border-box; } html{ background: var(--ink-deep); overflow-x:clip; } body{ overflow-x:clip; }
   body{ margin:0; min-height:100vh; padding:3.6rem 1.2rem 4rem; color: var(--text); font-family:'Space Grotesk', sans-serif; -webkit-font-smoothing:antialiased; line-height:1.55;
     background: radial-gradient(ellipse 120% 60% at 50% 0%, #171b30 0%, var(--ink) 45%, var(--ink-deep) 100%); }
   .wrap{ max-width:1120px; margin:0 auto; } .ag-nav{ position:fixed; } .back{ position:fixed; top:0.9rem; left:1rem; z-index:20; } a{ color: var(--thread); }
@@ -33,7 +33,7 @@
 
   /* one person */
   .scene{ position:relative; min-height:min(84vh, 700px); margin:-3.6rem calc(50% - 50vw) 0; display:flex; align-items:flex-end; overflow:hidden; }
-  .scene img{ position:absolute; top:0; right:0; height:100%; width:max(62%, 860px); object-fit:cover; object-position:50% 22%; -webkit-mask-image:linear-gradient(90deg, transparent, #000 34%); mask-image:linear-gradient(90deg, transparent, #000 34%); }
+  .scene img{ position:absolute; top:0; right:0; height:100%; width:max(62%, 860px); object-fit:cover; object-position:50% 3%; -webkit-mask-image:linear-gradient(90deg, transparent, #000 34%); mask-image:linear-gradient(90deg, transparent, #000 34%); }
   .scene::after{ content:''; position:absolute; inset:0; background:linear-gradient(transparent 62%, #0c0f1e); pointer-events:none; }
   .intro{ position:relative; z-index:1; width:100%; max-width:calc(1120px + 2.4rem); margin:0 auto; padding:4rem 1.2rem 2.2rem; } .intro > *{ max-width:31rem; }
   .intro h1{ font-size:clamp(2.6rem, 7vw, 4.4rem); line-height:1.04; } .when{ font-family:'Fraunces', serif; font-style:italic; color: var(--thread); margin:0.5rem 0 0; font-size:1.05rem; }
