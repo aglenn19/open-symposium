@@ -1047,7 +1047,7 @@ if(A.offline){
   if(params.get('admin')) showAdmin();
   else if(params.get('c')) showConversation(params.get('c'));
   else if(params.get('u')) showProfile(params.get('u'));
-  else { A.track('agora-viewed'); loadPeople(); loadQotd().then(() => loadFeed(true)); }
+  else { show('feedView'); A.track('agora-viewed'); loadPeople(); loadQotd().then(() => loadFeed(true)); }
 }
 </script>
 </body>
