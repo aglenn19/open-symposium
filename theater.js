@@ -123,9 +123,9 @@ const stage = {
     const line = add('div', 'th-line'), who = add('p', 'th-who', '', line), said = add('p', 'th-said', '', line), bar = add('div', 'th-bar');
     const btn = (text, fn, cls) => { const b = add('button', cls, text, bar); b.type = 'button'; b.addEventListener('click', e => { e.stopPropagation(); fn(); }); return b; };
     this.el = { line, who, said, bar,
-      hold: btn('Pause', () => { pace.hold(!pace.paused); this.buttons(); }, 'pb hold'),
+      hold: btn('', () => { pace.hold(!pace.paused); this.buttons(); }, 'pb hold'),
       speed: btn('1x', () => { pace.setSpeed(pace.speed % 3 + 1); this.buttons(); }, 'pb speed'),
-      skip: btn('Skip to the end', () => { if(this.acting) this.skip(); else { pace.skip(); this.caption('Skipping to the end', '', 'The rest will appear as soon as it is written.', 'var(--thread)', true); this.line = null; } this.buttons(); }, 'pb'),
+      skip: btn('', () => { if(this.acting) this.skip(); else { pace.skip(); this.caption('Skipping to the end', '', 'The rest will appear as soon as it is written.', 'var(--thread)', true); this.line = null; } this.buttons(); }, 'pb skip'),
       stop: btn('Stop', () => document.getElementById('stopBtn').click()),
       keep: btn('Keep talking', () => document.getElementById('continueLink').click(), 'main'),
       voice: btn('Add your voice', () => { this.shrink(); const i = document.getElementById('chimeInInput'); document.getElementById('chimeInRow').scrollIntoView({ block:'center' }); i.focus(); }),
@@ -174,7 +174,7 @@ const stage = {
   skip(){ const turns = fullTranscript.slice(), v = lastVerdict; this.acting = false; pace.fresh();  this.mark(-1); this.memory(turns); this.verdict(v); },
   buttons(){
     if(!this.el) return; const e = this.el, vis = id => { const x = document.getElementById(id); return x && x.style.display !== 'none'; }, done = !this.live && this.ended;
-    const on = this.live && !pace.rush; e.hold.hidden = e.speed.hidden = e.skip.hidden = !on; e.hold.textContent = pace.paused ? 'Resume' : 'Pause'; e.hold.classList.toggle('main', pace.paused); e.speed.textContent = pace.speed + 'x'; e.speed.setAttribute('aria-label', 'Speed: ' + pace.speed + 'x'); e.stop.hidden = !this.live || this.acting; e.keep.hidden = !(done && vis('continueLink')); e.voice.hidden = !(done && vis('chimeInRow')); e.again.hidden = !(done && fullTranscript.length > 1);
+    const on = this.live && !pace.rush; e.hold.hidden = e.speed.hidden = e.skip.hidden = !on; e.hold.title = pace.paused ? 'Resume' : 'Pause'; e.hold.setAttribute('aria-label', e.hold.title); e.skip.title = 'Skip to the end'; e.skip.setAttribute('aria-label', e.skip.title); e.speed.title = 'Speed'; e.hold.classList.toggle('main', pace.paused); e.speed.textContent = pace.speed + 'x'; e.speed.setAttribute('aria-label', 'Speed: ' + pace.speed + 'x'); e.stop.hidden = !this.live || this.acting; e.keep.hidden = !(done && vis('continueLink')); e.voice.hidden = !(done && vis('chimeInRow')); e.again.hidden = !(done && fullTranscript.length > 1);
     e.sound.textContent = typeof soundOn !== 'undefined' && soundOn ? 'Sound on' : 'Sound off'; 
     const p = document.getElementById('playLink'); if(p) p.style.display = done && fullTranscript.filter(t => this.entry(t.name)).length > 1 ? 'inline-block' : 'none';
   },

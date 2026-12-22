@@ -776,14 +776,24 @@
   }
 
   /* ---------- tidy controls: conversation actions + icon toolbar ---------- */
-  .convo-actions{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:0.5rem; margin-top:0.6rem; }
+  /* one family of raised buttons: gold for the main next step, dark for the rest */
+  .convo-actions{ display:flex; flex-wrap:wrap; justify-content:center; gap:0.55rem; width:100%; max-width:620px; margin-top:0.8rem; }
   .convo-btn{
-    font-family:'Fraunces', serif; font-style:italic; font-weight:500; font-size:0.85rem;
-    text-decoration:none; padding:0.45rem 1rem; border-radius:999px; white-space:nowrap;
-    color: var(--text-dim); border:1px solid var(--panel-line); background: transparent;
-    transition: color .15s ease, border-color .15s ease, background .15s ease;
+    display:inline-flex; align-items:center; justify-content:center; gap:0.5rem; min-height:44px; padding:0.5rem 1rem; border-radius:10px; white-space:nowrap; cursor:pointer;
+    font-family:'Fraunces', serif; font-style:italic; font-weight:500; font-size:0.95rem; text-decoration:none;
+    color: var(--text); border:1px solid #434c78; background: linear-gradient(#2b3257, #222846); box-shadow: 0 3px 0 #131730, 0 6px 14px rgba(0,0,0,0.3);
+    transition: background .15s ease, border-color .15s ease, transform .1s ease, box-shadow .1s ease;
   }
-  .convo-btn.primary{ color: var(--ink-deep); background: var(--thread); border-color: var(--thread); }
+  .convo-btn.primary{ color:#1a130c; border-color:#f0c65c; background: linear-gradient(#ecc052, #d9a632); box-shadow: 0 3px 0 #8a6a22, 0 6px 14px rgba(0,0,0,0.3); }
+  .convo-btn:active{ transform: translateY(3px); box-shadow: 0 0 0 transparent; }
+  .convo-btn:focus-visible{ outline:2px solid #ece8dc; outline-offset:2px; }
+  .convo-actions .convo-btn[style*="inline-block"]{ display:inline-flex !important; }     /* the script shows and hides these with inline-block */
+  .convo-actions .convo-btn::before, .th-bar .pb::before{ content:''; flex:none; width:18px; height:18px; background:currentColor; -webkit-mask:var(--icon) center / contain no-repeat; mask:var(--icon) center / contain no-repeat; }
+  #continueLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M4%205h16v11H11l-4%204v-4H4z%27/%3E%3Cpath%20d=%27M8.5%2010.5h.01M12%2010.5h.01M15.5%2010.5h.01%27/%3E%3C/svg%3E"); }
+  #playLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27black%27%20stroke=%27black%27%20stroke-width=%271.6%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M7%204.5v15l12-7.5z%27/%3E%3C/svg%3E"); }
+  #shareConvoLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M12%2015V3.5M7.5%208L12%203.5%2016.5%208%27/%3E%3Cpath%20d=%27M5%2012v8h14v-8%27/%3E%3C/svg%3E"); }
+  #publishLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2712%27%20cy=%2712%27%20r=%279%27/%3E%3Cpath%20d=%27M3%2012h18M12%203c3%203%203%2015%200%2018M12%203c-3%203-3%2015%200%2018%27/%3E%3C/svg%3E"); }
+  #copyLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20x=%279%27%20y=%279%27%20width=%2711%27%20height=%2711%27%20rx=%272%27/%3E%3Cpath%20d=%27M5%2015H4V4h11v1%27/%3E%3C/svg%3E"); }
   .stage-bar{ width:100%; max-width:620px; display:flex; justify-content:flex-end; margin-top:0.9rem; }
   .toolbar{ display:flex; gap:0.4rem; padding:0.3rem; border-radius:999px; border:1px solid var(--panel-line); background: rgba(22,26,46,0.6); }
   .tool-btn{
@@ -820,7 +830,11 @@
   #canvas-wrap.directed:not(.theater) .th-who small{ font-size:0.86rem; }
   #canvas-wrap.directed:not(.theater) .th-said{ font-size:0.98rem; margin-top:0.1rem; }
   #canvas-wrap.directed:not(.theater) .th-bar button:not(.pb){ display:none; }     /* in the frame: only pause, speed and skip */
-  .th-bar .pb{ font-variant-numeric:tabular-nums; } .th-bar .speed{ min-width:3.4rem; } .th-bar .hold{ min-width:5.6rem; }
+  .th-ui .th-bar .pb{ display:inline-flex; align-items:center; justify-content:center; gap:0.4rem; min-width:52px; min-height:44px; padding:0 0.9rem; font-size:0.95rem; font-weight:600; font-variant-numeric:tabular-nums; border-color:#434c78; }
+  .th-ui .th-bar .pb[hidden]{ display:none; }
+  .th-bar .hold{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27black%27%20stroke=%27black%27%20stroke-width=%271.6%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M7%205h3v14H7zM14%205h3v14h-3z%27/%3E%3C/svg%3E"); } .th-bar .hold.main{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27black%27%20stroke=%27black%27%20stroke-width=%271.6%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M7%204.5v15l12-7.5z%27/%3E%3C/svg%3E"); }
+  .th-bar .speed{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27black%27%20stroke=%27black%27%20stroke-width=%271.6%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M3%205.5v13l8.5-6.5zM12.5%205.5v13L21%2012z%27/%3E%3C/svg%3E"); }
+  .th-bar .skip{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27black%27%20stroke=%27black%27%20stroke-width=%271.6%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M5%205v14l11-7zM18%205h1.5v14H18z%27/%3E%3C/svg%3E"); }
   #canvas-wrap.directed:not(.theater) .th-ui button{ min-height:36px; font-size:0.82rem; }
   #canvas-wrap.directed:not(.theater) .th-follow{ top:0.2rem; right:0.2rem; }
   @media (min-width: 901px){ #canvas-wrap:not(.theater) .in-panel .th-said{ display:none; } }
@@ -864,7 +878,8 @@
     .chime-in-row input{ font-size: 1rem; }
     .suggested-prompts{ flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.3rem; -webkit-overflow-scrolling: touch; }
     .suggested-chip{ flex-shrink: 0; }
-    .convo-btn{ padding: 0.6rem 1rem; }
+    .convo-actions .convo-btn{ flex:1 1 40%; }              /* phones: the main button on its own row, the rest in pairs */
+    .convo-actions #continueLink{ flex-basis:100%; }
     .t-vote{ padding: 0.4rem 0.85rem; font-size: 0.82rem; }
     .t-face{ width: 38px; height: 38px; }
     .transcript{ max-height: 70vh; padding: 1rem 1rem; }
@@ -928,8 +943,8 @@
     .t-face.has-portrait:hover{ transform: scale(1.08); box-shadow: 0 0 0 4px rgba(227,178,60,0.18); }
     .t-share:hover{ color: var(--thread); opacity: 1; }
     .chime-in-row button:hover{ background: rgba(227,178,60,0.1); border-color: var(--thread); }
-    .convo-btn:hover{ color: var(--text); border-color: var(--thread-dim); }
-    .convo-btn.primary:hover{ color: var(--ink-deep); filter: brightness(1.08); }
+    .convo-btn:hover{ border-color: var(--thread); background: linear-gradient(#343c68, #293054); }
+    .convo-btn.primary:hover{ background: linear-gradient(#f5cd66, #e3b23c); }
     .tool-btn:hover{ background: rgba(227,178,60,0.08); }
     .tool-btn:hover::before{ background: var(--thread); }
   }
@@ -1008,10 +1023,10 @@
     <!-- conversation actions: only appear once there's a conversation -->
     <div class="convo-actions">
       <a href="#" id="continueLink" class="convo-btn primary" style="display:none;">Keep talking</a>
-      <a href="#" id="playLink" class="convo-btn" style="display:none;">Watch it play out</a>
-      <a href="#" id="shareConvoLink" class="convo-btn primary" style="display:none;">Share conversation</a>
-      <a href="#" id="publishLink" class="convo-btn primary" style="display:none;">Publish to the Agora</a>
-      <a href="#" id="copyLink" class="convo-btn" style="display:none;">Copy conversation</a>
+      <a href="#" id="playLink" class="convo-btn" style="display:none;" title="Watch it play out again at the table">Replay</a>
+      <a href="#" id="shareConvoLink" class="convo-btn" style="display:none;" title="Get a link to this conversation">Share</a>
+      <a href="#" id="publishLink" class="convo-btn" style="display:none;" title="Put this conversation in the Agora, where anyone can read it">Publish</a>
+      <a href="#" id="copyLink" class="convo-btn" style="display:none;" title="Copy the whole conversation as text">Copy text</a>
       <a href="#" id="resetLink" class="convo-btn" style="display:none;">Back to their bios</a>
     </div>
     <!-- settings toolbar: small icon buttons above the table (hover for labels) -->
@@ -9223,7 +9238,7 @@ async function shareConversation(){
   }
   try { await navigator.clipboard.writeText(url); btn.textContent = 'Link copied'; }
   catch(e){ history.replaceState(null, '', url); btn.textContent = 'Link is in the address bar'; }
-  setTimeout(() => { btn.textContent = 'Share conversation'; }, 2200);
+  setTimeout(() => { btn.textContent = 'Share'; }, 2200);
 }
 // opening a shared link: seat the same table and replay the conversation, threads and verdict
 async function loadSharedFromHash(){
@@ -9305,8 +9320,8 @@ function updatePublishButton(){
   const b = document.getElementById('publishLink'); if(!b) return;
   if(viewingShared || !fullTranscript.some(t => t.name !== 'You')){ b.style.display = 'none'; return; }
   b.style.display = 'inline-block';
-  if(published && published.lines === fullTranscript.length){ b.textContent = 'View in the Agora'; b.href = 'agora.html?c=' + published.id; }
-  else { b.textContent = published ? 'Publish update' : 'Publish to the Agora'; b.href = '#'; }
+  if(published && published.lines === fullTranscript.length){ b.textContent = 'View in Agora'; b.href = 'agora.html?c=' + published.id; }
+  else { b.textContent = published ? 'Publish update' : 'Publish'; b.href = '#'; }
 }
 
 // the confirmation box before anything goes public
