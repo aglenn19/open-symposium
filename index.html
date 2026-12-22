@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Symposium</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&family=GFS+Didot&family=IM+Fell+English:ital@1&family=Ma+Shan+Zheng&family=Amiri&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
 <style>
   :root{
     --ink: #0e1120;
@@ -813,6 +813,27 @@
   #leaningsLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203v18%27/%3E%3Cpath%20d%3D%27M7%2021h10%27/%3E%3Cpath%20d%3D%27M4%207h16%27/%3E%3Cpath%20d%3D%27M4%207l-3%207a3%203%200%200%200%206%200z%27/%3E%3Cpath%20d%3D%27M20%207l-3%207a3%203%200%200%200%206%200z%27/%3E%3C/svg%3E"); }
   #apiKeyLink{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%278%27%20cy%3D%2715%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M11%2012l9-9%27/%3E%3Cpath%20d%3D%27M17%206l3%203%27/%3E%3Cpath%20d%3D%27M15%208l2%202%27/%3E%3C/svg%3E"); }
 
+  /* ---------- the theater: the table fills the screen while a conversation plays (see theater.js) ---------- */
+  .th-ui{ display:none; }
+  .theater-on, .theater-on body{ overflow:hidden; }
+  #canvas-wrap.theater{ position:fixed; inset:0; width:100vw; height:100vh; height:100dvh; max-width:none; aspect-ratio:auto; margin:0; z-index:40; background:#080a14; touch-action:none; }
+  #canvas-wrap.theater canvas{ mask-image:none; -webkit-mask-image:none; }
+  #canvas-wrap.theater .th-ui{ display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:0.9rem; position:absolute; inset:0; padding:0 0.6rem calc(1rem + env(safe-area-inset-bottom, 0px)); pointer-events:none; }
+  .th-line{ width:min(720px, 100%); text-align:center; font-family:'Fraunces', serif; text-shadow:0 0 14px #070914, 0 0 5px #070914, 0 1px 2px #070914; }
+  .th-who{ margin:0; font-style:italic; font-weight:500; font-size:1.3rem; }
+  .th-who small{ font-style:normal; font-weight:400; font-size:0.92rem; color:var(--text-dim); margin-left:0.3rem; }
+  .th-said{ margin:0.25rem 0 0; font-size:clamp(1.08rem, 2.4vw, 1.4rem); line-height:1.42; color:#ece8dc; text-wrap:balance; }
+  .th-line.long .th-said{ font-size:clamp(0.98rem, 1.9vw, 1.15rem); }
+  .th-said span{ opacity:0; transition:opacity .45s ease-out; } .th-said .on{ opacity:1; }
+  .th-bar{ display:flex; flex-wrap:wrap; justify-content:center; gap:0.45rem; pointer-events:auto; }
+  .th-ui button{ font-family:'Space Grotesk', sans-serif; font-size:0.92rem; min-height:44px; padding:0 1rem; border-radius:999px; color:var(--text); background:rgba(22,26,46,0.88); border:1px solid var(--panel-line); cursor:pointer; }
+  .th-ui button.main{ background:var(--thread); border-color:var(--thread); color:#1a130c; font-weight:600; }
+  .th-ui button:focus-visible{ outline:2px solid var(--thread); outline-offset:2px; }
+  .th-ui [hidden]{ display:none; }
+  .th-follow{ pointer-events:auto; position:absolute; top:calc(0.9rem + env(safe-area-inset-top, 0px)); right:1rem; }
+  @media (max-width: 760px){ .th-bar{ gap:0.35rem; } .th-ui button{ padding:0 0.8rem; font-size:0.86rem; } }
+  #theaterBtn{ --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%209V4h5%27/%3E%3Cpath%20d%3D%27M20%209V4h-5%27/%3E%3Cpath%20d%3D%27M4%2015v5h5%27/%3E%3Cpath%20d%3D%27M20%2015v5h-5%27/%3E%3C/svg%3E"); }
+
   /* ---------- phones ---------- */
   @media (max-width: 760px){
     body{ padding: 1.6rem 0.7rem 3rem; }
@@ -970,6 +991,7 @@
     <!-- conversation actions: only appear once there's a conversation -->
     <div class="convo-actions">
       <a href="#" id="continueLink" class="convo-btn primary" style="display:none;">Keep talking</a>
+      <a href="#" id="playLink" class="convo-btn" style="display:none;">Watch it play out</a>
       <a href="#" id="shareConvoLink" class="convo-btn primary" style="display:none;">Share conversation</a>
       <a href="#" id="publishLink" class="convo-btn primary" style="display:none;">Publish to the Agora</a>
       <a href="#" id="copyLink" class="convo-btn" style="display:none;">Copy conversation</a>
@@ -978,6 +1000,7 @@
     <!-- settings toolbar: small icon buttons above the table (hover for labels) -->
     <div class="stage-bar">
       <div class="toolbar">
+        <a href="#" id="theaterBtn" class="tool-btn" title="Full screen" aria-label="Full screen" style="display:none;">Full screen</a>
         <a href="#" id="historyLink" class="tool-btn" title="Past conversations" aria-label="Past conversations">History</a>
         <a href="#" id="soundToggle" class="tool-btn" title="Ambient sound: off" aria-label="Ambient sound">Sound: off</a>
         <a href="#" id="voiceToggle" class="tool-btn" title="Read lines aloud: off" aria-label="Read lines aloud">Voice: off</a>
@@ -6675,6 +6698,10 @@
 } )();
 
 </script>
+<!-- the dust, the written night and the full-screen theater -->
+<script src="dust.js"></script>
+<script src="surround.js"></script>
+<script src="theater.js"></script>
 <script>
 // ---------- content: the full roster — user picks who's actually seated ----------
 const ALL_SEATS = [
@@ -7805,6 +7832,7 @@ const COLOR_THREAD_DIM_CSS = '#b8923a';
 
 const wrap = document.getElementById('canvas-wrap');
 let renderer, scene, camera, controls;
+const theater = (typeof stage !== 'undefined' && typeof ConversationDust !== 'undefined' && typeof WrittenNight !== 'undefined') ? stage : null;   // null if those files didn't load: everything still works without them
 let raycaster, mouse;
 let seats = [];
 let seatObjects = [];
@@ -8018,7 +8046,7 @@ function initScene(){
   introStart = REDUCED_MOTION ? Date.now() - 10000 : Date.now();  // reduced motion: skip the fly-in
 
   renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));   // crisp on every screen
+  renderer.setPixelRatio(theater ? theater.pixels(width, height) : Math.min(window.devicePixelRatio, 2));   // crisp on every screen
   renderer.setSize(width, height);
   renderer.shadowMap.enabled = !LITE;   // soft shadows are the heaviest effect, so phones skip them
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -8027,7 +8055,7 @@ function initScene(){
   // effects chain. WebGL2 gets a multisampled buffer so edges stay smooth after post-processing
   const pr = renderer.getPixelRatio();
   const rt = renderer.capabilities.isWebGL2   // smooth (anti-aliased) edges everywhere, phones included
-    ? new THREE.WebGLMultisampleRenderTarget(width*pr, height*pr, { format: THREE.RGBAFormat })
+    ? new THREE.WebGLMultisampleRenderTarget(width*pr, height*pr, Object.assign({ format: THREE.RGBAFormat }, renderer.getContext().getExtension('EXT_color_buffer_float') ? { type: THREE.HalfFloatType } : {}))   // extra range so bright dust keeps its color
     : undefined;
   composer = new THREE.EffectComposer(renderer, rt);
   composer.setPixelRatio(pr);
@@ -8074,7 +8102,7 @@ function initScene(){
   key.shadow.bias = -0.0004;
   key.shadow.radius = 4;
   key.shadow.camera.near = 2; key.shadow.camera.far = 16;
-  scene.add(key); scene.add(key.target);
+  scene.add(key); scene.add(key.target); window.__keyRef = key; // dimmed a little while the dust is up
 
   // follow-spot: fades in on whoever is selected or currently speaking
   focusLight = new THREE.SpotLight(0xffcf7a, 0, 12, 0.24, 0.85, 1);
@@ -8126,6 +8154,7 @@ function initScene(){
   addThinker(scene, tableThickness/2);
 
   tableTopY = tableThickness/2;
+  if(theater){ try { theater.build(); } catch(e){ console.error('theater off', e); theater.ready = false; } }
   raycaster = new THREE.Raycaster();
   mouse = new THREE.Vector2();
   rebuildSeats();
@@ -8135,6 +8164,7 @@ function initScene(){
   });
 
   wireInteraction();
+  onResize();
   window.addEventListener('resize', onResize);
   animate();
 }
@@ -8575,6 +8605,7 @@ function rebuildSeats(){
     seatObjects.push(entry);
     if(figure) applyModel(entry, s.name);
   });
+  if(theater) theater.seated();
   prefetchPortraits();
 
   // selection changed under us — bio/transcript state no longer lines up, reset cleanly
@@ -8627,6 +8658,7 @@ function handlePick(e){
   mouse.x = ((e.clientX-rect.left)/rect.width)*2-1;
   mouse.y = -((e.clientY-rect.top)/rect.height)*2+1;
   raycaster.setFromCamera(mouse, camera);
+  if(theater && theater.open) return;   // in the theater, a tap is just a tap
   const hits = raycaster.intersectObjects(seatObjects.map(o=>o.hitMesh));
   if(hits.length){
     const hitMesh = hits[0].object;
@@ -8637,10 +8669,13 @@ function handlePick(e){
 
 function onResize(){
   const width = wrap.clientWidth, height = wrap.clientHeight;
+  if(!renderer || !width || !height) return;
+  if(theater){ const pr = Math.min(theater.pixels(width, height), perfCap); renderer.setPixelRatio(pr); if(composer) composer.setPixelRatio(pr); }
   camera.aspect = width/height;
   camera.updateProjectionMatrix();
   renderer.setSize(width, height);
   if(composer) composer.setSize(width, height);
+  if(theater && theater.ready) theater.dust.U.px.value = height*renderer.getPixelRatio()/(2*Math.tan(camera.fov*Math.PI/360));   // grain size follows the screen
 }
 
 let lastActivity = Date.now();
@@ -8656,6 +8691,7 @@ function triggerFullSymposiumFlourish(){
 
 // safety net: watch a few seconds of frames after the intro; if this device is struggling
 // (under ~25 frames a second), drop to 1.5x resolution once. Most phones never trigger it.
+let perfCap = 2;
 let perfFrames = 0, perfStart = 0, perfChecked = false;
 function checkPerformance(){
   if(perfChecked || !introDone) return;
@@ -8666,6 +8702,7 @@ function checkPerformance(){
     perfChecked = true;
     const fps = perfFrames * 1000 / (now - perfStart);
     if(fps < 25 && renderer.getPixelRatio() > 1.5){
+      perfCap = 1.5;
       renderer.setPixelRatio(1.5);
       if(composer){ composer.setPixelRatio(1.5); composer.setSize(wrap.clientWidth, wrap.clientHeight); }
       console.info('Symposium: lowered resolution for smoother motion (' + fps.toFixed(0) + ' fps)');
@@ -8673,8 +8710,10 @@ function checkPerformance(){
   }
 }
 
-function animate(){
+let lastFrame = 0, frameDt = 1/60;
+function animate(ts){
   requestAnimationFrame(animate);
+  { const now = ts || performance.now(), raw = Math.min(0.1, Math.max(0.001, (now - lastFrame)/1000)); lastFrame = now; frameDt += (raw - frameDt)*0.25; }   // time since the last frame, evened out
   checkPerformance();
 
   if(!introDone){
@@ -8688,6 +8727,8 @@ function animate(){
       controls.update(); // sync OrbitControls' internal state to the camera's final resting position
       lastActivity = Date.now();
     }
+  } else if(theater && theater.open){
+    theater.camera(frameDt);          // the theater directs its own camera
   } else {
     controls.target.lerp(desiredTarget, 0.06);
     controls.update();
@@ -8698,16 +8739,18 @@ function animate(){
     }
   }
 
+  if(theater) theater.frame(frameDt);
   const t = Date.now() * 0.001;
+  const lampBase = 1.3 - (theater && theater.ready ? theater.dim * 0.4 : 0);
   let flourishBoost = 0;
   if(Date.now() < symposiumFlourishUntil){
     const elapsed = Date.now() - symposiumFlourishStart;
     const dur = symposiumFlourishUntil - symposiumFlourishStart;
     const p = elapsed / dur;
     flourishBoost = Math.sin(p * Math.PI) * 0.9; // rises then fades back to nothing
-    if(window.__lampRef) window.__lampRef.intensity = 1.3 + flourishBoost * 1.4;
-  } else if(window.__lampRef && window.__lampRef.intensity !== 1.3){
-    window.__lampRef.intensity = 1.3;
+    if(window.__lampRef) window.__lampRef.intensity = lampBase + flourishBoost * 1.4;
+  } else if(window.__lampRef){
+    window.__lampRef.intensity = lampBase;
   }
   thinkingBoost += ((thinkingOn ? 1 : 0) - thinkingBoost) * 0.04;   // torches flare while the table is thinking
   torchLights.forEach((light, i) => {
@@ -8847,6 +8890,7 @@ function seatPointFor(name){
   return e ? new THREE.Vector3(e.x*0.86, 1.05, e.z*0.86) : null;  // just above their head
 }
 function drawThread(from, to){
+  if(theater && theater.ready) return;     // the dust draws who is answering whom now
   const a = seatPointFor(from), b = seatPointFor(to);
   if(!a || !b) return;
   threadObjs.forEach(t => { t.target = Math.max(0.16, t.target * 0.6); }); // older threads fade back
@@ -8901,6 +8945,7 @@ const WAIT_GENERIC = ["{n} is gathering their thoughts…", "{n} is leaning in�
 let thinkingOn = false, thinkingTimer = null, thinkingStart = null, thinkingBoost = 0, thinkingSpun = false;
 function startThinking(){
   thinkingOn = true;
+  if(theater) theater.thinking();
   const names = seats.filter(s => !s.open && !s.tribute).map(s => s.name);
   const status = document.getElementById('askStatus');
   let k = 0, last = '';
@@ -8999,6 +9044,7 @@ function markLatestVerdict(){
 }
 
 async function addVerdict(gen){
+  if(theater && gen === renderGen) theater.finish();
   const panel = document.getElementById('transcript');
   const spoken = fullTranscript.filter(t => t.name !== 'You');
   if(spoken.length < 3 || !currentQuestion) return;
@@ -9015,6 +9061,7 @@ async function addVerdict(gen){
   verdicts.push({ at, v }); lastVerdict = v;
   track('checkpoint-reached', { number: verdicts.length });
   renderVerdictInto(card, v, verdicts.length);
+  if(theater) theater.verdict(v);
   markLatestVerdict();
   followScroll(false);
 }
@@ -9150,7 +9197,7 @@ async function shareConversation(){
   track('share-clicked');
   const btn = document.getElementById('shareConvoLink');
   const data = { v: 1, q: currentQuestion, s: seats.filter(s => !s.open && !s.tribute).map(s => s.name),
-    t: fullTranscript.map(t => t.src ? [t.name, t.to || '', t.line, t.re || '', t.src] : [t.name, t.to || '', t.line, t.re || '']), d: lastVerdict, ds: verdicts.map(x => [x.at, x.v]) };
+    t: fullTranscript.map(t => t.mood ? [t.name, t.to || '', t.line, t.re || '', t.src || '', t.mood] : t.src ? [t.name, t.to || '', t.line, t.re || '', t.src] : [t.name, t.to || '', t.line, t.re || '']), d: lastVerdict, ds: verdicts.map(x => [x.at, x.v]) };
   const url = location.origin + location.pathname + '#c=' + await packConversation(data);
   const touch = window.matchMedia('(pointer: coarse)').matches;
   if(touch && navigator.share){
@@ -9174,7 +9221,7 @@ async function loadSharedFromHash(){
 function replayConversation(data, statusText, opts){
   const seated = (data.s || []).filter(n => ALL_SEATS.some(s => s.name === n));
   if(seated.length >= 2){ selectedNames = seated; rebuildSeats(); }
-  const turns = data.t.map(([name, to, line, re, src]) => Object.assign({ name, to: to || null, line }, re ? { re } : {}, matchWork(name, src) ? { src: matchWork(name, src) } : {}));
+  const turns = data.t.map(([name, to, line, re, src, mood]) => Object.assign({ name, to: to || null, line }, re ? { re } : {}, mood ? { mood } : {}, matchWork(name, src) ? { src: matchWork(name, src) } : {}));
   showStoredConversation({ question: data.q, turns });
   inAnswerMode = true;
   document.getElementById('askStatus').textContent = statusText;
@@ -9200,6 +9247,7 @@ function replayConversation(data, statusText, opts){
   }
   document.getElementById('continueLink').style.display = 'inline-block';
   document.getElementById('chimeInRow').style.display = 'flex';
+  if(theater) theater.buttons();
 }
 
 // ---------- the Agora: publish this conversation, or reopen a published one ----------
@@ -9408,7 +9456,7 @@ async function askTableAboutComment(ag, conv, cm, nick){
     if(myGen !== renderGen) return;
     await q2;
   } catch(err){
-    if(myGen === renderGen) status.textContent = statusMessageFor(err);
+    if(myGen === renderGen){ status.textContent = statusMessageFor(err); if(theater) theater.trouble(); }
     console.error(err);
     return;
   } finally {
@@ -9847,6 +9895,7 @@ function exportLineCard(name, line){
 
 function resetTranscriptPanel(){
   renderGen++;
+  if(theater) theater.clear();
   if(biosOpen) setTimeout(() => renderBios(), 0);
   followTranscript = true; showJump(false);
   { const sh = document.getElementById('shareConvoLink'); if(sh) sh.style.display = 'none'; }
@@ -9890,6 +9939,7 @@ function startNewTranscript(question){
   heading.textContent = "The table on: \u201c" + question + "\u201d";
   panel.appendChild(heading); panel.appendChild(reconstructionNote());
   document.getElementById('detail').classList.remove('show');
+  if(theater) theater.ask(question);
   return renderGen;
 }
 
@@ -9900,6 +9950,7 @@ async function typeLine(el, text, gen, speed){
     if(gen !== renderGen) return;
     el.textContent = text.slice(0, i);
     pinWhileTyping();
+    if(theater) theater.typed(i);
     await sleep(speed);
   }
   if(gen === renderGen) el.textContent = text;
@@ -9941,6 +9992,7 @@ async function appendTurnsTyped(turns, gen){
     nameEl.textContent = turn.name;
     if(turn.to){ const toEl = document.createElement('span'); toEl.className = 't-to'; toEl.textContent = ' \u2192 ' + toLabel(turn.to); nameEl.appendChild(toEl); }
     if(turn.to) drawThread(turn.name, turn.to);
+    if(theater) theater.speak(turn);
 
     const lineEl = document.createElement('p');
     lineEl.className = 't-line typing';
@@ -10054,14 +10106,14 @@ RULES FOR AUTHENTICITY:
 6. Natural rhythm: a thinker may speak more than once or not at all. Line length varies, from one sharp sentence to about four. Not every line needs an image; a concrete example or argument beats a slogan.
 7. Sources: when a line genuinely draws on one specific work, give that work in "src", copied exactly from the speaker's "Citable as" list. If no single work fits, or the list says none, use null. Never cite a work for an idea it does not contain.${priorText}${memoryText}
 
-Write ${opts.turns ? turnTarget + ' or fewer' : 'about ' + turnTarget}${priorTurns.length ? ' more' : ''} turns. Respond ONLY with valid JSON: an array of objects with "name", "to", "line" and "src" keys, in speaking order. "name" is the speaker; "to" is the one person this line mainly answers or challenges (another seated thinker${priorTurns.some(t => t.name === 'You') ? ', or "You" for the living person' : ''}${priorTurns.some(t => t.guest) ? ', or the reader\'s name' : ''}), or null if it answers the question itself. Use only these exact names: ${JSON.stringify(activeNames)}. No markdown, no code fences, no text outside the JSON array.
+Write ${opts.turns ? turnTarget + ' or fewer' : 'about ' + turnTarget}${priorTurns.length ? ' more' : ''} turns. Respond ONLY with valid JSON: an array of objects with "name", "to", "mood", "line" and "src" keys, in speaking order. "name" is the speaker; "to" is the one person this line mainly answers or challenges (another seated thinker${priorTurns.some(t => t.name === 'You') ? ', or "You" for the living person' : ''}${priorTurns.some(t => t.guest) ? ', or the reader\'s name' : ''}), or null if it answers the question itself. "mood" is one word for what the line does, used only to animate the scene: "opens" (speaks to the whole table), "replies" (builds on or answers someone without clearly taking a side against them), "disagrees" (challenges or rejects what that person said), "agrees" (concedes or lands on common ground with that person), or "calms" (steps back from a dispute, reframes it or cools it down). Judge each line honestly; do not steer the conversation to vary the moods. Use only these exact names: ${JSON.stringify(activeNames)}. No markdown, no code fences, no text outside the JSON array.
 
 The question: ${question}`;
 
   const valid = new Set(activeNames.concat(['You']));
   const guestNames = new Set(priorTurns.filter(t => t.guest).map(t => t.guest));   // "to: Sarah" means the reader
   const clean = t => (t && activeNames.includes(t.name) && typeof t.line === 'string')
-    ? Object.assign({ name: t.name, line: t.line, to: guestNames.has(t.to) ? 'You' : ((valid.has(t.to) && t.to !== t.name) ? t.to : null) }, matchWork(t.name, t.src) ? { src: matchWork(t.name, t.src) } : {}) : null;
+    ? Object.assign({ name: t.name, line: t.line, to: guestNames.has(t.to) ? 'You' : ((valid.has(t.to) && t.to !== t.name) ? t.to : null) }, matchWork(t.name, t.src) ? { src: matchWork(t.name, t.src) } : {}, ['opens','replies','disagrees','agrees','calms'].includes(t.mood) ? { mood: t.mood } : {}) : null;
   const keep = t => { sessionLines.add(t.name + '|' + String(t.line).slice(0, 160)); rememberLine(t.name, t.line); };
   const out = [];
   const parse = makeTurnStreamParser(obj => { const t = clean(obj); if(t){ out.push(t); keep(t); if(onTurn) onTurn(t); } });
@@ -10429,7 +10481,7 @@ async function handleAskSubmit(){
       await addVerdict(myGen);
     }
   } catch(err){
-    if(myGen === renderGen) status.textContent = statusMessageFor(err);
+    if(myGen === renderGen){ status.textContent = statusMessageFor(err); if(theater) theater.trouble(); }
     console.error(err);
   } finally {
     stopThinking();
@@ -10481,6 +10533,7 @@ function finishConversationUI(){
   document.getElementById('continueLink').style.display = 'inline-block';
   document.getElementById('copyLink').style.display = 'inline-block';
   document.getElementById('chimeInRow').style.display = 'flex';
+  if(theater){ theater.finish(); theater.live = false; theater.buttons(); }
   saveConversationToHistory();
   incrementSessionCount();
 }
@@ -10547,6 +10600,7 @@ document.getElementById('continueLink').addEventListener('click', async (e) => {
   } catch(err){
     if(myGen === renderGen){
       status.textContent = statusMessageFor(err);
+      if(theater) theater.trouble();
     }
     console.error(err);
   } finally {
@@ -10588,6 +10642,7 @@ async function handleChimeIn(){
   decorateEntry(entry); panel.appendChild(entry);
   if(biosOpen) showTab('convo');
   followScroll(true);
+  if(theater) theater.speak(userTurn);
 
   const activeNames = seats.filter(s => !s.open && !s.tribute).map(s => s.name);
   const status = document.getElementById('askStatus');
@@ -10605,7 +10660,7 @@ async function handleChimeIn(){
     status.textContent = "Discussing: \u201c" + currentQuestion + "\u201d";
     if(myGen === renderGen) await addVerdict(myGen);
   } catch(err){
-    if(myGen === renderGen) status.textContent = statusMessageFor(err);
+    if(myGen === renderGen){ status.textContent = statusMessageFor(err); if(theater) theater.trouble(); }
     console.error(err);
   } finally {
     stopThinking();
@@ -10730,6 +10785,7 @@ function showStoredConversation(data){
   document.getElementById('copyLink').style.display = 'inline-block';
   document.getElementById('historyPanel').classList.remove('show');
   document.getElementById('askStatus').textContent = "Revisiting: \u201c" + data.question + "\u201d";
+  if(theater) theater.memory(data.turns);
 }
 
 document.getElementById('leaningsLink').addEventListener('click', (e) => {
