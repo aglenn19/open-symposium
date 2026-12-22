@@ -87,11 +87,16 @@
     const back = el('div', 'ag-modal-back');
     const box = el('div', 'ag-modal'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
     const x = el('button', 'ag-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
-    const close = () => { back.remove(); document.removeEventListener('keydown', esc); };
-    const esc = e => { if(e.key === 'Escape') close(); };
+    const from = document.activeElement;                                    // closing it puts you back where you were
+    const close = () => { const had = back.contains(document.activeElement); back.remove(); document.removeEventListener('keydown', esc); if(had && from && from.isConnected) from.focus({ preventScroll: true }); };
+    const esc = e => {
+      if(e.key === 'Escape') return close(); if(e.key !== 'Tab') return;
+      const all = [...box.querySelectorAll('a[href], button, input, textarea, select')].filter(x => !x.disabled && x.offsetParent), a = all[0], z = all[all.length - 1]; if(!a) return;      // Tab stays inside the box while it's open
+      if(!box.contains(document.activeElement) || (e.shiftKey && document.activeElement === a)){ e.preventDefault(); (e.shiftKey ? z : a).focus(); } else if(!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); }
+    };
     x.onclick = close; back.addEventListener('click', e => { if(e.target === back) close(); });
     document.addEventListener('keydown', esc);
-    box.appendChild(x); build(box, close); back.appendChild(box); document.body.appendChild(back);
+    box.appendChild(x); build(box, close); back.appendChild(box); document.body.appendChild(back); { const t = box.querySelector('.ag-modal-title'); if(t) box.setAttribute('aria-label', t.textContent); } box.querySelectorAll('.ag-msg').forEach(m => m.setAttribute('role', 'status'));
     const first = box.querySelector('input, button:not(.ag-x)'); if(first) setTimeout(() => first.focus(), 30);
     return close;
   }

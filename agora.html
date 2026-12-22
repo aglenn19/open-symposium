@@ -198,7 +198,7 @@
 <nav class="ag-nav" id="nav"><a class="ag-navlink" href="thinkers.html">The Philosophers</a></nav>
 
 <div class="writing" id="writing" aria-hidden="true"></div>
-<div class="wrap">
+<div class="wrap" role="main">
   <div id="feedView">
     <header>
       <span class="eyebrow">ΑΓΟΡΑ</span>
@@ -486,6 +486,7 @@ function voteRow(lineId){
     const v = lineVotes[lineId];
     agree.innerHTML = 'Agree<span class="n"></span>'; agree.querySelector('.n').textContent = v.agrees || '';
     disagree.innerHTML = 'Disagree<span class="n"></span>'; disagree.querySelector('.n').textContent = v.disagrees || '';
+    agree.setAttribute('aria-label', 'Agree' + (v.agrees ? ', ' + v.agrees + ' so far' : '')); disagree.setAttribute('aria-label', 'Disagree' + (v.disagrees ? ', ' + v.disagrees + ' so far' : '')); agree.setAttribute('aria-pressed', String(v.mine === 'agree')); disagree.setAttribute('aria-pressed', String(v.mine === 'disagree'));
     agree.classList.toggle('on', v.mine === 'agree'); disagree.classList.toggle('on', v.mine === 'disagree');
     const total = v.agrees + v.disagrees;
     split.style.display = total ? '' : 'none'; fill.style.width = total ? (100 * v.agrees / total) + '%' : '0';
@@ -500,7 +501,7 @@ function voteRow(lineId){
   return row;
 }
 function alertLine(row, text){
-  const m = A.el('span', 'ag-msg bad', text); row.appendChild(m); setTimeout(() => m.remove(), 4000);
+  const m = A.el('span', 'ag-msg bad', text); m.setAttribute('role', 'alert'); row.appendChild(m); setTimeout(() => m.remove(), 4000);
 }
 
 // ---------- one conversation ----------
@@ -526,7 +527,7 @@ async function showConversation(id){
   ]);
   await loadNicknames([conv.author, orig.data && orig.data.author, ...(branches.data || []).map(b => b.author)].filter(Boolean));
 
-  head.appendChild(A.el('p', 'q', conv.question));
+  { const h = A.el('p', 'q', conv.question); h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '1'); head.appendChild(h); }
   const by = A.el('span', 'byline');
   by.append('published by ', authorEl(conv), ' · ' + A.when(conv.created_at) + (conv.model ? ' · written by ' + conv.model : ''));
   head.appendChild(by);
@@ -577,11 +578,11 @@ async function showConversation(id){
   const human = authorName(conv);
   lines.forEach(line => {
     const row = A.el('div', 'line' + (line.speaker === 'You' ? ' human' : ''));
-    row.appendChild(A.face(line.speaker === 'You' ? human : line.speaker));
+    { const f = A.face(line.speaker === 'You' ? human : line.speaker); f.setAttribute('aria-hidden', 'true'); row.appendChild(f); }      // the name is right next to it
     const col = A.el('div'); col.style.flex = '1';
     const who = A.el('p', 'who', line.speaker === 'You' ? human + ' (at the table)' : line.speaker);
     if(line.to_speaker){ who.appendChild(A.el('span', 'to', ' → ' + (line.to_speaker === 'You' ? human : line.to_speaker))); }
-    col.appendChild(who);
+    who.setAttribute('role', 'heading'); who.setAttribute('aria-level', '2'); who.setAttribute('aria-label', who.textContent.replace(' \u2192 ', ' to ')); col.appendChild(who);
     if(line.re) col.appendChild(A.el('p', 're', 'answering: ' + line.re));
     col.appendChild(A.el('p', 'body', line.body));
     if(line.speaker !== 'You' && line.source){ const t = sourceTag(line.speaker, line.source); if(t) col.appendChild(t); }

@@ -95,6 +95,7 @@ const stage = {
   finish(){
     if(!this.ready || this.ended || !this.dust.count && !this.dust.ev) return; this.ended = true; this.live = false; this.line = null;
     this.dust.settle(); this.night.settle(); { const s = this.sfx(); if(s) s.settle(fullTranscript.map(t => t.name)); } this.aim({ mood:'settle' });
+    if(window.say) say('The table has finished speaking.');
     this.caption('This conversation, from above', '', 'Like a snowflake, no other one draws this picture.', 'var(--thread)', true); this.buttons();
   },
   memory(turns){

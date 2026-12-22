@@ -451,6 +451,7 @@
   .picker-group{ margin-bottom: 1.15rem; }
   .picker-group:last-child{ margin-bottom: 0; }
   .picker-group-label{
+    background:none; border:0; padding:0; text-align:left;
     font-family:'Fraunces', serif;
     font-weight: 500;
     font-size: 0.74rem;
@@ -577,6 +578,7 @@
   .t-src{ margin:0.3rem 0 0; font-size:0.78rem; color: var(--text-dim); }
   .t-src i{ color: var(--text); opacity:0.85; }
   .t-src a, .bio-more a, .t-recon a{ color: var(--thread); text-decoration:none; }
+  .t-src a{ text-decoration:underline; text-underline-offset:3px; }
   .t-src a:hover, .bio-more a:hover, .t-recon a:hover{ text-decoration:underline; }
   .t-recon{ margin:-0.3rem 0 0.9rem; font-size:0.78rem; color: var(--text-dim); }
   .bio-more{ margin:0.6rem 0 0; font-size:0.85rem; color: var(--text-dim); }
@@ -723,8 +725,7 @@
     border: none;
     padding: 0;
     cursor: pointer;
-    opacity: 0.7;
-    transition: color 0.15s ease, opacity 0.15s ease;
+    transition: color 0.15s ease;
   }
 
   .chime-in-row{
@@ -8818,7 +8819,7 @@ function shortVerdict(text){
   return m ? m[0].trim() : t.split(/\s+/).slice(0, 40).join(' ') + '…';
 }
 function renderVerdictInto(card, v, n){
-  card.classList.remove('pending');
+  const fresh = card.classList.contains('pending'); card.classList.remove('pending');
   card.innerHTML = '';
   card.__v = v;
   const add = (cls, label, text) => {
@@ -8841,6 +8842,7 @@ function renderVerdictInto(card, v, n){
     b.addEventListener('click', () => takeUpQuestion(v.open));
     slot.appendChild(l); slot.appendChild(q); slot.appendChild(b); card.appendChild(slot);
   }
+  if(fresh && window.say) say([...card.querySelectorAll('p, blockquote')].map(p => p.textContent.trim().replace(/[.?!]$/, '')).join('. '));      // read out by screen readers
 }
 // "Take it up": point the chime-in box at the open question
 function takeUpQuestion(q){
@@ -9491,13 +9493,15 @@ function buildChipIcon(name, isTribute, active){
 
 function renderPickerChips(){
   const container = document.getElementById('pickerChips');
+  const at = container.contains(document.activeElement) && document.activeElement.dataset.key;      // the list is redrawn on every pick: remember where the keyboard was
   container.innerHTML = '';
 
   PICKER_GROUPS.forEach(group => {
     const section = document.createElement('div');
     section.className = 'picker-group';
 
-    const label = document.createElement('div');
+    const label = document.createElement('button'); label.type = 'button'; label.dataset.key = 'group:' + group.label;
+    label.setAttribute('aria-label', group.label + ': seat or clear all ' + group.names.length);
     label.className = 'picker-group-label';
     label.textContent = group.label;
     label.addEventListener('click', () => toggleGroup(group));
@@ -9510,7 +9514,7 @@ function renderPickerChips(){
       const seatData = ALL_SEATS.find(s => s.name === name);
       const active = selectedNames.includes(name);
       const chip = document.createElement('button');
-      chip.type = 'button';
+      chip.type = 'button'; chip.dataset.key = name; chip.setAttribute('aria-pressed', String(active));
       chip.className = 'chip' + (active ? ' active' : '') + (seatData.tribute ? ' tribute' : '');
       chip.appendChild(buildChipIcon(name, !!seatData.tribute, active));
       const nameEl = document.createElement('span');
@@ -9524,6 +9528,8 @@ function renderPickerChips(){
     section.appendChild(grid);
     container.appendChild(section);
   });
+
+  if(at) [...container.querySelectorAll('[data-key]')].find(x => x.dataset.key === at)?.focus({ preventScroll: true });
 
   // you can empty the table while choosing; asking a question still needs at least two
   const count = document.getElementById('pickerCount'), n = selectedNames.length;
@@ -10870,5 +10876,6 @@ if(document.fonts && document.fonts.ready){
 }
 
 </script>
+<script src="access.js"></script>
 </body>
 </html>

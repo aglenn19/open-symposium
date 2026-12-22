@@ -69,6 +69,7 @@ function agoraWriting(box, phrases){
 
 // ---------- back to the top: a round button that shows up once you're well down a long page ----------
 (() => {
+  if(!document.getElementById('writing')) return;                         // only the Agora and the Philosophers page, not the table
   const b = document.createElement('button'); b.type = 'button'; b.className = 'to-top'; b.setAttribute('aria-label', 'Back to the top'); b.title = 'Back to the top';
   b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
   b.onclick = () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
