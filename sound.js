@@ -46,7 +46,7 @@ class TableSound {
   }
   // every time the music starts it gets a fresh channel, and stopping throws the old one away.
   // Without this, chords from before would still be ringing underneath when it's turned back on
-  channel(){ this.drop(); this.dry = this.ctx.createGain(); this.dry.connect(this.master); this.dry.connect(this.hall); }
+  channel(){ this.drop(); this.ringing = null; this.lastChord = 0; this.dry = this.ctx.createGain(); this.dry.connect(this.master); this.dry.connect(this.hall); }
   drop(){ const d = this.dry; if(!d) return; this.dry = null; const t = this.ctx.currentTime; d.gain.setTargetAtTime(0, t, .12); setTimeout(() => d.disconnect(), 900); }
   on(v){
     if(v === !!this.playing) return; this.playing = v; if(v) this.channel(); else this.drop();
@@ -74,7 +74,9 @@ class TableSound {
   }
   hz(n){ return 73.42*Math.pow(2, n/12); }
   change(t){                                                                                     // a new chord, never one of the last two
-    const list = CHORDS[{ calm:'open', open:'open', tense:'tense', warm:'warm' }[this.mood]].filter(c => !this.recent.includes(c)), c = pick(list); this.recent = [c, this.recent[0]]; this.chord = c;
+    const list = CHORDS[{ calm:'open', open:'open', tense:'tense', warm:'warm' }[this.mood]].filter(c => !this.recent.includes(c)), c = pick(list); this.recent = [c, this.recent[0]]; this.chord = c; this.lastChord = t;
+    if(this.ringing) this.ringing.gain.setTargetAtTime(0, t + .8, 1.3);                             // the old chord bows out as the new one comes in, so they never pile up
+    this.ringing = this.ctx.createGain(); this.ringing.connect(this.dry);
     const len = this.mood === 'tense' ? 8.5 : 13; c.forEach((n, i) => { if(i > 1 && Math.random() < .18) return; this.pad(this.hz(n + (i > 2 && Math.random() < .25 ? 12 : 0)), t + rnd(0, 1.6), (i ? .05 : .085)*rnd(.7, 1.1), len); });
   }
   phrase(t){                                                                                     // a short tune, made up on the spot: new length, rhythm, shape and instrument
@@ -93,7 +95,7 @@ class TableSound {
   osc(f, t, stop, type){ const o = this.ctx.createOscillator(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); o.start(t); o.stop(stop); return o; }
   pad(f, t, vol, len){
     const g = this.ctx.createGain(), l = this.ctx.createBiquadFilter(); l.type = 'lowpass'; l.frequency.setValueAtTime(260, t); l.frequency.linearRampToValueAtTime(rnd(600, 1100), t + len*.45); l.frequency.linearRampToValueAtTime(280, t + len);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + len*.36); g.gain.setValueAtTime(vol, t + len*.55); g.gain.linearRampToValueAtTime(0, t + len*1.25); l.connect(g).connect(this.dry);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + len*.36); g.gain.setValueAtTime(vol, t + len*.55); g.gain.linearRampToValueAtTime(0, t + len*1.25); l.connect(g).connect(this.ringing || this.dry);
     [-6, 5].forEach(d => { const o = this.osc(f, t, t + len*1.3, 'triangle'); o.detune.value = d + rnd(-2, 2); o.connect(l); }); const s = this.osc(f*2, t, t + len*1.3, 'sine'), sg = this.ctx.createGain(); sg.gain.value = .25; s.connect(sg).connect(l);
   }
   harp(f, t, vol){                                                                               // a plucked string: pull it aside, let go, and let that shape run round a loop, softening each time
@@ -115,7 +117,8 @@ class TableSound {
   owl(t){ const f = rnd(300, 360); [[0, .22], [.42, .16], [.72, .6]].forEach(([a, l]) => { const o = this.osc(f, t + a, t + a + l + .4), g = this.ctx.createGain(); o.frequency.linearRampToValueAtTime(f*.93, t + a + l); g.gain.setValueAtTime(0, t + a); g.gain.linearRampToValueAtTime(.03, t + a + .06); g.gain.setTargetAtTime(0, t + a + l*.7, .07); o.connect(g).connect(this.dry); }); }
 
   /* ---------- what the conversation does to it ---------- */
-  feel(m){ if(m === this.mood) return; this.mood = m; if(this.next.chord !== undefined) this.next.chord = Math.min(this.next.chord, this.ctx.currentTime + 2.1); delete this.next.pulse; }
+  // a new mood brings the next chord sooner, but never within 5 seconds of the last one
+  feel(m){ if(m === this.mood) return; this.mood = m; if(this.next.chord !== undefined) this.next.chord = Math.min(this.next.chord, Math.max(this.ctx.currentTime + 2.1, (this.lastChord || 0) + 5)); delete this.next.pulse; }
   ask(){ this.feel('open'); }
   speak({ mood }){ this.busy = 1.5; this.feel({ disagrees:'tense', calms:'calm', agrees:'warm' }[mood] || 'open'); }
   drift(){ this.busy = 1.5; }
