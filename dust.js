@@ -309,7 +309,7 @@ class ConversationDust {
         x = i*i*p[0]+2*i*u1*cx+u1*u1*q[0]+n()*w; z = i*i*p[1]+2*i*u1*cz+u1*u1*q[1]+n()*w; } }
     P[0]=x; P[1]=z; P[2]=c[0]*b; P[3]=c[1]*b; P[4]=c[2]*b; P[5]=s;
   }
-  _mark(e, now){
+  _mark(e, now){ if(this.onMark) this.onMark(e);
     const slot = this.count++ % MARK_SLOTS, K = this.K, P = [0,0,0,0,0,0], { tp, tc, tb } = this; this.marks.push(e); if(this.marks.length > MARK_SLOTS) this.marks.shift();
     for(let i = slot*K, end = i+K; i < end; i++){ this._grain(e, .026, P); const j = i*3; tp[j]=P[0]; tp[j+1]=this.Y+Math.random()*.01; tp[j+2]=P[1]; tc[j]=P[2]; tc[j+1]=P[3]; tc[j+2]=P[4]; tb[i] = now ? -9 : this.T + .15 + P[5]*1.4; }
     for(const n in this.tg.attributes) this.tg.attributes[n].needsUpdate = true;

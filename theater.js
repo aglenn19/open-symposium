@@ -48,8 +48,9 @@ const stage = {
     this.angle = n => { const e = this.entry(n); return e ? Math.atan2(e.z, e.x) : null; };
     this.dust = new ConversationDust(scene, { count: LITE ? 40000 : 120000, tableY: tableTopY, angleOf:this.angle, gain: LITE ? .8 : .4, grain: LITE ? .026 : .021, haze: LITE ? 1500 : 4000, markGrains: LITE ? 1500 : 2600 });
     this.night = new WrittenNight(scene, { angleOf:this.angle, floorY:SEAT_FLOOR_Y, small:LITE });
-    this.dust.onClash = () => { this.shake = REDUCED_MOTION ? 0 : 1; const s = this.sfx(); if(s) s.clash(); };
-    if(REDUCED_MOTION) this.dust.points.visible = this.dust.haze.visible = false;           // reduced motion: no flying dust, just the marks and the words
+    this.plain = typeof PlainLines === 'function' ? new PlainLines(scene, tableTopY) : null; this.dust.onMark = e => { if(this.plain) this.plain.mark(e); };
+    this.dust.onClash = () => { this.shake = REDUCED_MOTION || !this.particles ? 0 : 1; const s = this.sfx(); if(s) s.clash(); };
+    { let v = null; try { v = localStorage.getItem('symposium-particles'); } catch(e){} this.setParticles(v !== 'off'); }
     scene.children.forEach(o => { if(o.material && o.material.uniforms && o.material.uniforms.glow) this.sky = o.material.uniforms.glow.value; });
     this.skyDay = this.sky && this.sky.clone(); this.skyNight = new THREE.Color(0x070a16);
     controls.addEventListener('start', () => { this.grab = true; this.touched = performance.now(); });
@@ -63,13 +64,21 @@ const stage = {
     this.names = seats.map(s => s.open ? '+' : s.name); dealColors(this.names);
     clearTimeout(this.seatTimer); this.seatTimer = setTimeout(() => this.letter(), 700);      // redraw the lettering once the picking has settled down
   },
+  // particles on: the flying dust. Off: a plain arc from the speaker to the listener (pointer.js)
+  // With "reduce motion" set on the device there is never flying dust, just the marks and the words
+  setParticles(on, save){
+    this.particles = on = on || !this.plain; const d = this.dust; d.points.visible = d.haze.visible = on && !REDUCED_MOTION; d.table.visible = d.flash.visible = d.fire.visible = on; if(this.plain) this.plain.group.visible = !on;
+    if(save) try { localStorage.setItem('symposium-particles', on ? 'on' : 'off'); } catch(e){}
+    if(this.el){ this.buttons(); if(this.ended && this.el.who.textContent === 'This conversation, from above') this.say(this.fromAbove(), true); }
+  },
+  fromAbove(){ return this.particles ? 'Like a snowflake, no other one draws this picture.' : 'Each arc is one philosopher answering another.'; },
   letter(){ clearTimeout(this.seatTimer); if(this.ready && this.names) this.night.seat(this.names); },
 
   /* ---------- what happens at the table ---------- */
   clean(t){ const to = t.to && this.entry(t.to) ? t.to : null; return { name:t.name, to, line:String(t.line), mood: to || t.mood === 'calms' ? guessMood(Object.assign({}, t, { to })) : 'opens' }; },
   own(s){ s.x = dustLook(currentQuestion, this.lineNo++, s); return s; },                        // the look that belongs to this line in this conversation (see dustLook)
   ask(q){
-    if(!this.ready) return; this.acting = false; this.letter(); this.playing++; this.dust.reset(); this.night.reset(); this.live = true; this.ended = false; this.lineNo = 0;
+    if(!this.ready) return; this.acting = false; this.letter(); this.playing++; this.dust.reset(); if(this.plain) this.plain.reset(); this.night.reset(); this.live = true; this.ended = false; this.lineNo = 0;
     this.dust.ask(); this.night.speak({ mood:'ask' }); { const s = this.sfx(); if(s){ s.seat(this.names); s.ask(); } } this.aim({ mood:'ask' });
     this.caption('A question for the table', '', q, 'var(--thread)', true); this.buttons();
   },
@@ -79,7 +88,7 @@ const stage = {
     if(!this.ready || !this.entry(t.name)) return; if(!replay) this.interrupt(t); const s = this.line = this.own(this.clean(t)); this.ended = false;
     if(!replay && pace.rush){ this.dust._finish(); this.dust.remember(s); this.night.speak(s, true); this.line = null; return; }      // skipping to the end: just leave its mark
     this.parts = inParts(s.line); this.part = 0; this.lookAt = performance.now();
-    this.dust.say(s); this.night.speak(Object.assign({}, s, { line:this.parts[0].text })); { const f = this.sfx(); if(f){ f.seat(this.names); f.speak(s); } } this.aim(s);
+    this.dust.say(s); if(this.plain) this.plain.say(this.dust.ev); this.night.speak(Object.assign({}, s, { line:this.parts[0].text })); { const f = this.sfx(); if(f){ f.seat(this.names); f.speak(s); } } this.aim(s);
     const you = x => typeof toLabel === 'function' ? toLabel(x) : x;
     this.caption(s.name === 'You' ? 'You' : s.name, s.mood === 'calms' ? 'calms the table' : !s.to ? 'to the table' : ({ disagrees:'disagrees with ', agrees:'agrees with ' }[s.mood] || 'answers ') + you(s.to), this.parts[0].text, DUST_COLORS[s.name], s.name === 'You', true);
   },
@@ -94,16 +103,16 @@ const stage = {
   },
   finish(){
     if(!this.ready || this.ended || !this.dust.count && !this.dust.ev) return; this.ended = true; this.live = false; this.line = null;
-    this.dust.settle(); this.night.settle(); { const s = this.sfx(); if(s) s.settle(fullTranscript.map(t => t.name)); } this.aim({ mood:'settle' });
+    this.dust.settle(); if(this.plain) this.plain.settle(); this.night.settle(); { const s = this.sfx(); if(s) s.settle(fullTranscript.map(t => t.name)); } this.aim({ mood:'settle' });
     if(window.say) say('The table has finished speaking.');
-    this.caption('This conversation, from above', '', 'Like a snowflake, no other one draws this picture.', 'var(--thread)', true); this.buttons();
+    this.caption('This conversation, from above', '', this.fromAbove(), 'var(--thread)', true); this.buttons();
   },
   memory(turns){
-    if(!this.ready) return; this.letter(); this.playing++; this.acting = false; this.dust.reset(); this.night.reset(); this.live = false; this.ended = true; this.lineNo = 0; this.dust.remember({ mood:'ask' });
+    if(!this.ready) return; this.letter(); this.playing++; this.acting = false; this.dust.reset(); if(this.plain) this.plain.reset(); this.night.reset(); this.live = false; this.ended = true; this.lineNo = 0; this.dust.remember({ mood:'ask' });
     turns.forEach(t => { if(this.entry(t.name)){ const s = this.own(this.clean(t)); this.dust.remember(s); this.night.speak(s, true); } });
-    this.dust.settle(); this.night.settle(); this.aim({ mood:'settle' }); this.caption('This conversation, from above', '', 'Like a snowflake, no other one draws this picture.', 'var(--thread)', true); this.buttons();
+    this.dust.settle(); if(this.plain) this.plain.settle(); this.night.settle(); this.aim({ mood:'settle' }); this.caption('This conversation, from above', '', this.fromAbove(), 'var(--thread)', true); this.buttons();
   },
-  clear(){ if(!this.ready) return; this.playing++; this.live = false; this.ended = false; this.line = null; this.dust.reset(); this.night.reset(); this.leave(); this.buttons(); },
+  clear(){ if(!this.ready) return; this.playing++; this.live = false; this.ended = false; this.line = null; this.dust.reset(); if(this.plain) this.plain.reset(); this.night.reset(); this.leave(); this.buttons(); },
 
   trouble(){ if(!this.ready) return; this.live = false; this.leave(); if(!fullTranscript.length) this.clear(); },      // the AI failed: step aside so the message can be read
 
@@ -148,6 +157,7 @@ const stage = {
       keep: btn('Keep talking', () => document.getElementById('continueLink').click(), 'main'),
       voice: btn('Add your voice', () => { this.shrink(); const i = document.getElementById('chimeInInput'); document.getElementById('chimeInRow').scrollIntoView({ block:'center' }); i.focus(); }),
       again: btn('Replay', () => this.play()) };
+    this.el.dust = btn('', () => { this.setParticles(!this.particles, true); toolNote(this.particles ? 'Particles are on' : 'Particles are off'); if(typeof track === 'function') track('particles-toggled', { on: this.particles }); }, 'tool-btn dust', bar); this.el.dust.dataset.label = 'Particles'; this.el.dust.title = 'Particles'; this.el.dust.hidden = !this.plain;
     this.el.save = btn('', () => savePicture(), 'tool-btn save', bar); this.el.save.dataset.label = 'Save picture'; this.el.save.title = 'Save this conversation\u2019s picture'; this.el.save.setAttribute('aria-label', this.el.save.title);
     ['soundToggle', 'theaterBtn'].forEach(id => bar.appendChild(document.getElementById(id)));      // music and full screen live in the player bar too
     ['pointermove', 'pointerdown'].forEach(k => wrapEl.addEventListener(k, () => this.wake())); this.wake();
@@ -197,6 +207,7 @@ const stage = {
   buttons(){
     if(!this.el) return; const e = this.el, vis = id => { const x = document.getElementById(id); return x && x.style.display !== 'none'; }, done = !this.live && this.ended;
     const on = this.live && !pace.rush; e.hold.hidden = e.speed.hidden = e.skip.hidden = !on; e.hold.title = pace.paused ? 'Resume' : 'Pause'; e.hold.setAttribute('aria-label', e.hold.title); e.skip.title = 'Skip to the end'; e.skip.setAttribute('aria-label', e.skip.title); e.speed.title = 'Speed'; e.hold.classList.toggle('main', pace.paused); e.hold.dataset.label = pace.paused ? 'Play' : 'Pause'; e.speed.dataset.label = pace.speed + 'x speed'; e.skip.dataset.label = 'Skip'; e.hold.classList.toggle('on', pace.paused); e.speed.setAttribute('aria-label', 'Speed: ' + pace.speed + 'x'); e.stop.hidden = !this.live || this.acting; e.keep.hidden = !(done && vis('continueLink')); e.voice.hidden = !(done && vis('chimeInRow')); e.again.hidden = !(done && fullTranscript.length > 1);
+    e.dust.classList.toggle('on', this.particles); e.dust.setAttribute('aria-pressed', String(this.particles)); e.dust.setAttribute('aria-label', 'Particles');
     e.save.hidden = !(done && fullTranscript.length > 1 && typeof agoraCover === 'function');
     if(e.full){ e.full.dataset.label = this.big ? 'Exit' : 'Full screen'; e.full.title = this.big ? 'Exit full screen' : 'Full screen'; e.full.setAttribute('aria-label', e.full.title); }
     { const x = document.getElementById('listenLink'); if(x) x.style.display = done && this.recording && this.recording.marks.lines.length === fullTranscript.length ? 'inline-flex' : 'none'; }
@@ -227,7 +238,7 @@ const stage = {
     const dt = pace.paused && this.live ? 0 : real*(1 + (this.live ? pace.speed - 1 : 0)*.35);
     if(this.free && !this.big && this.live && !this.grab && !pace.paused && performance.now() - this.touched > 8000) this.follow();       // in the frame, go back to following a few seconds after the last drag
     if(this.free){ controls.enabled = true; controls.update(); return; }
-    const c = this.cam, S = this.shot, d = this.dust; if(d.heat > .4 && !REDUCED_MOTION) S.a += dt*.32*d.heat; else if(!this.ended && !this.line && !REDUCED_MOTION) S.a += dt*.06;     // circle the fire; drift while waiting
+    const c = this.cam, S = this.shot, d = this.dust; if(d.heat > .4 && !REDUCED_MOTION && this.particles) S.a += dt*.32*d.heat; else if(!this.ended && !this.line && !REDUCED_MOTION) S.a += dt*.06;     // circle the fire; drift while waiting
     const w = 2/(REDUCED_MOTION ? .01 : this.ended ? 1.55 : 1.15), q = w*dt, damp = 1/(1 + q + .48*q*q + .235*q*q*q);
     for(const n in c){ const off = c[n]-S[n], step = ((this.vel[n] || 0) + w*off)*dt; this.vel[n] = ((this.vel[n] || 0) - w*step)*damp; c[n] = S[n] + (off+step)*damp; }
     this.shake *= Math.exp(-dt*4); const fit = this.fit(), t = d.T, j = this.shake*.055, r = c.r*fit, h = c.h*fit;
@@ -240,7 +251,7 @@ const stage = {
     if(!this.ready) return; { const zz = this.live && !pace.paused && performance.now() - this.awake > 3500; if(zz !== this.zz) this.box.parentNode.classList.toggle('asleep', this.zz = zz); } const d = this.dust, k = s => 1-Math.exp(-dt*s), busy = d.mode !== 'idle';
     const want = performance.now() < (this.talkUntil || 0) ? 1 : .12; d.talking += (want - d.talking)*k(4);
     const act = pace.paused && this.live ? 0 : dt*(1 + (this.live ? pace.speed - 1 : 0)*.4);          // pause freezes the dust in the air; higher speeds hurry it along
-    d.update(act); this.night.update(act, d.heat); this.drift(act);
+    d.update(act); if(this.plain && !this.particles) this.plain.update(act, REDUCED_MOTION); this.night.update(act, d.heat); this.drift(act);
     this.dim += ((busy ? 1 : 0) - this.dim)*k(1.2); if(window.__keyRef) window.__keyRef.intensity = .85 - .27*this.dim; if(this.sky) this.sky.copy(this.skyDay).lerp(this.skyNight, this.dim);
     if(this.open && thinkingOn && !this.line && !pace.rush){ const s = document.getElementById('askStatus').textContent; if(s && s !== this.status && d.count){ this.status = s; this.caption('The table is thinking', '', s, 'var(--thread)', true, true); } }
     // while it's directing: put the place cards away and only name the people in the exchange
