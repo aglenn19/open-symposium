@@ -35,9 +35,10 @@
   details{ border-top:1px solid var(--panel-line); } details:last-of-type{ border-bottom:1px solid var(--panel-line); } summary{ cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:1rem; min-height:56px; font-family:'Fraunces', serif; font-size:1.15rem; } summary::-webkit-details-marker{ display:none; }
   summary::after{ content:''; width:9px; height:9px; margin-right:0.3rem; flex-shrink:0; border-right:2px solid var(--thread); border-bottom:2px solid var(--thread); transform:rotate(45deg); transition:transform .2s ease; } details[open] summary::after{ transform:rotate(-135deg); } details .in{ padding:0 0 1rem; max-width:44rem; }
   .wrong ul{ list-style:none; margin:0; padding:0; columns:2; column-gap:3rem; } .wrong li{ break-inside:avoid; margin:0 0 1.1rem; } .wrong li b{ display:block; font-family:'Fraunces', serif; font-weight:400; font-size:1.15rem; color: var(--thread); }
+  .last{ display:grid; grid-template-columns:1fr 1fr; gap:3rem; margin-top:4rem; } .last section{ margin:0; } .last h2{ font-size:1.4rem; }
   footer{ text-align:center; margin-top:4rem; font-family:'Fraunces', serif; font-size:0.9rem; } footer, footer a{ color: var(--text-dim); }
   @media (max-width: 760px){
-    body{ padding:3.6rem 1rem 3rem; } section{ margin-top:3rem; } .use{ grid-template-columns:1fr; gap:1.8rem; } .pic, .line{ grid-template-columns:1fr; } .rim{ padding:1.8rem 0.6rem; } .wrong ul{ columns:1; } th{ width:52%; }
+    body{ padding:3.6rem 1rem 3rem; } section{ margin-top:3rem; } .use{ grid-template-columns:1fr; gap:1.8rem; } .pic, .line{ grid-template-columns:1fr; } .rim{ padding:1.8rem 0.6rem; } .wrong ul{ columns:1; } .last{ grid-template-columns:1fr; margin-top:3rem; } th{ width:52%; }
   }
 </style>
 <!-- Usage stats (cookie-free; sign-in links live after the # and are never sent) -->
@@ -66,7 +67,7 @@
     <table>
       <tr><th scope="row">Watch, listen to or read any conversation in the Agora</th><td class="free">Free, no account</td></tr>
       <tr><th scope="row">Vote, comment, correct a line, or share a conversation</th><td class="free">Free, with an account</td></tr>
-      <tr><th scope="row">Ask the table your own question</th><td>Uses your own AI account. That company bills you for what you use; this site takes nothing</td></tr>
+      <tr><th scope="row">Ask the table your own question</th><td>Uses your own AI account. That company may charge you for what you use. This site takes nothing</td></tr>
     </table>
   </section>
 
@@ -127,16 +128,17 @@
   <section class="wrong" id="wrong">
     <h2>Where it can go wrong</h2>
   <ul>
-    <li><b>Flattening.</b> A few lines can’t carry a lifetime of thought. Expect simplification, and treat a line as an invitation to read, not a summary.</li>
-    <li><b>Misattribution.</b> The AI can blend a thinker with their followers, critics or popular image (Machiavelli and “Machiavellian”, Nietzsche and his misreaders).</li>
-    <li><b>Contested readings.</b> Scholars disagree about what many of these people meant. The notes pick a mainstream reading; they don’t settle debates.</li>
-    <li><b>Thinner knowledge.</b> AI models know less, and less reliably, about some traditions (classical Indian, Chinese and Islamic philosophy among them) than about modern Europe.</li>
-    <li><b>Second-hand figures.</b> Socrates, Pythagoras, Diogenes, Zeno, the Buddha and Laozi are known through others’ accounts or later texts; anything said in their voice is a reconstruction of a reconstruction.</li>
-    <li><b>Not all are academic philosophers.</b> Alan Watts, for example, was a popular interpreter; there’s no scholarly encyclopedia entry for him, so his card links to Wikipedia.</li>
+    <li><b>Flattening</b> A few lines can’t carry a lifetime of thought. Expect simplification, and treat a line as an invitation to read, not a summary.</li>
+    <li><b>Misattribution</b> The AI can blend a thinker with their followers, critics or popular image (Machiavelli and “Machiavellian”, Nietzsche and his misreaders).</li>
+    <li><b>Contested readings</b> Scholars disagree about what many of these people meant. The notes pick a mainstream reading; they don’t settle debates.</li>
+    <li><b>Thinner knowledge</b> AI models know less, and less reliably, about some traditions (classical Indian, Chinese and Islamic philosophy among them) than about modern Europe.</li>
+    <li><b>Second-hand figures</b> Socrates, Pythagoras, Diogenes, Zeno, the Buddha and Laozi are known through others’ accounts or later texts; anything said in their voice is a reconstruction of a reconstruction.</li>
+    <li><b>Not all are academic philosophers</b> Alan Watts, for example, was a popular interpreter; there’s no scholarly encyclopedia entry for him, so his card links to Wikipedia.</li>
   </ul>
 
   </section>
 
+  <div class="last">
   <section class="text" id="fix">  <h2>Correcting a line</h2>
   <p>Signed-in readers can flag any line in the Agora with <b>Misrepresents them?</b>, or suggest a fix to a philosopher’s notes on <a href="thinkers.html">their page</a>. A person reads every one. Accepted corrections are shown on that thinker’s page with the sender’s name, counted on their profile, and used to revise the notes the AI reads. Declined ones stay private to the sender.</p>
 
@@ -152,6 +154,7 @@
   <section class="text">  <h2>Who made it</h2>
   <p>The Symposium is an independent project, built for people who like arguing about ideas. It has no affiliation with any university or with the encyclopedias it links to. If you teach or research any of these thinkers and the notes for one of them make you wince, a correction from you is the most useful thing this site can get.</p>
 </section>
+  </div>
   <footer><a href="thinkers.html">The Philosophers</a> · <a href="agora.html">The Agora</a> · <a href="privacy.html">Privacy and community rules</a></footer>
 </main>
 <!-- the table's own drawing code, so the picture here is drawn exactly the way the site draws it -->
