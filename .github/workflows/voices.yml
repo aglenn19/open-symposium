@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        with: { ref: main }       # the newest version, even if this run had to wait its turn
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - name: Get the voices (kept between runs)
@@ -37,5 +38,14 @@ jobs:
         if: ${{ !cancelled() }}         # keep what got finished, even if a later one failed
         run: |
           git config user.name "Voice recorder" && git config user.email "actions@users.noreply.github.com"
-          git add voices && git diff --cached --quiet && echo "Nothing new" && exit 0
-          git commit -qm "New voice recordings" && git pull -q --rebase && git push -q
+          git add voices && git diff --cached --name-only -- voices | grep -v 'index.json$' > /tmp/new.txt || true
+          if [ ! -s /tmp/new.txt ]; then echo "Nothing new"; exit 0; fi
+          tar cf /tmp/new.tar -T /tmp/new.txt
+          # start from the newest site and lay the new recordings on top, so nothing can clash
+          for try in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main && tar xf /tmp/new.tar
+            python -c "import json, glob, os; json.dump(sorted(os.path.basename(f)[:-4] for f in glob.glob('voices/*.mp3')), open('voices/index.json', 'w'))"
+            git add voices && git commit -qm "New voice recordings" && git push -q origin HEAD:main && exit 0
+            sleep 10
+          done
+          exit 1
