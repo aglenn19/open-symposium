@@ -44,12 +44,11 @@ def spoken(text):
 
 # A German accent: the English sounds a German speaker finds hard, swapped for the nearest ones they'd use
 END = '(?=[ ,.!?;:]|$)'
+ACCENT = 2                                             # add 1 after changing the rules below, and those speakers get recorded again
 def german(ph, how):
-    if how == 'light': return re.sub('(?<!k)w', 'v', ph)                                     # only "what" > "vat"
-    ph = ph.replace('w', 'v').replace('\u00e6', '\u025b'); ph = re.sub('d' + END, 't', ph); ph = re.sub('z' + END, 's', ph)      # also "bat" > "bet", "good" > "goot"
-    if how != 'native': return ph.replace('\u0279', '\u027e')                                # the r is tapped
-    for eng, ger in {'\u0279': '\u027e', '\u028c': 'a', '\u025a': '\u0250', '\u0251\u02d0': 'a\u02d0', 'o\u028a': 'o\u02d0', 'e\u026a': 'e\u02d0', '\u1d7b': '\u026a'}.items(): ph = ph.replace(eng, ger)
-    return ph                                                                                # for a voice that only ever learned German sounds
+    if how == 'native': ph = ph.replace('\u027e', 't').replace('\u1d7b', '\u026a')            # a real German voice reads the quick American t in "capital" as an r
+    ph = re.sub('(?<!k)w(?![\u02c8\u02cc]?\u028cn)', 'v', ph)                                  # "what" > "vat", but "one" and "question" stay as they are
+    return re.sub('d' + END, 't', ph) if how == 'native' else ph                             # "good" > "goot"
 
 # Most voices come from Kokoro. A few come from Piper, which has more people to choose from
 kokoro, pipers = None, {}
@@ -80,7 +79,7 @@ class Piper:
 
 # A short code for who speaks, in which voice, saying what. If any of it changes, the code changes, and catchup.py records it again
 def stamp(talk):
-    return hashlib.sha256(json.dumps([[n, t, CAST[n], SAY] for n, t in talk['lines']], sort_keys=True).encode()).hexdigest()[:12]
+    return hashlib.sha256(json.dumps([[n, t, CAST[n], SAY] + ([ACCENT] if 'accent' in CAST[n] else []) for n, t in talk['lines']], sort_keys=True).encode()).hexdigest()[:12]
 
 def record(talk):
     parts, marks, now = [np.zeros(int(RATE * 0.4), 'float32')], [], 0.4
