@@ -31,7 +31,12 @@ def voice(k, mix):
     return sum(k.get_voice_style(name) * share for name, share in mix.items())
 
 def sentences(text):                                   # [(where it starts in the line, the sentence)]
-    return [(m.start(), m.group().strip()) for m in re.finditer(r'[^.!?]+[.!?]+["\u201d\u2019)]*\s*|[^.!?]+$', text) if m.group().strip()]
+    out = []
+    for m in re.finditer(r'[^.!?]+(?:[.!?]+["\'\u201d\u2019)]*(?:\s+|$)|$|[.!?]+)', text):
+        joins = out and (re.search(r'(\b(Mr|Mrs|Ms|Dr|St|vs|etc|e\.g|i\.e|[A-Z])\.|[.!?]\S*)$', out[-1][1]) and not out[-1][1].endswith((' ', '\n')) or re.search(r'\b(Mr|Mrs|Ms|Dr|St|vs|[A-Z])\.\s*$', out[-1][1]) or not re.search('[A-Za-z]', m.group()))
+        if joins and len(out[-1][1].strip()) < 400: out[-1][1] += m.group()          # "Mr. Hume" is one name, not two sentences
+        else: out.append([m.start(), m.group()])
+    return [(where, s.strip()) for where, s in out if re.search('[A-Za-z]', s)]
 
 def spoken(text):
     for word, sound in SAY.items(): text = re.sub(r'\b' + word + r'\b', sound, text)

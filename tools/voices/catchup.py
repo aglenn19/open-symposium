@@ -14,7 +14,7 @@ def ask(what):
 
 def main():
     import record as R
-    began, made = time.time(), 0
+    began, made, failed = time.time(), 0, 0
     for c in ask('conversations?select=id,question&is_qotd=eq.true&order=qotd_date.desc&limit=1000'):
         lines = ask('lines?select=speaker,body&conversation_id=eq.' + c['id'] + '&order=position.asc')
         talk = {'id': c['id'], 'lines': [[l['speaker'], l['body']] for l in lines]}
@@ -22,7 +22,10 @@ def main():
         have = os.path.join(VOICES, c['id'] + '.json')
         if os.path.exists(have) and json.load(open(have)).get('made') == R.stamp(talk): continue
         if time.time() - began > MINUTES * 60: print('out of time, the rest will be done next run'); break
-        print('recording:', c['question'], flush=True); R.record(talk); made += 1
-    print(made, 'recorded')
+        print('recording:', c['question'], flush=True)
+        try: R.record(talk); made += 1
+        except Exception as e: failed += 1; print('  could not record this one:', repr(e)[:300], flush=True)      # carry on with the others
+    print(made, 'recorded,', failed, 'failed')
+    if failed: sys.exit(1)                             # so GitHub shows a red mark and we know to look
 
 if __name__ == '__main__': main()
