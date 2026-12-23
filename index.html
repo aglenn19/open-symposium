@@ -847,6 +847,7 @@
   #canvas-wrap.directed:not(.theater) .th-who small{ font-size:0.86rem; }
   #canvas-wrap.directed:not(.theater) .th-said{ font-size:0.98rem; margin-top:0.1rem; }
   /* the player bar. It slips away while you watch and comes back when you move the mouse, tap the table, or pause */
+  @media (min-width: 761px) and (max-width: 980px){ .set-nav .tool-btn::after{ display:none; } .set-nav .tool-btn{ min-width:44px; justify-content:center; } }      /* tablets: icons only, so the links on the right have room */
   .th-bar{ display:flex; justify-content:center; gap:0.15rem; padding:0.2rem 0.3rem; border-radius:14px; border:1px solid var(--panel-line); background:rgba(13,17,34,0.86); pointer-events:auto; transition:opacity .35s ease; }
   .th-bar .tool-btn{ min-width:58px; background:none; cursor:pointer; } .th-bar .tool-btn[hidden]{ display:none; }
   .th-bar .tool-btn::before{ background:var(--text); width:18px; height:18px; } .th-bar .tool-btn::after{ color:#a9b0c9; }
@@ -1025,7 +1026,7 @@
   <a href="#" id="leaningsLink" class="tool-btn" data-label="Leanings" title="Your leanings" aria-label="Your leanings">Leanings</a>
   <a href="#" id="apiKeyLink" class="tool-btn" data-label="Your AI" title="Connect your AI" aria-label="Connect your AI">API Key</a>
 </nav>
-<nav class="ag-nav" id="agNav"><a class="ag-navlink" href="thinkers.html">The Philosophers</a><a class="ag-navlink" href="agora.html">The Agora</a></nav>
+<nav class="ag-nav" id="agNav"><a class="ag-navlink" href="thinkers.html">The Philosophers</a><a class="ag-navlink" href="agora.html">The Agora</a><a class="ag-navlink" href="about.html">How this works</a></nav>
 </div>
 
 <header>
