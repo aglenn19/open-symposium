@@ -1,0 +1,40 @@
+# Records the Question of the Day with free voices, then puts the recording on the site.
+# It checks a few times a day. When there is nothing new it stops within a minute or so.
+# To run it by hand: GitHub > Actions > "Record the voices" > Run workflow
+name: Record the voices
+on:
+  schedule:
+    - cron: '23 1,7,13,19 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write            # so it can save the recordings
+concurrency: voices          # never two at once
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Get the voices (kept between runs)
+        id: models
+        uses: actions/cache@v4
+        with: { path: models, key: voices-1 }
+      - if: steps.models.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p models && cd models
+          curl -fsSLO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+          curl -fsSLO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          for v in vits-piper-de_DE-thorsten-high vits-piper-en_US-libritts_r-medium; do curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/$v.tar.bz2 | tar xj; done
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q kokoro-onnx==0.6.1 soundfile==0.14.0 scipy
+      - name: Record what's missing
+        run: python tools/voices/catchup.py
+        env: { kokoro-onnx==0.6.1_DIR: '${{ github.workspace }}/models' }
+      - name: Put the new recordings on the site
+        run: |
+          git config user.name "Voice recorder" && git config user.email "actions@users.noreply.github.com"
+          git add voices && git diff --cached --quiet && echo "Nothing new" && exit 0
+          git commit -qm "New voice recordings" && git pull -q --rebase && git push -q
