@@ -32,8 +32,9 @@ jobs:
           pip install -q kokoro-onnx==0.6.1 soundfile==0.14.0 scipy
       - name: Record what's missing
         run: python tools/voices/catchup.py
-        env: { kokoro-onnx==0.6.1_DIR: '${{ github.workspace }}/models' }
+        env: { KOKORO_DIR: '${{ github.workspace }}/models' }
       - name: Put the new recordings on the site
+        if: ${{ !cancelled() }}         # keep what got finished, even if a later one failed
         run: |
           git config user.name "Voice recorder" && git config user.email "actions@users.noreply.github.com"
           git add voices && git diff --cached --quiet && echo "Nothing new" && exit 0
