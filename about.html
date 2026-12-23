@@ -4,69 +4,115 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How this works · The Symposium</title>
-<meta name="description" content="What the Symposium is, how its AI philosophers are made, where it can go wrong, and how to correct it.">
+<meta name="description" content="How to use the Symposium, what is free, how its AI philosophers are made, where it can go wrong, and how to correct it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="agora.css">
 <style>
-  * { box-sizing:border-box; }
-  html{ background: var(--ink-deep); scroll-behavior:smooth; }
-  body{ margin:0; min-height:100vh; padding: 3.6rem 1.2rem 4rem; color: var(--text); font-family:'Space Grotesk', sans-serif; -webkit-font-smoothing:antialiased; line-height:1.55;
+  *{ box-sizing:border-box; } html{ background: var(--ink-deep); overflow-x:clip; }
+  body{ margin:0; min-height:100vh; padding:3.6rem 1.2rem 4rem; color: var(--text); font-family:'Space Grotesk', sans-serif; -webkit-font-smoothing:antialiased; line-height:1.6;
     background: radial-gradient(ellipse 120% 60% at 50% 0%, #171b30 0%, var(--ink) 45%, var(--ink-deep) 100%); }
-  .wrap{ max-width: 760px; margin: 0 auto; }
-  .ag-nav{ position:fixed; }
-  .back{ position:fixed; top:0.9rem; left:1rem; z-index:20; }
-  header{ text-align:center; margin: 0.6rem 0 2rem; }
-  .eyebrow{ font-family:'Fraunces', serif; letter-spacing:0.4em; font-size:0.72rem; color: var(--thread); }
-  h1{ font-family:'Fraunces', serif; font-weight:400; font-size:2.4rem; margin:0.3rem 0 0.4rem; line-height:1.15; }
-  h2{ font-family:'Fraunces', serif; font-weight:400; font-size:1.5rem; margin:2.2rem 0 0.6rem; }
-  .subhead{ font-family:'Fraunces', serif; font-style:italic; color: var(--text-dim); margin:0; font-size:1.02rem; }
-  p, li{ font-size:1rem; }
-  a{ color: var(--thread); }
-  .lead{ font-family:'Fraunces', serif; font-size:1.12rem; line-height:1.6; }
-  .box{ padding:1rem 1.2rem; border-radius:14px; border:1px solid var(--panel-line); background: rgba(22,26,46,0.75); margin:1rem 0; }
-  .section-t{ font-family:'Fraunces', serif; letter-spacing:0.14em; text-transform:uppercase; font-size:0.72rem; color: var(--thread); margin:0 0 0.5rem; }
-  footer{ text-align:center; margin-top:3rem; font-family:'Fraunces', serif; font-size:0.84rem; color: var(--text-dim); }
-  footer a{ color: var(--text-dim); }
-  .wrap p, .wrap li{ color: var(--text); }
-  .wrap ul, .wrap ol{ padding-left:1.2rem; }
-  .wrap li{ margin:0.35rem 0; }
-  .dim{ color: var(--text-dim) !important; }
-  .rules li{ font-family:'Fraunces', serif; }
+  .wrap{ max-width:1040px; margin:0 auto; } .ag-nav{ position:fixed; } .back{ position:fixed; top:0.9rem; left:1rem; z-index:20; } a{ color: var(--thread); }
+  h1, h2, h3{ font-family:'Fraunces', serif; font-weight:400; margin:0; text-wrap:balance; line-height:1.2; }
+  header{ text-align:center; margin:0.6rem auto 0; max-width:44rem; } h1{ font-size:clamp(2rem, 5vw, 2.7rem); } .lead{ font-family:'Fraunces', serif; font-size:clamp(1.12rem, 2.4vw, 1.3rem); line-height:1.5; margin:0.9rem 0 0; text-wrap:pretty; }
+  section{ margin-top:4rem; scroll-margin-top:4.4rem; } h2{ font-size:1.7rem; margin-bottom:0.7rem; } p{ margin:0 0 0.8rem; } .text{ max-width:44rem; } .text ul, .text ol{ padding-left:1.2rem; margin:0 0 0.8rem; } .text li{ margin:0.4rem 0; }
+  .ag-btn{ text-decoration:none; } summary:focus-visible, a:focus-visible, .ag-btn:focus-visible{ outline:2px solid #ece8dc; outline-offset:2px; }
+
+  .use{ display:grid; grid-template-columns:repeat(3, 1fr); gap:1.6rem; } .use img{ display:block; width:100%; height:auto; border-radius:12px; } .use h3{ font-size:1.25rem; margin:0.8rem 0 0.25rem; } .use p{ margin:0; }
+
+  table{ width:100%; border-collapse:collapse; } th, td{ text-align:left; padding:0.85rem 1rem 0.85rem 0; border-bottom:1px solid var(--panel-line); vertical-align:top; } th{ font-weight:400; width:58%; } td{ font-family:'Fraunces', serif; } td.free{ color: var(--good); }
+
+  .pic{ display:grid; grid-template-columns:minmax(0, 30rem) 1fr; gap:1.6rem 3rem; align-items:center; }
+  .rim{ position:relative; padding:2rem 1.2rem; } .rim canvas{ display:block; width:100%; height:auto; border-radius:14px; } .rim span{ position:absolute; font-family:'Fraunces', serif; font-size:1rem; transform:translate(-50%, -50%); text-shadow:0 0 8px #0a0d1b, 0 0 8px #0a0d1b, 0 0 3px #0a0d1b; white-space:nowrap; transition:opacity .2s ease; }
+  .said{ min-height:8.6rem; } .said b{ display:block; font-family:'Fraunces', serif; font-weight:400; font-size:1.25rem; } .said p{ font-family:'Fraunces', serif; font-style:italic; margin:0.3rem 0 0; }
+  .slide{ display:block; margin:0 0 0.4rem; } input[type=range]{ width:100%; height:44px; margin:0; accent-color: var(--thread); cursor:pointer; } input[type=range]:focus-visible{ outline:2px solid #ece8dc; outline-offset:2px; border-radius:8px; }
+
+  .line{ display:grid; grid-template-columns:1fr 1fr; gap:1.6rem 3rem; align-items:start; } .one{ display:grid; grid-template-columns:3.2rem 1fr; gap:0 1rem; padding:1.2rem; border-radius:12px; background: rgba(22,26,46,0.85); border:1px solid var(--panel-line); }
+  .one img{ width:3.2rem; height:3.2rem; border-radius:50%; } .one p{ margin:0; } .one .n{ font-family:'Fraunces', serif; } .one .n b{ font-weight:400; color: var(--thread); } .one .q{ font-family:'Fraunces', serif; font-size:1.12rem; line-height:1.5; margin:0.35rem 0 0.6rem; } .one .s{ font-size:0.95rem; color: var(--text-dim); } .one .m{ font-size:0.95rem; margin-top:0.5rem; text-decoration:underline; text-underline-offset:3px; text-decoration-color: var(--panel-line); }
+  sup{ display:inline-grid; place-items:center; width:1.25rem; height:1.25rem; margin-left:0.35rem; border-radius:50%; background: var(--thread); color:#14100a; font:600 0.78rem 'Space Grotesk', sans-serif; vertical-align:middle; }
+  .key{ margin:0; padding:0; list-style:none; } .key li{ display:grid; grid-template-columns:2rem 1fr; margin:0 0 0.8rem; } .key sup{ margin:0.15rem 0 0; }
+
+  details{ border-top:1px solid var(--panel-line); } details:last-of-type{ border-bottom:1px solid var(--panel-line); } summary{ cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:1rem; min-height:56px; font-family:'Fraunces', serif; font-size:1.15rem; } summary::-webkit-details-marker{ display:none; }
+  summary::after{ content:''; width:9px; height:9px; margin-right:0.3rem; flex-shrink:0; border-right:2px solid var(--thread); border-bottom:2px solid var(--thread); transform:rotate(45deg); transition:transform .2s ease; } details[open] summary::after{ transform:rotate(-135deg); } details .in{ padding:0 0 1rem; max-width:44rem; }
+  .wrong ul{ list-style:none; margin:0; padding:0; columns:2; column-gap:3rem; } .wrong li{ break-inside:avoid; margin:0 0 1.1rem; } .wrong li b{ display:block; font-family:'Fraunces', serif; font-weight:400; font-size:1.15rem; color: var(--thread); }
+  footer{ text-align:center; margin-top:4rem; font-family:'Fraunces', serif; font-size:0.9rem; } footer, footer a{ color: var(--text-dim); }
+  @media (max-width: 760px){
+    body{ padding:3.6rem 1rem 3rem; } section{ margin-top:3rem; } .use{ grid-template-columns:1fr; gap:1.8rem; } .pic, .line{ grid-template-columns:1fr; } .rim{ padding:1.8rem 0.6rem; } .wrong ul{ columns:1; } th{ width:52%; }
+  }
 </style>
 <!-- Usage stats (cookie-free; sign-in links live after the # and are never sent) -->
 <script defer src="https://cloud.umami.is/script.js" data-website-id="95dec4bd-08b5-49d9-9361-ee6466afef65" data-exclude-hash="true"></script>
 </head>
 <body>
+<div class="writing" id="writing" aria-hidden="true"></div>
 <a class="ag-pill back" href="index.html">&larr; The table</a>
 <nav class="ag-nav"><a class="ag-navlink" href="thinkers.html">The Philosophers</a><a class="ag-navlink" href="agora.html">The Agora</a></nav>
-<div class="wrap">
+<main class="wrap">
   <header>
-    <span class="eyebrow">HOW THIS WORKS</span>
-    <h1>What you’re reading, and what you’re not</h1>
-    <p class="subhead">a plain account for curious readers and skeptical scholars alike</p>
+    <h1>How this works</h1>
+    <p class="lead">You ask a question, and philosophers from across 2,600 years argue about it. An AI writes every line, based on what each of them actually held. The lines are reconstructions, not quotations, and no substitute for reading the real thing.</p>
   </header>
 
-  <div class="box"><p class="lead" style="margin:0;">Every line at the table is written by an AI. It is a <b>reconstruction</b>: an attempt to show how these thinkers might argue about your question, based on what they actually held. It is not a quotation, not a translation, and not a substitute for reading them.</p></div>
+  <section aria-label="Using it">
+    <div class="use">
+      <div><img src="portraits/how/seat.jpg" width="720" height="540" alt="The list of philosophers, with the seated ones in gold"><h3>Choose who’s at the table</h3><p>Pick from 45 philosophers, or let it seat a group for you.</p></div>
+      <div><img src="portraits/how/table.jpg" width="720" height="540" alt="Two streams of dust meeting above the table as Confucius answers Nietzsche"><h3>Ask them something</h3><p>They answer you and each other. Add your own voice, or keep them talking.</p></div>
+      <div><img src="portraits/how/agora.jpg" width="720" height="540" alt="Past conversations in the Agora, each with its own picture"><h3>Or just watch and listen</h3><p><a href="agora.html">The Agora</a> has a new Question of the Day every day, plus conversations people have shared.</p></div>
+    </div>
+  </section>
 
-  <h2>How a line gets written</h2>
-  <ol>
-    <li><b>Notes on each thinker.</b> For everyone seated, the AI gets a short dossier: their era, how they sounded, the ideas in their range, their real works, how they argued, and what they would never say. <a href="thinkers.html">All 45 sets of notes are public</a>, word for word.</li>
-    <li><b>Rules.</b> The AI is told, among other things:
-      <ul class="rules">
+  <section id="cost">
+    <h2>What’s free, and what isn’t</h2>
+    <table>
+      <tr><th scope="row">Watch, listen to or read any conversation in the Agora</th><td class="free">Free, no account</td></tr>
+      <tr><th scope="row">Vote, comment, correct a line, or share a conversation</th><td class="free">Free, with an account</td></tr>
+      <tr><th scope="row">Ask the table your own question</th><td>Uses your own AI account. That company bills you for what you use; this site takes nothing</td></tr>
+    </table>
+  </section>
+
+  <section id="picture">
+    <h2>What the pictures mean</h2>
+    <div class="pic">
+      <div class="rim" id="rim"><canvas id="cv" width="640" height="640" role="img" aria-label="The dust picture of a ten-line conversation"></canvas></div>
+      <div>
+        <p>Every conversation draws its own picture, seen from above the table. Each dot on the rim is a philosopher. Each stroke is one line of the conversation, in the speaker’s color, running to whoever they were answering. How it’s drawn depends on whether they agreed, disagreed or simply replied.</p>
+        <label class="slide" for="n">Slide to see this one build up, line by line</label>
+        <input type="range" id="n" min="1" max="10" value="10">
+        <div class="said" id="said" aria-live="polite"></div>
+        <p>If you’d rather not see dust at the table, turn off <b>Particles</b> in the bar beneath it. You’ll get plain arrows from speaker to listener instead.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="line">
+    <h2>One line, up close</h2>
+    <div class="line">
+      <div class="one"><img src="portraits/small/simone-weil.jpg" alt=""><div>
+        <p class="n"><b>Simone Weil</b> &rarr; Emerson<sup>1</sup></p>
+        <p class="q">The rarest generosity is attention, looking at a suffering person without the self interposing, and that requires the self to grow quiet.<sup>2</sup></p>
+        <p class="s">drawing on <i>Waiting for God</i> · <a href="https://plato.stanford.edu/entries/simone-weil/" target="_blank" rel="noopener">SEP &#8599;</a><sup>3</sup></p>
+        <p class="m">Misrepresents them?<sup>4</sup></p></div></div>
+      <ol class="key">
+        <li><sup>1</sup><span>Who is speaking, and who they’re answering.</span></li>
+        <li><sup>2</sup><span>The AI’s words, not hers. It’s only a real quotation if it’s in quotation marks.</span></li>
+        <li><sup>3</sup><span>The real work the idea comes from, and a scholarly encyclopedia entry about the thinker.</span></li>
+        <li><sup>4</sup><span>In the Agora, tell us if a line gets someone wrong. A person reads every one.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="written">
+    <h2>How a line gets written</h2>
+    <div class="text"><p>For everyone seated, the AI gets a short set of notes: their era, how they sounded, their ideas, their real works, how they argued, and what they would never say. All 45 sets are public, word for word, at the bottom of each <a href="thinkers.html">philosopher’s page</a>. It also sees everything said so far, so nobody repeats themselves, and if you speak up, they answer you.</p></div>
+    <details><summary>The rules the AI is given</summary><div class="in text"><ul class="rules">
         <li>Pick the idea that fits this question, not just their most famous one.</li>
         <li>No invented quotations. Only put words in quotation marks if they are genuine, well-known wording; otherwise paraphrase.</li>
         <li>Only name works from the thinker’s list of real works.</li>
         <li>Reason from their own era: no knowledge of later history, science or thinkers.</li>
         <li>Real disagreement where views truly clash; concede only for a reason.</li>
         <li>When a line draws on one specific work, say which, from an approved list.</li>
-      </ul></li>
-    <li><b>Memory of the conversation.</b> Each new round sees everything said so far and is told not to repeat it. When you speak at the table, they answer you.</li>
-    <li><b>Checkpoints.</b> “Where the table stood” summaries are also written by the AI, from the transcript above them.</li>
-  </ol>
-
-  <h2>Source tags</h2>
-  <p>Some lines carry a small tag: <i>drawing on</i> a title, with a link to the <a href="https://plato.stanford.edu/" target="_blank" rel="noopener">Stanford Encyclopedia of Philosophy</a> (or the <a href="https://iep.utm.edu/" target="_blank" rel="noopener">Internet Encyclopedia of Philosophy</a> where Stanford has no entry).</p>
+      </ul></div></details>
+    <details><summary>More about the source tags</summary><div class="in text">  <p>Some lines carry a small tag: <i>drawing on</i> a title, with a link to the <a href="https://plato.stanford.edu/" target="_blank" rel="noopener">Stanford Encyclopedia of Philosophy</a> (or the <a href="https://iep.utm.edu/" target="_blank" rel="noopener">Internet Encyclopedia of Philosophy</a> where Stanford has no entry).</p>
   <ul>
     <li>The AI suggests the title. The site only keeps it if it matches a work on that thinker’s approved list, so a made-up book can’t appear.</li>
     <li>A tag points to the work the idea comes from. It is <b>not</b> a citation of a passage, and the AI can still pick the wrong work. If it does, use “Misrepresents them?”.</li>
@@ -74,7 +120,12 @@
     <li>The encyclopedia link is for the thinker, not for the line: it’s where to go for a careful, scholarly account.</li>
   </ul>
 
-  <h2>Where it can go wrong</h2>
+</div></details>
+    <details><summary>The “Where the table stood” summaries</summary><div class="in text"><p>These are also written by the AI, from the conversation above them.</p></div></details>
+  </section>
+
+  <section class="wrong" id="wrong">
+    <h2>Where it can go wrong</h2>
   <ul>
     <li><b>Flattening.</b> A few lines can’t carry a lifetime of thought. Expect simplification, and treat a line as an invitation to read, not a summary.</li>
     <li><b>Misattribution.</b> The AI can blend a thinker with their followers, critics or popular image (Machiavelli and “Machiavellian”, Nietzsche and his misreaders).</li>
@@ -84,18 +135,42 @@
     <li><b>Not all are academic philosophers.</b> Alan Watts, for example, was a popular interpreter; there’s no scholarly encyclopedia entry for him, so his card links to Wikipedia.</li>
   </ul>
 
-  <h2>Correcting it</h2>
-  <p>Signed-in readers can flag any line in the Agora with <b>Misrepresents them?</b>, or suggest a fix to a thinker’s notes on <a href="thinkers.html">their page</a>. A person reads every one. Accepted corrections are shown on that thinker’s page with the sender’s name, counted on their profile, and used to revise the notes the AI reads. Declined ones stay private to the sender.</p>
+  </section>
 
-  <h2>Which AI wrote it</h2>
-  <p>At the table, each visitor connects their own AI account, so a conversation may come from Claude, GPT, Gemini or another model; published conversations say which. The Question of the Day is written by Claude. Your AI key stays in your own browser and is never stored by this site (see the <a href="privacy.html">privacy policy</a>).</p>
+  <section class="text" id="fix">  <h2>Correcting a line</h2>
+  <p>Signed-in readers can flag any line in the Agora with <b>Misrepresents them?</b>, or suggest a fix to a philosopher’s notes on <a href="thinkers.html">their page</a>. A person reads every one. Accepted corrections are shown on that thinker’s page with the sender’s name, counted on their profile, and used to revise the notes the AI reads. Declined ones stay private to the sender.</p>
 
-  <h2 id="voices">Whose voices you hear</h2>
+</section>
+  <section class="text" id="voices">  <h2>Whose voices you hear</h2>
   <p>When a conversation has a <b>Listen</b> button, the voices are computer-made. Nobody knows how most of these people sounded, and none of the voices is meant to be a real recording or likeness. They come from free, open models: <a href="https://github.com/hexgrad/kokoro" target="_blank" rel="noopener">Kokoro</a> (Apache 2.0) for most of the table, and <a href="https://github.com/rhasspy/piper" target="_blank" rel="noopener">Piper</a> for three. Nietzsche and Heidegger use voices from <a href="https://www.openslr.org/141/" target="_blank" rel="noopener">LibriTTS-R</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), with a light accent added. Marx uses <a href="https://github.com/thorstenMueller/Thorsten-Voice" target="_blank" rel="noopener">Thorsten-Voice</a> (CC0).</p>
 
-  <h2>Who made it</h2>
+</section>
+  <section class="text">  <h2>Which AI wrote it</h2>
+  <p>At the table, each visitor connects their own AI account, so a conversation may come from Claude, GPT, Gemini or another model; published conversations say which. The Question of the Day is written by Claude. Your AI key stays in your own browser and is never stored by this site (see the <a href="privacy.html">privacy policy</a>).</p>
+
+</section>
+  <section class="text">  <h2>Who made it</h2>
   <p>The Symposium is an independent project, built for people who like arguing about ideas. It has no affiliation with any university or with the encyclopedias it links to. If you teach or research any of these thinkers and the notes for one of them make you wince, a correction from you is the most useful thing this site can get.</p>
-  <footer><a href="about.html">How this works</a> · <a href="thinkers.html">The philosophers’ notes</a> · <a href="agora.html">The Agora</a> · <a href="privacy.html">Privacy and community rules</a></footer>
-</div>
+</section>
+  <footer><a href="thinkers.html">The Philosophers</a> · <a href="agora.html">The Agora</a> · <a href="privacy.html">Privacy and community rules</a></footer>
+</main>
+<!-- the table's own drawing code, so the picture here is drawn exactly the way the site draws it -->
+<script src="dust.js"></script><script src="surround.js"></script><script src="theater.js"></script><script src="agora-art.js"></script>
+<script>
+// a real Question of the Day: [who spoke, to whom, how the line begins]
+const QUESTION = 'Should you live for yourself or for others?', SEATED = ['Nietzsche', 'Confucius', 'Mill', 'Simone Weil', 'Emerson'];
+const LINES = [["Emerson", "", "The question assumes a quarrel between self and others that I doubt is real. A man who has not trusted his own mind has nothing to give but borrowed coin, and his charity is mere imitation. Be first a self, and your service will be a gift a"], ["Simone Weil", "Emerson", "You speak as if the self were a treasure to be developed. I have found it is mostly an obstacle. The rarest generosity is attention, looking at a suffering person without the self interposing, and that requires the self to grow quiet. In th"], ["Nietzsche", "Simone Weil", "There it is: the self-emptying, the sickly sweetness of the ascetic. You call it attention, but I ask who profits from this valuation. Pity of this kind is the weak teaching the strong to feel ashamed of their fullness. I do not say live fo"], ["Confucius", "Nietzsche", "You and Master Weil both imagine a person standing alone, then ask what he owes. But no one begins alone. You were a son before you were anything else, and a person is cultivated through those relations: parent and child, ruler and subject,"], ["Mill", "Confucius", "I honor the point about relations, but custom alone cannot settle what we owe. Many who were told their duty was submission, women above all, were sacrificed to it, and everyone lost the talent wasted. I would have each person pursue his ow"], ["Simone Weil", "Nietzsche", "You ask who profits from my valuation. Ask it of your own overflowing. I worked beside women whose days were measured in pieces per minute, and not one of them was shamed by anyone's fullness. They were crushed by force, and force never nee"], ["Nietzsche", "Simone Weil", "A hit, I admit: the vanity of the giver is real, and I have diagnosed it in others with some pleasure. But your remedy is to abolish the one who gives, and that is a cure by amputation. You hate the self so thoroughly that I suspect it is y"], ["Mill", "Nietzsche", "You both speak as though the question were one of temperament, when it is partly one of arithmetic. A man of rare gifts who spends them for his own flourishing may benefit thousands, and I would not call that selfishness. But your overflowi"], ["Confucius", "Mill", "You fear that custom sacrifices the unwilling, and where ritual is empty, you are right. But a ritual rightly practiced is not a chain, it is how a person learns to be considerate before he has learned to calculate. Who will do your sums in"], ["Emerson", "Simone Weil", "Madam, I grant you the quiet self, but your quiet must be a quiet I have earned by listening to my own soul, not one assigned me by a rule. The Over-Soul does not ask me to vanish; it asks me to see that the same spirit looks out of the wor"]].map(([speaker, to_speaker, body]) => ({ speaker, to_speaker, body }));
+const cv = document.getElementById('cv'), rim = document.getElementById('rim'), slide = document.getElementById('n'), said = document.getElementById('said'), names = {};
+agoraWriting(document.getElementById('writing'), Object.values(WALL_WORDS).flat().filter(x => typeof x === 'string' && x.length > 5));
+SEATED.forEach((n, i) => { const s = names[n] = document.createElement('span'), a = i/(SEATED.length + 1)*Math.PI*2 - Math.PI/2; s.textContent = n; s.dataset.x = Math.cos(a); s.dataset.y = Math.sin(a); rim.appendChild(s); });      // same order and angles as the drawing
+function place(){ const b = cv.getBoundingClientRect(), r = rim.getBoundingClientRect(); for(const n in names){ const s = names[n], x = +s.dataset.x, y = +s.dataset.y, half = s.offsetWidth/2, X = b.left - r.left + b.width*(.5 + x*.461), Y = b.top - r.top + b.height*(.5 + y*.461); s.style.left = Math.max(half + 4, Math.min(r.width - half - 4, X)) + 'px'; s.style.top = (Y + (y < -.8 ? -22 : 20)) + 'px'; } }
+function show(){
+  const n = +slide.value, l = LINES[n - 1]; agoraCover(cv, LINES.slice(0, n), SEATED, QUESTION, 640, true);
+  for(const k in names){ names[k].style.color = DUST_COLORS[k] || ''; names[k].style.opacity = k === l.speaker || k === l.to_speaker || n === LINES.length ? 1 : .45; }
+  said.innerHTML = ''; const b = document.createElement('b'), p = document.createElement('p'); b.textContent = 'Line ' + n + ' of ' + LINES.length + ': ' + l.speaker + (l.to_speaker ? ' to ' + l.to_speaker : ' to the table'); b.style.color = DUST_COLORS[l.speaker]; p.textContent = '\u201c' + (l.body.match(/^[^.!?]+[.!?]/) || [l.body])[0] + '\u201d'; said.append(b, p);
+  slide.setAttribute('aria-valuetext', b.textContent);
+}
+let next = 0; slide.addEventListener('input', () => { cancelAnimationFrame(next); next = requestAnimationFrame(show); }); window.addEventListener('resize', place); show(); place(); if(document.fonts) document.fonts.ready.then(place);
+</script>
 </body>
 </html>
