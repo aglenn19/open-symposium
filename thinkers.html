@@ -83,6 +83,7 @@
 <!-- the table's own files: the wall words, and the dust pictures of each conversation -->
 <script src="dust.js"></script><script src="surround.js"></script><script src="theater.js"></script>
 <script src="agora-art.js"></script>
+<script src="voice.js"></script>
 <script>
 // =====================================================================
 //  The Philosophers. Two views on one page:
@@ -147,7 +148,7 @@ async function loadTables(n, box){
   const wall = A.el('div', 'wall');
   said.slice(0, 4).forEach(c => {
     const t = A.el('article', 'tile'), cov = A.el('div', 'cover'), k = A.el('canvas'), w = A.el('a', 'ag-btn watch round'), q = A.el('h3', 'q'), a = A.el('a', 'open', c.question);
-    w.href = 'index.html?agora=' + c.id + '&watch=1'; w.setAttribute('aria-label', 'Watch: ' + c.question); a.href = 'agora.html?c=' + c.id; q.appendChild(a); cov.append(k, w);
+    w.href = 'index.html?agora=' + c.id + '&watch=1'; w.setAttribute('aria-label', 'Watch: ' + c.question); TableVoice.upgrade(w, c.id, c.question); a.href = 'agora.html?c=' + c.id; q.appendChild(a); cov.append(k, w);
     t.append(cov, q, A.el('p', 'who2', 'with ' + c.seated.filter(x => x !== n).slice(0, 2).join(', ') + (c.seated.length > 3 ? ' and ' + (c.seated.length - 3) + ' more' : ''))); wall.appendChild(t);
     agoraCover(k, by[c.id], A.PHILOSOPHERS.filter(x => c.seated.includes(x)), c.question);
   });

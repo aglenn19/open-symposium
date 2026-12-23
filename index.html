@@ -9227,6 +9227,7 @@ async function showQotdBanner(ag){
   b.querySelector('.qb-label').textContent = q.qotd_date === today ? 'Question of the Day:' : 'Latest question:';
   b.querySelector('.qb-q').textContent = '\u201c' + q.question + '\u201d';
   b.style.display = 'inline-block';
+  TableVoice.has(q.id).then(y => { if(y){ b.href = 'index.html?agora=' + q.id + '&listen=1'; b.querySelector('.qb-go').innerHTML = 'Listen &rarr;'; } });      // spoken, once it has been recorded
   b.addEventListener('click', () => track('qotd-banner-clicked'));
 }
 

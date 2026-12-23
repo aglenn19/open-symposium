@@ -354,7 +354,7 @@ function cover(c){ const w = A.el('div', 'cover'), k = A.el('canvas'); w.appendC
 // one past Question of the Day: its picture, the question, and who clashed
 function pastTile(c, votes){
   const box = A.el('article', 'tile'), hook = hookOf(c), d = c.qotd_date ? new Date(c.qotd_date + 'T12:00:00') : new Date(c.created_at);
-  const top = cover(c), w = watchLink(c, 'round'); w.setAttribute('aria-label', 'Watch: ' + c.question); w.textContent = ''; top.appendChild(w); box.appendChild(top);
+  const top = cover(c), w = watchLink(c, 'round'); w.setAttribute('aria-label', 'Watch: ' + c.question); w.textContent = ''; TableVoice.upgrade(w, c.id, c.question); top.appendChild(w); box.appendChild(top);
   const h = A.el('h3', 'q'), a = A.el('a', 'open', c.question); a.href = 'agora.html?c=' + c.id; h.appendChild(a); box.appendChild(h);
   const st = votes && (votes.votes || votes.comments) ? ' \u00b7 ' + statText(votes, c) : '';
   box.appendChild(A.el('p', 'who2', (hook ? hook.a.line.speaker + ' vs ' + hook.b.line.speaker + ' \u00b7 ' : '') + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + st)); return box;

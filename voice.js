@@ -10,6 +10,10 @@
   const V = window.TableVoice = {
     ids(){ return list = list || fetch('voices/index.json').then(r => r.ok ? r.json() : []).catch(() => []); },
     async has(id){ return (await V.ids()).includes(id); },
+    // a picture's round play button: if the conversation has a recording, it speaks, and shows a sound wave instead of the triangle
+    async upgrade(link, id, question){
+      if(!await V.has(id)) return; link.href = 'index.html?agora=' + id + '&listen=1'; link.classList.add('voiced'); link.title = 'Hear it spoken out loud'; link.setAttribute('aria-label', 'Listen: ' + question);
+    },
     // the words said so far, so the captions light up in step with the voice
     letters(line, t){
       const at = line.at; let i = 0; while(at[i + 1] && t >= at[i + 1][1]) i++;
