@@ -5,7 +5,7 @@
   "Marcus Aurelius": {"voice": {"im_nicola": 0.55, "bm_george": 0.45}, "speed": 0.88, "english": "en-gb"},
   "Camus": {"voice": {"am_eric": 0.45, "am_onyx": 0.35, "ff_siwis": 0.2}, "speed": 0.9, "english": "en-us"},
   "Spinoza": {"voice": {"pm_alex": 0.6, "bm_lewis": 0.4}, "speed": 0.9, "english": "en-gb"},
-  "Diogenes": {"voice": {"am_puck": 1}, "speed": 1.0, "english": "en-us"},
+  "Diogenes": {"voice": {"em_santa": 1}, "speed": 0.96, "english": "en-us"},
   "Lao Tzu": {"voice": {"zm_yunyang": 1}, "speed": 0.82, "english": "en-us"},
   "de Beauvoir": {"voice": {"ff_siwis": 1}, "speed": 0.88, "english": "en-us"},
   "Alan Watts": {"voice": {"bm_george": 0.5, "bm_fable": 0.5}, "speed": 0.9, "english": "en-gb"},
