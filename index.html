@@ -210,6 +210,8 @@
     font-size: 0.72rem;
     margin: 0;
   }
+  .history-entry .h-q{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+  .history-publish{ display:block; width:fit-content; margin:-4px 0 18px 14px; padding:6px 0; background:none; border:0; color:var(--thread); font-family:'Fraunces', serif; font-size:0.85rem; text-decoration:underline; cursor:pointer; }
   .history-empty{
     font-family:'Fraunces', serif;
     font-style: italic;
@@ -9045,7 +9047,7 @@ async function loadSharedFromHash(){
 function replayConversation(data, statusText, opts){
   const seated = (data.s || []).filter(n => ALL_SEATS.some(s => s.name === n));
   if(seated.length >= 2){ selectedNames = seated; rebuildSeats(); }
-  const turns = data.t.map(([name, to, line, re, src, mood]) => Object.assign({ name, to: to || null, line }, re ? { re } : {}, mood ? { mood } : {}, matchWork(name, src) ? { src: matchWork(name, src) } : {}));
+  const turns = data.t.map(([name, to, line, re, src, mood, guest]) => Object.assign({ name, to: to || null, line }, guest ? { guest } : {}, re ? { re } : {}, mood ? { mood } : {}, matchWork(name, src) ? { src: matchWork(name, src) } : {}));
   showStoredConversation({ question: data.q, turns });
   inAnswerMode = true;
   document.getElementById('askStatus').textContent = statusText;
@@ -9122,7 +9124,7 @@ function confirmPublish(ag){
     const close = ag.modal((box, closeIt) => {
       box.appendChild(ag.el('p', 'ag-modal-title', published ? 'Publish the update?' : 'Publish to the Agora?'));
       const lead = ag.el('p', 'ag-modal-lead');
-      lead.innerHTML = 'Anyone can read it. It will show as published by <b></b>.' +
+      lead.innerHTML = 'Your full question and the whole conversation go with it, including anything you said. Anyone can read it. It will show as published by <b></b>.' +
         (published ? ' The new version replaces the one already up.' : '') +
         (continuedFrom ? ' It will link back to the table you joined.' : '') + ' Keep it civil: argue with ideas, not people.';
       lead.querySelector('b').textContent = (ag.profile && ag.profile.nickname) || 'you';
@@ -9139,6 +9141,24 @@ function confirmPublish(ag){
   });
 }
 
+// The Agora's headline holds 500 characters and each line 2,000. Anything longer is carried in full, never cut:
+// a long question gets a shortened headline and its full text as the first line; a long line continues on the next one.
+function splitText(text, max){
+  const out = []; let rest = String(text).trim();
+  while(rest.length > max){ let at = rest.lastIndexOf(' ', max); if(at < max / 2) at = max; out.push(rest.slice(0, at).trim()); rest = rest.slice(at).trim(); }
+  if(rest) out.push(rest);
+  return out;
+}
+function agoraPayload(question, turns, checks){
+  const q = String(question).trim(), long = q.length > 500, lines = [], endOf = [0];   // endOf[n] = where the table's nth line ends up in the Agora
+  const add = (t, text) => splitText(text, 1900).forEach((body, i) => lines.push({ position: lines.length + 1, speaker: t.name, to_speaker: t.to || null, body,
+    re: !i && t.re ? String(t.re).slice(0, 500) : null, source: !i && t.src ? t.src : null }));
+  if(long) add({ name: 'You' }, q);
+  endOf[0] = lines.length;
+  turns.forEach(t => { add(t, (t.guest ? t.guest + ' (from the Agora): ' : '') + t.line); endOf.push(lines.length); });
+  return { question: long ? splitText(q, 480)[0] + '\u2026' : q, lines, checks: checks.map(x => ({ at: endOf[Math.min(x.at, turns.length)], v: x.v })) };
+}
+
 async function publishConversation(){
   const status = document.getElementById('askStatus');
   const ag = await window.agoraLoad;
@@ -9151,21 +9171,20 @@ async function publishConversation(){
   btn.textContent = 'Publishing…';
   const seated = seats.filter(s => !s.open && !s.tribute).map(s => s.name);
   const snapshot = fullTranscript.slice(), checks = verdicts.slice();
-  const isUpdate = !!published;
+  const isUpdate = !!published, up = agoraPayload(currentQuestion, snapshot, checks);
   try {
     // replace the earlier version if this conversation was already published
     if(published) await ag.sb.from('conversations').delete().eq('id', published.id);
     const conv = await ag.sb.from('conversations')
-      .insert(Object.assign({ question: currentQuestion.slice(0, 500), seated, model: currentModel() }, continuedFrom ? { continued_from: continuedFrom } : {}))
+      .insert(Object.assign({ question: up.question, seated, model: currentModel() }, continuedFrom ? { continued_from: continuedFrom } : {}))
       .select('id').single();
     if(conv.error) throw conv.error;
     const id = conv.data.id;
-    const lines = snapshot.map((t, i) => ({ conversation_id: id, position: i + 1, speaker: t.name,
-      to_speaker: t.to || null, body: (t.guest ? t.guest + ' (from the Agora): ' : '') + String(t.line).slice(0, 1900), re: t.re ? String(t.re).slice(0, 500) : null, source: t.src || null }));
+    const lines = up.lines.map(x => Object.assign({ conversation_id: id }, x));
     const l = await ag.sb.from('lines').insert(lines);
     if(l.error){ await ag.sb.from('conversations').delete().eq('id', id); throw l.error; }
     if(checks.length){
-      const k = await ag.sb.from('checkpoints').insert(checks.map(x => ({ conversation_id: id, after_position: x.at,
+      const k = await ag.sb.from('checkpoints').insert(up.checks.map(x => ({ conversation_id: id, after_position: x.at,
         agreed: x.v.agreed || null, split: x.v.split || null, shifted: x.v.shifted || null, open_question: x.v.open || null })));
       if(k.error) console.error('checkpoints not saved', k.error);   // the conversation itself is up; summaries are a bonus
     }
@@ -10608,13 +10627,13 @@ function saveConversationToHistory(){
   if(!currentQuestion || !fullTranscript.length) return;
   historyId = historyId || Date.now();
   const item = { id: historyId, at: Date.now(), q: currentQuestion, s: seats.filter(s => !s.open && !s.tribute).map(s => s.name),
-    t: fullTranscript.map(t => [t.name, t.to || '', t.line, t.re || '', t.src || '', t.mood || '']), ds: verdicts.map(x => [x.at, x.v]), p: published };
+    t: fullTranscript.map(t => [t.name, t.to || '', t.line, t.re || '', t.src || '', t.mood || '', t.guest || '']), ds: verdicts.map(x => [x.at, x.v]), p: published, from: continuedFrom };
   const list = [item].concat(loadHistoryList().filter(x => x.id !== historyId)).slice(0, HISTORY_MAX);
   while(list.length){ try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); return; } catch(e){ list.pop(); } }      // browser storage full: let the oldest go
 }
 function openFromHistory(item){
   replayConversation(item, 'Welcome back to \u201c' + item.q + '\u201d. Replay it, keep it going, or add your own voice.');
-  historyId = item.id; viewingShared = false; published = item.p || null; updatePublishButton();
+  historyId = item.id; viewingShared = false; published = item.p || null; continuedFrom = item.from || null; updatePublishButton();
 }
 
 function showStoredConversation(data){
@@ -10641,7 +10660,7 @@ function showStoredConversation(data){
     }
     const nameEl = document.createElement('p');
     nameEl.className = 't-name';
-    nameEl.textContent = turn.name;
+    nameEl.textContent = turn.guest ? turn.guest + ' (from the Agora)' : turn.name;
     if(turn.to){ const toEl = document.createElement('span'); toEl.className = 't-to'; toEl.textContent = ' \u2192 ' + toLabel(turn.to); nameEl.appendChild(toEl); }
     const lineEl = document.createElement('p');
     lineEl.className = 't-line';
@@ -10697,6 +10716,12 @@ document.getElementById('historyLink').addEventListener('click', (e) => {
     el.append(q, d);
     el.addEventListener('click', () => openFromHistory(item));
     panel.appendChild(el);
+    if(!item.t.some(t => t[0] !== 'You')) return;
+    const up = item.p && item.p.lines === item.t.length, pub = document.createElement(up ? 'a' : 'button');
+    pub.className = 'history-publish'; pub.textContent = up ? 'View it in the Agora' : item.p ? 'Publish the update' : 'Publish to the Agora';
+    if(up) pub.href = 'agora.html?c=' + item.p.id;
+    else { pub.type = 'button'; pub.addEventListener('click', () => { openFromHistory(item); publishConversation(); }); }
+    panel.appendChild(pub);
   });
   panel.classList.add('show'); panel.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'center' });
 });
