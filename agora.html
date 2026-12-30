@@ -63,6 +63,8 @@
   @media (hover:hover) and (pointer:fine){ .card:hover{ border-color: var(--thread-dim); } }
   .card .label{ font-family:'Fraunces', serif; font-style:italic; font-size:0.86rem; color: var(--thread); margin:0 0 0.2rem; }
   .card .q{ font-family:'Fraunces', serif; font-weight:400; font-size:1.25rem; line-height:1.35; margin:0 0 0.9rem; }
+  .card .q{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; }      /* a very long question is shortened here; opening it shows it all */
+  #homeB:has(#peopleSec:not([hidden])){ margin-bottom:3rem; } #homeB .sec-head{ margin-top:0; }
   .hook{ display:grid; gap:0.8rem; margin-bottom:1rem; } .card .faces{ margin-bottom:1rem; }
   .card .meta{ display:flex; align-items:center; gap:0.8rem; flex-wrap:wrap; } .card .watch, .card .who-link{ position:relative; z-index:2; }
   .faces{ display:flex; }
@@ -205,6 +207,13 @@
       <h1>The Agora</h1>
       
     </header>
+    <div id="homeB">
+      <section id="peopleSec" hidden>
+        <div class="sec-head"><h2>Recently shared</h2><a href="index.html" class="sec-link">Stage your own</a></div>
+        <div id="people"></div>
+        <button type="button" class="ag-btn more-btn" id="morePeople" hidden>Show more</button>
+      </section>
+    </div>
     <div id="home">
       <div id="qotd"></div>
     </div>
@@ -214,13 +223,6 @@
     </div>
     <div id="feed" class="wall"></div>
     <button type="button" class="ag-btn more-btn" id="moreBtn" style="display:none;">Show more</button>
-    <div id="homeB">
-      <section id="peopleSec" hidden>
-        <div class="sec-head"><h2>From people’s tables</h2><a href="index.html" class="sec-link">Stage your own</a></div>
-        <div id="people"></div>
-        <button type="button" class="ag-btn more-btn" id="morePeople" hidden>Show more</button>
-      </section>
-    </div>
   </div>
 
   <div id="convoView" style="display:none;">
@@ -412,7 +414,7 @@ async function loadPeople(){
 async function loadFeed(reset){
   const feed = document.getElementById('feed'), more = document.getElementById('moreBtn');
   if(reset){ offset = 0; feed.innerHTML = ''; votedIds = null; }
-  // plain view: today's question, past questions, then people's tables. Filtering or sorting searches everything instead
+  // plain view: people's newest shared conversations, today's question, then past questions. Filtering or sorting searches everything instead
   const plain = !filterName && sortBy === 'new';
   feed.classList.toggle('wall', plain); document.getElementById('home').hidden = document.getElementById('homeB').hidden = !plain; document.getElementById('listTitle').textContent = plain ? 'Past questions' : filterName ? 'With ' + filterName : 'Most votes';
   let rows = [], hasMore = false;
